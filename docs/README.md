@@ -32,6 +32,7 @@ Create these files as the work needs them, and do not create empty placeholders.
 | `submission.md` | Living status of the submission checklist, with owners and dates |
 | `demo.md` | Demo video script and storyboard, kept under the 2 minute limit |
 | `research/` | Findings on the spec, Neuro SAN, Otari, NANDA Index, MCP and WebMCP, CORS or anything else we had to look up |
+| `reference/` | Vendored copies of upstream material we build against, such as the agentic-web starter repo |
 | `meetings/` | Short dated notes from build sessions and calls, with the decisions pulled out |
 
 ## Linking

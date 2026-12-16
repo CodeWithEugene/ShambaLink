@@ -110,6 +110,7 @@ Agents and contributors must follow `AGENTS.md`. It holds the toolkit routing, t
 - [Official rules](https://cognizant-agenticweb.devpost.com/rules)
 - [The Open Agentic Web](https://worldwideagenticweb.org/)
 - [Starter repo, cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web)
+- [Vendored starter repo](docs/reference/agentic-web/README.md), a copy of that repo inside this one
 - [Minimum viable specification, MVP Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
 - [Agentic websites list](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md)
 - [Quickstart guide](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/quickstart.md)

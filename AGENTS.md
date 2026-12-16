@@ -390,7 +390,7 @@ Check first, then install, do not assume. A tool counts as present when its skil
 | Autoresearch | folder `~/Work/autoresearch` present | `git clone https://github.com/karpathy/autoresearch ~/Work/autoresearch` | https://github.com/karpathy/autoresearch |
 | Node.js 22 or newer | `node --version` | https://nodejs.org, or `fnm install 22` | https://nodejs.org |
 | Playwright | `pnpm exec playwright --version` | `pnpm add -D @playwright/test` inside the owning package, then `pnpm exec playwright install chromium` | https://playwright.dev |
-| agentify-website skill | folder `~/Work/agentic-web/skills/agentify-website` present | `git clone https://github.com/cognizant-ai-labs/agentic-web ~/Work/agentic-web` | https://github.com/cognizant-ai-labs/agentic-web |
+| agentify-website skill | folder `docs/reference/agentic-web/skills/agentify-website` present | already vendored in the repo. To refresh, clone https://github.com/cognizant-ai-labs/agentic-web over it | https://github.com/cognizant-ai-labs/agentic-web |
 | spec validator | a validation script in the starter repo, once published | pull the latest `cognizant-ai-labs/agentic-web` | https://github.com/cognizant-ai-labs/agentic-web |
 | Rust toolchain | `cargo --version` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` | https://rustup.rs |
 | Cargo nextest | `cargo nextest --version` | `cargo install cargo-nextest --locked` | https://github.com/nextest-rs/nextest |
@@ -435,7 +435,7 @@ Choose one owner for the job from the table below. Never stack two frameworks th
 | Designing the test suite for a feature | `tdd` plus the test plan in the spec, and `constraint-driven-development` | Tests written after the code as an afterthought |
 | Scaffolding repeated files or components | `hygen` templates inside the owning package | Copy pasting the same folder by hand |
 | Explaining or auditing state machines and protocols | pstack `statechart` with TLA+ | Sketching concurrency on paper only |
-| Designing or changing the agent network, site actions or peer bridge | the starter repo `agentify-website` skill, for example `~/Work/agentic-web/skills/agentify-website/SKILL.md`, plus the spec | Hand writing published JSON or editing the runtime |
+| Designing or changing the agent network, site actions or peer bridge | the starter repo `agentify-website` skill, for example `docs/reference/agentic-web/skills/agentify-website/SKILL.md`, plus the spec | Hand writing published JSON or editing the runtime |
 | Grounding a claim about the MVP specification or the browser runtime | `source-driven-development` against the spec and `runtime/README.md`, then record it in `docs/research/` | Guessing a MUST or a manifest field from memory |
 
 ## 10.2 Quality, security and review
@@ -512,7 +512,7 @@ This is an open agentic web hackathon, so these come up constantly. The live sta
 | MCP and WebMCP tools | The starter repo runtime `mcp.js`, MCP descriptors and the spec section on external capabilities |
 | Neuro SAN network design | Neuro SAN Studio at https://neuro-san.evolution.ml/ and https://github.com/cognizant-ai-lab/neuro-san-studio |
 
-Clone the starter repo to `~/Work/agentic-web` so the skill, its references, its templates and its runtime are one `cat` away. Never edit the runtime copy in `client/runtime/` by hand. If we need to see how the example sites do something, read `examples/marrow_point_pizza_agentified/` and the other Marrow Point sites. Use `source-driven-development` whenever the exact manifest field, schema shape or spec MUST matters, and `research` for findings that belong in `docs/research/`.
+The starter repo is vendored at `docs/reference/agentic-web` so the skill, its references, its templates and its runtime are one `cat` away. Never edit the runtime copy in `client/runtime/` by hand. If we need to see how the example sites do something, read `examples/marrow_point_pizza_agentified/` and the other Marrow Point sites. Use `source-driven-development` whenever the exact manifest field, schema shape or spec MUST matters, and `research` for findings that belong in `docs/research/`.
 
 ## 10.6 Suites this project does not need
 
@@ -526,7 +526,7 @@ CrewAI skills and Karpathy autoresearch are installed and are not relevant to an
 4. **gstack and the personal skills.** Installed directly under `~/.claude/skills`. Update gstack with `gstack-upgrade`.
 5. **TypeSafe Jev.** A decision primitive, not a text generator. Use it for a fast judgment over text, JSON or an image, such as routing, classifying, scoring, checking a claim, reranking, picking the right extracted value, guarding, deduplicating, or locating an object in an image. Keep control flow, rules, maths, counting, dates and side effects in code. Ask narrow atomic questions, send only the state they need as named JSON, point at fields with backticked paths, and put every independent question about one state in one request. Combine answers in code with explicit weights, and keep questions and thresholds in one file. Act on the Noul value, starting at 0.7 for yes and 0.3 for no, on the chosen option's probability for a Choice, and on `confidence` or the deciding level's probability for a Score. Escalate the uncertain middle to a person or a reasoning model. The API is `POST https://api.typesafe.ai/v1/systemone` with a bearer key from the environment. Never print, log, commit or hard code the key. Read the live docs from `https://docs.typesafe.ai/llms.txt` before integrating.
 6. **Telemetry.** Set `CREWAI_DISABLE_TELEMETRY=true` and `OTEL_SDK_DISABLED=true` if CrewAI is ever used, unless telemetry is wanted.
-7. **The starter repo and the browser skills.** Clone `cognizant-ai-labs/agentic-web` to `~/Work/agentic-web` before starting. Read `skills/agentify-website/SKILL.md` and follow it for anything that touches the agent network, the actions or the bridge. Use `browser-testing-with-devtools`, `playwright` or `gstack-browse` for the real browser checks. No browser automation here may deploy the site on its own.
+7. **The starter repo and the browser skills.** The starter repo is vendored at `docs/reference/agentic-web`. Read `skills/agentify-website/SKILL.md` and follow it for anything that touches the agent network, the actions or the bridge. Use `browser-testing-with-devtools`, `playwright` or `gstack-browse` for the real browser checks. No browser automation here may deploy the site on its own.
 
 ## 10.8 What every skill toolkit on the machine is
 
@@ -988,7 +988,7 @@ Beyond skills, these tools are installed or checked out and are worth knowing ab
 | `shellcheck` | Lint for shell scripts in `server/scripts/` | https://github.com/koalaman/shellcheck |
 | `opencode`, `codex`, `claude`, `hermes`, `agy` | Other agent CLIs installed on the machine | Their own sites |
 | `vercel` | Deploy CLI from pnpm global, only if we host the site on Vercel | https://vercel.com/docs/cli |
-| agentic-web starter repo | The MVP spec, the agentify-website skill, the example agentic sites and the browser runtime | https://github.com/cognizant-ai-labs/agentic-web, clone to `~/Work/agentic-web` |
+| agentic-web starter repo | The MVP spec, the agentify-website skill, the example agentic sites and the browser runtime | https://github.com/cognizant-ai-labs/agentic-web, vendored at `docs/reference/agentic-web` |
 | Neuro SAN Studio | Hosted design tool for Neuro SAN agent networks, BYOK | https://neuro-san.evolution.ml/ and https://github.com/cognizant-ai-lab/neuro-san-studio |
 | Mozilla Otari | Open LLM gateway and provider, with hackathon credits for registrants | https://otari.ai and https://github.com/mozilla-ai/otari |
 | NANDA Index | Registry where agents find and verify each other | https://nandaindex.org |
