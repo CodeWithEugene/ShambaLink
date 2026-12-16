@@ -1,36 +1,42 @@
 # Server
 
-This folder holds everything that runs off the browser for our Open Agentic Web Challenge entry.
+Nothing here is needed to run the agent network, which runs in the visitor's browser. This folder holds the one service around the site.
 
-The specification requires the agent network to execute in the browser with no server side agent runtime, so a conforming site can be entirely static. Nothing in this folder is needed for a judge to open the site and talk to our agents. It holds the optional services and tools around the site, such as validators, MCP servers and deployment helpers.
+## router-proxy, the publisher funded router
 
-## What belongs here
+`router-proxy/` is a Cloudflare Worker at [router.shambalink.codewitheugene.top](https://router.shambalink.codewitheugene.top/health). The farmer site and the dealer sites name it as `llm_router.base_url` with `publisher_funded: true`, so a judge without a key can use ShambaLink. A visitor who adds their own key moves to Otari, and their key never reaches this router.
 
-- Optional MCP servers or tool services that our agents or the community can call, with their descriptors kept in step with `agent-mcp.json`.
-- Optional helper APIs and shared services, with request validation, rate limits and CORS rules written in the spec for the feature.
-- Spec conformance tooling, such as a validator CLI for manifests, networks, actions and CORS. Community tools shared this way count under Potential Impact.
-- Rust code, in a workspace under `server/crates/`. The `domain` crate stays pure and easy to test.
-- Deployment configuration and build scripts, such as the CORS headers for the public host.
-- Server tests, contract fixtures and scripts.
+What it does, in `src/proxy.ts`.
 
-## What does not belong here
+- Accepts `POST /v1/chat/completions` in the OpenAI format from ShambaLink's own origins only, and answers the CORS preflight.
+- Refuses any request that carries an `Authorization` header, so no visitor key passes through.
+- Allows only the model the networks name, sets its own `max_tokens`, caps the request size, the message count and the tool count.
+- Counts requests per hashed address and per site per day in Workers KV, and answers 429 with a plain message the chat shows as written when a limit is reached.
+- Adds the provider key from a Worker secret and streams the provider's reply back unchanged.
+- Logs one line per request with a hashed address, the path, the status, the model and the time taken. Never a message, a key or an address.
 
-- The page code, the published agent files and the runtime, which go in `client/`.
-- Real credentials, provider keys or `.env` files. Read configuration from environment variables and never commit keys.
-- Anything the browser runtime strictly needs to load the site. If the site stops working without this folder, the design has drifted from the spec.
+`src/worker.ts` is the thin Worker entry. Decision record [0004](../docs/decisions/0004-router-proxy-in-typescript.md) explains why this is TypeScript and not Rust.
 
-## Rust on the server
+## Commands
 
-Rust is the primary language for server side services and tools. The workspace lives in `server/crates/`. Use `cargo fmt`, `cargo clippy -- -D warnings`, `cargo nextest`, `cargo deny`, `cargo audit` and the coverage floor before merging, as section 6 of `AGENTS.md` says. The agent network itself stays declarative JSON and the browser runtime stays standard JavaScript.
+```bash
+cd server/router-proxy && pnpm install && pnpm test
+```
 
-## What the spec expects from the host
+```bash
+cd server/router-proxy && pnpm exec tsc --noEmit -p tsconfig.json
+```
 
-- HTTPS hosting with CORS headers on the public agent files, so another origin can fetch our manifest, network and bridge.
-- A `runtime` that loads the network and runs the front agent in the visitor's browser.
-- Public paths that are stable, since other sites link to our network URL.
+```bash
+cd server/router-proxy && pnpm dlx wrangler@4 secret put PROVIDER_API_KEY
+```
 
-## Getting started
+```bash
+cd server/router-proxy && pnpm run deploy
+```
 
-This folder is empty apart from this README. Once the stack is chosen, record the exact install and run commands here, the environment variables needed and how to run the tests.
+The limits and the provider live in `wrangler.jsonc` under `vars`. The key is only ever a secret. Set a spending cap on the provider key itself too, because KV counters are approximate under bursts.
 
-See the [root README](../README.md) for the challenge brief and submission requirements.
+## Rust
+
+No Rust crate ships yet. The Rust rules in `AGENTS.md` sections 6 and 7 apply the day a crate is added under `server/crates/`.

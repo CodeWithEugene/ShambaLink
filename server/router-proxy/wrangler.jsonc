@@ -1,0 +1,20 @@
+{
+  // The ShambaLink publisher funded router. Deploy with: pnpm run deploy
+  // Set the key once with: pnpm dlx wrangler@4 secret put PROVIDER_API_KEY
+  "name": "shambalink-router",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "router.shambalink.codewitheugene.top", "custom_domain": true }],
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "kv_namespaces": [{ "binding": "COUNTERS", "id": "caee17cceeab4259aa79864ce80f31d9" }],
+  "vars": {
+    "PROVIDER_BASE_URL": "https://api.otari.ai/api/v1",
+    "ALLOWED_ORIGINS": "https://shambalink.codewitheugene.top,https://kitale.shambalink.codewitheugene.top,https://eldoret.shambalink.codewitheugene.top,https://molo.shambalink.codewitheugene.top",
+    "ALLOWED_MODELS": "alibaba/qwen3.8-flash",
+    "DAILY_LIMIT_PER_IP": "120",
+    "DAILY_LIMIT_TOTAL": "4000",
+    "MAX_TOKENS": "800",
+    "MAX_BODY_BYTES": "120000"
+  }
+}

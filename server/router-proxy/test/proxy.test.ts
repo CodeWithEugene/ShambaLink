@@ -1,0 +1,184 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { handle, LIMIT_MESSAGE, OFF_MESSAGE, type CounterStore, type Deps, type Env } from "../src/proxy.ts";
+
+const ORIGIN = "https://shambalink.codewitheugene.top";
+const MODEL = "alibaba/qwen3.8-flash";
+const SECRET = "test-secret-value-not-real";
+
+function env(overrides: Partial<Env> = {}): Env {
+  return {
+    PROVIDER_API_KEY: SECRET,
+    PROVIDER_BASE_URL: "https://provider.test/v1",
+    ALLOWED_ORIGINS: `${ORIGIN},https://kitale.shambalink.codewitheugene.top`,
+    ALLOWED_MODELS: MODEL,
+    DAILY_LIMIT_PER_IP: "3",
+    DAILY_LIMIT_TOTAL: "5",
+    MAX_TOKENS: "800",
+    MAX_BODY_BYTES: "6000",
+    ...overrides,
+  };
+}
+
+class MemoryCounters implements CounterStore {
+  counts = new Map<string, number>();
+  async increment(key: string): Promise<number> {
+    const next = (this.counts.get(key) || 0) + 1;
+    this.counts.set(key, next);
+    return next;
+  }
+}
+
+interface Harness {
+  deps: Deps;
+  sent: { url: string; init: RequestInit }[];
+  logs: Record<string, unknown>[];
+  store: MemoryCounters;
+}
+
+function harness(reply: () => Response = () => new Response("data: {}\n\ndata: [DONE]\n\n", { headers: { "Content-Type": "text/event-stream" } })): Harness {
+  const sent: { url: string; init: RequestInit }[] = [];
+  const logs: Record<string, unknown>[] = [];
+  const store = new MemoryCounters();
+  return {
+    sent,
+    logs,
+    store,
+    deps: {
+      fetch: (async (url: string, init: RequestInit) => {
+        sent.push({ url, init });
+        return reply();
+      }) as typeof fetch,
+      store,
+      now: () => new Date("2026-12-20T10:00:00Z"),
+      log: (line) => logs.push(line),
+    },
+  };
+}
+
+function chat(body: unknown, headers: Record<string, string> = {}): Request {
+  return new Request("https://router.shambalink.codewitheugene.top/v1/chat/completions", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "Content-Type": "application/json", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+const GOOD = { model: MODEL, messages: [{ role: "user", content: "Maize seed please" }], stream: true, tools: [], max_tokens: 99999 };
+
+test("forwards a good request with the secret key, its own max_tokens and the stream", async () => {
+  const h = harness();
+  const response = await handle(chat(GOOD), env(), h.deps, "203.0.113.7");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+  assert.equal(response.headers.get("Content-Type"), "text/event-stream");
+  assert.match(await response.text(), /\[DONE\]/);
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.sent[0]?.url, "https://provider.test/v1/chat/completions");
+  const headers = h.sent[0]?.init.headers as Record<string, string>;
+  assert.equal(headers.Authorization, `Bearer ${SECRET}`);
+  const forwarded = JSON.parse(String(h.sent[0]?.init.body));
+  assert.equal(forwarded.max_tokens, 800);
+  assert.equal(forwarded.stream, true);
+  assert.equal(forwarded.model, MODEL);
+});
+
+test("answers preflight for allowed origins only", async () => {
+  const h = harness();
+  const ok = await handle(new Request("https://r.test/v1/chat/completions", { method: "OPTIONS", headers: { Origin: ORIGIN } }), env(), h.deps, "1.1.1.1");
+  assert.equal(ok.status, 204);
+  assert.equal(ok.headers.get("Access-Control-Allow-Methods"), "POST, GET, OPTIONS");
+  const bad = await handle(new Request("https://r.test/v1/chat/completions", { method: "OPTIONS", headers: { Origin: "https://evil.test" } }), env(), h.deps, "1.1.1.1");
+  assert.equal(bad.status, 403);
+  assert.equal(bad.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+test("refuses other origins and pages with no origin, sending nothing upstream", async () => {
+  for (const origin of ["https://evil.test", ""]) {
+    const h = harness();
+    const response = await handle(chat(GOOD, { Origin: origin }), env(), h.deps, "1.1.1.1");
+    assert.equal(response.status, 403);
+    assert.equal(h.sent.length, 0);
+  }
+});
+
+test("refuses a request that carries a visitor key, so no key ever passes through", async () => {
+  const h = harness();
+  const response = await handle(chat(GOOD, { Authorization: "Bearer visitor-key" }), env(), h.deps, "1.1.1.1");
+  assert.equal(response.status, 400);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+  assert.equal(h.sent.length, 0);
+});
+
+test("says plainly when the allowance is switched off", async () => {
+  const h = harness();
+  const response = await handle(chat(GOOD), env({ PROVIDER_API_KEY: "" }), h.deps, "1.1.1.1");
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("Content-Type"), "text/plain; charset=utf-8");
+  assert.equal(await response.text(), OFF_MESSAGE);
+});
+
+test("refuses models the networks do not use, bad JSON, empty and huge requests", async () => {
+  const cases: [unknown, number][] = [
+    [{ ...GOOD, model: "expensive/model" }, 400],
+    ["{not json", 400],
+    [[1, 2], 400],
+    [{ ...GOOD, messages: [] }, 400],
+    [{ ...GOOD, messages: Array.from({ length: 81 }, () => ({ role: "user", content: "x" })) }, 400],
+    [{ ...GOOD, tools: Array.from({ length: 33 }, () => ({})) }, 400],
+    [{ ...GOOD, messages: [{ role: "user", content: "x".repeat(7000) }] }, 413],
+  ];
+  for (const [body, status] of cases) {
+    const h = harness();
+    const response = await handle(chat(body), env(), h.deps, "1.1.1.1");
+    assert.equal(response.status, status, JSON.stringify(body).slice(0, 60));
+    assert.equal(h.sent.length, 0);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+  }
+});
+
+test("enforces the per address limit, then the site wide cap, with the plain text message", async () => {
+  const h = harness();
+  const statuses = [];
+  for (let i = 0; i < 4; i += 1) {
+    statuses.push((await handle(chat(GOOD), env(), h.deps, "1.1.1.1")).status);
+  }
+  assert.deepEqual(statuses, [200, 200, 200, 429]);
+  const other = await handle(chat(GOOD), env(), h.deps, "2.2.2.2");
+  assert.equal(other.status, 200);
+  const capped = await handle(chat(GOOD), env(), h.deps, "3.3.3.3");
+  assert.equal(capped.status, 429);
+  assert.equal(await capped.text(), LIMIT_MESSAGE);
+});
+
+test("maps provider failures to short messages and never leaks the provider body", async () => {
+  const h = harness(() => new Response(`upstream said ${SECRET}`, { status: 500 }));
+  const response = await handle(chat(GOOD), env(), h.deps, "1.1.1.1");
+  assert.equal(response.status, 502);
+  assert.doesNotMatch(await response.text(), /secret|upstream said/);
+  const limited = harness(() => new Response("slow down", { status: 429 }));
+  assert.equal((await handle(chat(GOOD), env(), limited.deps, "1.1.1.1")).status, 429);
+  const down = harness(() => {
+    throw new Error("network down");
+  });
+  assert.equal((await handle(chat(GOOD), env(), down.deps, "1.1.1.1")).status, 502);
+});
+
+test("logs counts and a hashed address only, never messages, keys or the address", async () => {
+  const h = harness();
+  await handle(chat(GOOD), env(), h.deps, "203.0.113.7");
+  const line = JSON.stringify(h.logs);
+  assert.equal(h.logs.length, 1);
+  assert.doesNotMatch(line, /203\.0\.113\.7|Maize|test-secret|Bearer/);
+  assert.match(String(h.logs[0]?.who), /^[0-9a-f]{16}$/);
+});
+
+test("lists only the allowed models and answers a health check without secrets", async () => {
+  const h = harness();
+  const models = await handle(new Request("https://r.test/v1/models", { headers: { Origin: ORIGIN } }), env(), h.deps, "1.1.1.1");
+  assert.deepEqual((await models.json()).data.map((m: { id: string }) => m.id), [MODEL]);
+  const health = await handle(new Request("https://r.test/health"), env(), h.deps, "1.1.1.1");
+  assert.deepEqual(await health.json(), { ok: true, funded: true });
+  const missing = await handle(new Request("https://r.test/other", { headers: { Origin: ORIGIN } }), env(), h.deps, "1.1.1.1");
+  assert.equal(missing.status, 404);
+});
