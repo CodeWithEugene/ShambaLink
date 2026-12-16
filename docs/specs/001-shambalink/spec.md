@@ -111,7 +111,7 @@ The visitor opens settings and chooses Otari, OpenRouter or another OpenAI compa
 
 The farmer reloads the page. The chat history and the quotes are not assumed to survive. The mandate may be kept in browser storage for the session only, and the page says so. A new visit starts clean.
 
-### User Story 1, a farmer gets real quotes without revealing the budget (Priority: P1)
+### User Story 1, a farmer gets real quotes without revealing the budget (Priority P1)
 
 As a farmer I want to state a need and a private budget, see quotes from several independent dealers, and know my budget was never shown to them.
 
@@ -125,7 +125,7 @@ Acceptance scenarios.
 2. Given two quotes return, when the comparator runs, then the cheaper feasible quote is marked best and the table shows both with sources.
 3. Given the budget is 5,000 KSh and the lowest quote is 9,000, when the comparator runs, then no option is awarded and the page says why without printing the budget in chat.
 
-### User Story 2, consent and privacy are visible and enforced (Priority: P1)
+### User Story 2, consent and privacy are visible and enforced (Priority P1)
 
 As a farmer I want to approve every dealer contact and see that my budget and phone stay private.
 
@@ -140,7 +140,7 @@ Acceptance scenarios.
 3. Given a private mandate exists, when any model request or dealer request is captured, then the budget and phone do not appear in it.
 4. Given a page shows a private value, when the value came from the form, then it appears only in a private to you note and never in the chat text sent to a model.
 
-### User Story 3, reservation and receipt after confirmation (Priority: P2)
+### User Story 3, reservation and receipt after confirmation (Priority P2)
 
 As a farmer I want to reserve the chosen quote with the dealer after I confirm, and get a receipt.
 
@@ -156,7 +156,7 @@ Acceptance scenarios.
 4. Given the dealer confirms, then a receipt with a reservation id, the dealer origin and a quote hash appears, and a repeat returns the same id.
 5. Given the dealer refuses for lack of stock, then the page says so and offers the next best quote.
 
-### User Story 4, keyless judge mode beside BYOK (Priority: P2)
+### User Story 4, keyless judge mode beside BYOK (Priority P2)
 
 As a judge without a key I want to open the URL and use the site, and as a visitor I want to bring my own key.
 
@@ -171,7 +171,7 @@ Acceptance scenarios.
 3. Given a visitor key is set, then no request carrying it goes to the funded proxy, the dealer origins or any other origin.
 4. Given the funded proxy, then its key stays server side and never appears in the page, a public file or a log.
 
-### User Story 5, DealerKit, a dealer publishes a conforming agent site in an afternoon (Priority: P3)
+### User Story 5, DealerKit, a dealer publishes a conforming agent site in an afternoon (Priority P3)
 
 As a dealer or a developer I want a template that turns a price book into a conforming agentic shop with actions, a bridge, CORS and tests.
 
@@ -185,7 +185,7 @@ Acceptance scenarios.
 2. Given the site is served, when `check_partner` runs from another origin, then the read action works and the write opens the dealer window.
 3. Given no coded tools are used, then the site works on a static host that cannot send the worker CSP.
 
-### User Story 6, another site can call ShambaLink (Priority: P3)
+### User Story 6, another site can call ShambaLink (Priority P3)
 
 As a cooperative or shop agent I want to call ShambaLink's public lookups after my visitor consents.
 

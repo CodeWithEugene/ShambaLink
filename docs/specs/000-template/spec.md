@@ -24,15 +24,15 @@ Every actor, including the human visitor, another site's agent calling ours, our
 
 Every path from first click or first agent turn to final state, the happy path and every branch, including cancel, back, retry and concurrent edit. Each flow is also an independent testable user story with a priority.
 
-### User Story 1, short title (Priority: P1)
+### User Story 1, short title (Priority P1)
 
 Description, why this priority, independent test, acceptance scenarios in Given, When, Then form.
 
-### User Story 2, short title (Priority: P2)
+### User Story 2, short title (Priority P2)
 
 The same shape.
 
-### User Story 3, short title (Priority: P3)
+### User Story 3, short title (Priority P3)
 
 The same shape.
 
