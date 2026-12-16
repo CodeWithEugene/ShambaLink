@@ -177,8 +177,11 @@ export async function handle(request: Request, env: Env, deps: Deps, address: st
     return finish(text(502, "The AI provider could not be reached. Try again in a minute, or add your own key.", cors), model);
   }
   if (!upstream.ok) {
-    const status = upstream.status === 429 ? 429 : 502;
-    const message = upstream.status === 429 ? LIMIT_MESSAGE : `The AI provider answered ${upstream.status}. Try again in a minute, or add your own key.`;
+    // 402 is the provider's "out of credit" and 429 its rate limit. Either way the site's
+    // allowance cannot serve this visitor now, so point them to their own key.
+    const spent = upstream.status === 402 || upstream.status === 429;
+    const status = spent ? 429 : 502;
+    const message = spent ? LIMIT_MESSAGE : `The AI provider answered ${upstream.status}. Try again in a minute, or add your own key.`;
     return finish(text(status, message, cors), model);
   }
   const headers = new Headers(cors);

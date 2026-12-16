@@ -8,7 +8,7 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | --- | --- | --- |
 | Public URL of the open agentic website | Live | https://shambalink.codewitheugene.top |
 | Site passes the Stage One check | Every rule passes. Needs the router key for P1 and P2 | [conformance.md](conformance.md) |
-| Funded router with a provider key, so judges need no key | Deployed, key not set | `server/router-proxy`, set with `pnpm dlx wrangler@4 secret put PROVIDER_API_KEY` |
+| Funded router with a provider key, so judges need no key | Deployed, key set. The Otari organisation needs funds or hackathon credits before it answers | `server/router-proxy`, set with `pnpm dlx wrangler@4 secret put PROVIDER_API_KEY` |
 | Text description | Drafted below | This file |
 | Demo video under 2 minutes, public on YouTube, entrant explaining | Script ready, not recorded | [demo.md](demo.md) |
 | Screenshots | Captured | [screenshots/](screenshots/) |

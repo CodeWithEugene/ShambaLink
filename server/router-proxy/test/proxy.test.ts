@@ -158,6 +158,10 @@ test("maps provider failures to short messages and never leaks the provider body
   assert.doesNotMatch(await response.text(), /secret|upstream said/);
   const limited = harness(() => new Response("slow down", { status: 429 }));
   assert.equal((await handle(chat(GOOD), env(), limited.deps, "1.1.1.1")).status, 429);
+  const broke = harness(() => new Response('{"code":"insufficient_funds"}', { status: 402 }));
+  const outOfCredit = await handle(chat(GOOD), env(), broke.deps, "1.1.1.1");
+  assert.equal(outOfCredit.status, 429);
+  assert.equal(await outOfCredit.text(), LIMIT_MESSAGE);
   const down = harness(() => {
     throw new Error("network down");
   });
