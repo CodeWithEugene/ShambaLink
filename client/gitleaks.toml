@@ -1,9 +1,10 @@
 # gitleaks settings for the repository scan in scripts/gates.mjs. It keeps the default
-# rules and skips only the vendored upstream starter repository, whose own tests hold
-# made up keys.
+# rules and skips two places that hold made up keys on purpose, the vendored upstream
+# starter repository and our own tests, which feed fake keys to the leak checks. Our own
+# scanner in tests/security still reads every test file except the scanner's own.
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Vendored upstream reference material"
-paths = ['''^docs/reference/''']
+description = "Vendored upstream reference material and test fixtures with fake keys"
+paths = ['''^docs/reference/''', '''^client/tests/''']

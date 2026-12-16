@@ -290,6 +290,9 @@ export class App {
         });
         standing.append(missing);
       }
+      total.dataset.label = t(App.lang, "colTotal");
+      delivery.dataset.label = t(App.lang, "colDelivery");
+      standing.dataset.label = t(App.lang, "colStanding");
       row.append(name, total, delivery, standing);
       return row;
     });
@@ -370,13 +373,29 @@ export class App {
     box.replaceChildren(line, list, check, link);
   }
 
+  /**
+   * A host name as text with a line break chance after each dot, so long names wrap between labels.
+   *
+   * @param {string} host The host name.
+   * @returns {(string | HTMLElement)[]} Nodes to append.
+   */
+  static breakableHost(host) {
+    return host.split(/(?<=\.)/).flatMap((part) => [part, document.createElement("wbr")]);
+  }
+
   /** @param {ReturnType<FarmerPage["pageView"]>} view The page view. */
   static renderMap(view) {
     const map = document.querySelector("#network-map");
     if (map) {
       const you = document.createElement("li");
       you.className = "node you";
-      you.textContent = t(App.lang, "mapYou");
+      const youName = document.createElement("strong");
+      youName.className = "name";
+      youName.textContent = t(App.lang, "mapYou");
+      const youHost = document.createElement("span");
+      youHost.className = "host";
+      youHost.append(...App.breakableHost(location.host));
+      you.append(youName, youHost);
       const nodes = view.model.dealers.map((dealer) => {
         const item = document.createElement("li");
         let state = t(App.lang, "mapNotAsked");
@@ -396,10 +415,11 @@ export class App {
         }
         item.className = `node dealer ${cls}`;
         const name = document.createElement("strong");
+        name.className = "name";
         name.textContent = dealer.name;
         const host = document.createElement("span");
         host.className = "host";
-        host.textContent = new URL(dealer.site).host;
+        host.append(...App.breakableHost(new URL(dealer.site).host));
         const status = document.createElement("span");
         status.className = "state";
         status.textContent = state;
