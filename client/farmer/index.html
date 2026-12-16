@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShambaLink, compare farm input prices without showing your budget</title>
+    <meta
+      name="description"
+      content="ShambaLink asks independent agro dealer sites for real quotes on seed and fertiliser, compares them against a budget only your browser knows, and reserves stock after you confirm. An open agentic website."
+    />
+    <meta name="theme-color" content="#1d5c3a" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="lib/base.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="agent-manifest" href="agent-manifest.json" />
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">Skip to the main content</a>
+    <header class="site-header">
+      <p class="brand"><span aria-hidden="true">🌱</span> ShambaLink</p>
+      <p class="tagline" data-i18n="tagline">Fair prices for farm inputs. Your budget stays yours.</p>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" class="lang-button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" class="lang-button" data-lang="sw" aria-pressed="false">Kiswahili</button>
+      </div>
+    </header>
+    <p class="demo-banner" role="note" data-i18n="demo">
+      Challenge demonstration. The three dealers are sample shops on their own websites with sample prices. Nothing is sold, charged or
+      delivered.
+    </p>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-heading">
+        <h1 id="hero-heading" data-i18n="heroTitle">Compare real dealer prices. Never show your budget.</h1>
+        <p class="lead" data-i18n="heroLead">
+          Tell the assistant what you need. It asks independent agro dealers, each on its own website, for quotes. Your browser compares
+          them with a budget only you can see, and you reserve the best one.
+        </p>
+        <ol class="steps">
+          <li>
+            <strong data-i18n="step1Title">Say what you need.</strong>
+            <span data-i18n="step1">Seed, fertiliser or feed, and a delivery date.</span>
+          </li>
+          <li>
+            <strong data-i18n="step2Title">Save your budget privately.</strong>
+            <span data-i18n="step2">It stays in this tab. No AI model and no dealer ever sees it.</span>
+          </li>
+          <li>
+            <strong data-i18n="step3Title">Approve each dealer.</strong>
+            <span data-i18n="step3">A card asks before any dealer site is contacted.</span>
+          </li>
+          <li>
+            <strong data-i18n="step4Title">Reserve the best fit.</strong>
+            <span data-i18n="step4">You confirm here, then on the dealer's own site. Pay on delivery.</span>
+          </li>
+        </ol>
+        <p><a class="button" href="#assistant" data-i18n="startChat">Start with the assistant</a></p>
+      </section>
+
+      <div class="columns">
+        <section class="panel" aria-labelledby="need-heading">
+          <h2 id="need-heading" data-i18n="needTitle">1. What you need</h2>
+          <p class="note" data-i18n="needNote">
+            Set quantities here or tell the assistant, for example "seed and top dressing for two acres by Friday". Both update this form.
+          </p>
+          <form id="need-form" novalidate>
+            <fieldset>
+              <legend class="visually-hidden" data-i18n="needLegend">Items and quantities</legend>
+              <div id="need-items" class="need-items"></div>
+            </fieldset>
+            <label for="need-date" data-i18n="needDate">Deliver by</label>
+            <input id="need-date" name="delivery_by" type="date" required aria-describedby="need-error" />
+            <p id="need-error" class="field-error" role="alert" hidden></p>
+            <div class="actions">
+              <button type="submit" data-i18n="needSave">Save my need</button>
+            </div>
+          </form>
+          <p id="need-summary" class="summary" role="status"></p>
+        </section>
+
+        <section class="panel private" aria-labelledby="budget-heading">
+          <h2 id="budget-heading" data-i18n="budgetTitle">2. Your budget, private</h2>
+          <p data-i18n="budgetNote">
+            Only this browser tab knows your budget. It is never put in the chat, never sent to an AI model and never sent to a dealer. It
+            is cleared when you close the tab.
+          </p>
+          <form id="budget-form" novalidate>
+            <label for="budget-input" data-i18n="budgetLabel">Most you will spend, in KSh</label>
+            <input
+              id="budget-input"
+              name="budget"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="18,000"
+              aria-describedby="budget-error"
+            />
+            <p id="budget-error" class="field-error" role="alert" hidden></p>
+            <div class="actions">
+              <button type="submit" data-i18n="budgetSave">Save privately</button>
+              <button type="button" id="clear-session" class="secondary" data-i18n="clearSession">Clear everything in this tab</button>
+            </div>
+          </form>
+          <p id="budget-saved" class="private-note" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="quotes-heading">
+        <h2 id="quotes-heading" data-i18n="quotesTitle">3. Quotes from dealers</h2>
+        <p id="quotes-status" role="status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table id="quote-table">
+            <caption data-i18n="quotesCaption">
+              Delivered totals checked against each dealer's published price list
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="colDealer">Dealer</th>
+                <th scope="col" data-i18n="colTotal">Delivered total</th>
+                <th scope="col" data-i18n="colDelivery">Delivery</th>
+                <th scope="col" data-i18n="colStanding">Fit</th>
+              </tr>
+            </thead>
+            <tbody id="quote-rows"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button type="button" id="ask-quotes" data-i18n="askQuotes">Ask the dealers for quotes</button>
+          <button type="button" id="ask-reserve" class="secondary" data-i18n="askReserve">Reserve the best fit</button>
+        </div>
+      </section>
+
+      <section id="receipt-panel" class="panel receipt" aria-labelledby="receipt-heading" hidden>
+        <h2 id="receipt-heading" data-i18n="receiptTitle">4. Your reservation</h2>
+        <div id="receipt"></div>
+      </section>
+
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading" data-i18n="assistantTitle">Ask ShambaLink</h2>
+        <p data-i18n="assistantLead">
+          The assistant fills in your need, asks the dealers after you approve each one, and reserves after you confirm. Write in English or
+          Kiswahili.
+        </p>
+        <p class="assistant-note" data-i18n="assistantNote">
+          Your messages and the state above, without your budget, go to the AI provider in the settings below. This site pays for a daily
+          allowance, or you can use your own key.
+        </p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant. If this stays, the assistant could not load, and the forms above still work.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="network-heading">
+        <h2 id="network-heading" data-i18n="networkTitle">Who talks to whom</h2>
+        <p data-i18n="networkLead">
+          Every dealer is a separate website with its own agent network. Your browser runs each dealer's agent after you approve it, and
+          reads the dealer's public price list to check its quote.
+        </p>
+        <ul id="network-map" class="network-map"></ul>
+        <details>
+          <summary data-i18n="connectedJson">Connected networks, as published JSON</summary>
+          <p>
+            <a href="dealers.json">dealers.json</a>, <a href="agent-manifest.json">agent-manifest.json</a>,
+            <a href="shambalink.network.json">shambalink.network.json</a>, <a href="links.json">links.json</a>
+          </p>
+          <pre id="connected-json" class="json"></pre>
+        </details>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p data-i18n="footerPrivacy">
+        Privacy. Your need goes to the AI provider and to the dealers you approve. Your budget never leaves this tab. Your name and phone
+        are typed only on the dealer's own site. No cookies, no analytics.
+      </p>
+      <p>
+        <span data-i18n="footerOpen"
+          >ShambaLink is an open agentic website for the Open Agentic Web Challenge. Dealers can publish their own site with</span
+        >
+        <a href="https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit">DealerKit</a>.
+        <a href="https://github.com/CodeWithEugene/ShambaLink">Source code</a>.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "protocol": "shambalink-quote/v1",
+  "dealer_id": "molo-seed",
+  "dealer_name": "Molo Seed and Feed",
+  "town": "Molo",
+  "phone": "+254 700 000 303",
+  "version": "2026-12-16.1",
+  "updated_at": "2026-12-16T07:00:00Z",
+  "synthetic": true,
+  "delivery": { "fee_ksh": 2000, "days_min": 3, "days_max": 5, "areas": ["Molo", "Elburgon", "Njoro", "Kitale"] },
+  "items": [
+    { "sku": "maize-seed-h614-10kg", "unit_price_ksh": 2700, "stock": 90 },
+    { "sku": "maize-seed-dk8031-2kg", "unit_price_ksh": 790, "stock": 100 },
+    { "sku": "bean-seed-rosecoco-2kg", "unit_price_ksh": 980, "stock": 30 },
+    { "sku": "fert-can-50kg", "unit_price_ksh": 5000, "stock": 1 },
+    { "sku": "fert-npk-23-23-0-50kg", "unit_price_ksh": 5700, "stock": 20 },
+    { "sku": "feed-dairy-meal-70kg", "unit_price_ksh": 2990, "stock": 150 }
+  ]
+}

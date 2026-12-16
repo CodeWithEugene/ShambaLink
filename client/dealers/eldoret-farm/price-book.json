@@ -1,0 +1,20 @@
+{
+  "protocol": "shambalink-quote/v1",
+  "dealer_id": "eldoret-farm",
+  "dealer_name": "Eldoret Farm Inputs",
+  "town": "Eldoret",
+  "phone": "+254 700 000 202",
+  "version": "2026-12-16.1",
+  "updated_at": "2026-12-16T06:30:00Z",
+  "synthetic": true,
+  "delivery": { "fee_ksh": 900, "days_min": 1, "days_max": 2, "areas": ["Eldoret", "Turbo", "Moiben", "Kitale"] },
+  "items": [
+    { "sku": "maize-seed-h614-10kg", "unit_price_ksh": 2950, "stock": 200 },
+    { "sku": "bean-seed-rosecoco-2kg", "unit_price_ksh": 900, "stock": 50 },
+    { "sku": "fert-dap-50kg", "unit_price_ksh": 6250, "stock": 150 },
+    { "sku": "fert-can-50kg", "unit_price_ksh": 4900, "stock": 90 },
+    { "sku": "fert-npk-23-23-0-50kg", "unit_price_ksh": 5800, "stock": 40 },
+    { "sku": "fert-urea-50kg", "unit_price_ksh": 5100, "stock": 60 },
+    { "sku": "feed-dairy-meal-70kg", "unit_price_ksh": 3150, "stock": 80 }
+  ]
+}

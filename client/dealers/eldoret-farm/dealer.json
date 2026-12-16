@@ -1,0 +1,11 @@
+{
+  "id": "eldoret-farm",
+  "network": "eldoret_farm_inputs",
+  "agent": "eldoret_farm_desk",
+  "name": "Eldoret Farm Inputs",
+  "town": "Eldoret",
+  "phone": "+254 700 000 202",
+  "tagline": "Farm inputs for the North Rift, delivered.",
+  "theme": "#7a3e12",
+  "callers": ["farmer"]
+}

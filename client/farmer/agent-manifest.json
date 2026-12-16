@@ -1,0 +1,74 @@
+{
+  "brand": "ShambaLink",
+  "networks": [
+    {
+      "name": "shambalink",
+      "front_man": "shamba_agent",
+      "hocon": "./shambalink.network.json",
+      "description": "Get real quotes for seed, fertiliser and feed from independent agro dealers, compared with a budget only your browser knows, and reserve the best fit.",
+      "tags": ["agentified-website", "agriculture", "marketplace", "privacy", "kenya"],
+      "sample_queries": [
+        "What can I buy here, and which dealers do you ask?",
+        "I need H614 maize seed and CAN top dressing for two acres by next Friday. Get me quotes.",
+        "Reserve the best quote that fits my budget.",
+        "Nahitaji mbolea ya DAP mifuko mitatu kufikia wiki ijayo. Niulizie bei.",
+        "Can I pay for the fertiliser with M-Pesa here?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://router.shambalink.codewitheugene.top/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://eldoret.shambalink.codewitheugene.top",
+    "https://kitale.shambalink.codewitheugene.top",
+    "https://molo.shambalink.codewitheugene.top"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the dealer sites in allowed_peers, each after the visitor agrees on a consent card, plus page-local actions. The farmer's budget is never sent to any peer."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "shambalink",
+    "front_man": "shamba_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d5c3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "shambalink",
+        "front_man": "shamba_agent",
+        "aliases": ["shambalink", "shamba_agent"],
+        "url": "shambalink"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_need_state", "set_need", "record_quotes", "confirm_reservation", "record_receipt", "get_public_dealer_reference"]
+  }
+}

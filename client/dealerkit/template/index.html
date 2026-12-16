@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>__DEALER_NAME__, farm inputs in __DEALER_TOWN__</title>
+    <meta name="description" content="__DEALER_TAGLINE__ A demonstration dealer site built with DealerKit for ShambaLink." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <script type="module" src="js/page.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the price list</a>
+    <header class="site-header">
+      <p class="brand">__DEALER_NAME__</p>
+      <p class="tagline">__DEALER_TAGLINE__</p>
+    </header>
+    <p class="demo-banner" role="note">
+      Demonstration dealer. Prices and stock are sample data for the ShambaLink entry to the Open Agentic Web Challenge. Nothing is sold or
+      delivered.
+    </p>
+    <main id="main">
+      <section aria-labelledby="prices-heading" class="panel">
+        <h1 id="prices-heading">Price list</h1>
+        <p id="book-version">Loading the price list.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Prices in Kenyan shillings, stock for this shop
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Price</th>
+                <th scope="col">In stock</th>
+              </tr>
+            </thead>
+            <tbody id="price-rows"></tbody>
+          </table>
+        </div>
+        <p id="delivery-terms"></p>
+        <p>
+          Call the shop on <a href="tel:__DEALER_PHONE_TEL__">__DEALER_PHONE__</a>. Our public price list is
+          <a href="price-book.json">price-book.json</a>, in the open <code>shambalink-quote/v1</code> format.
+        </p>
+      </section>
+      <section aria-labelledby="reservations-heading" class="panel">
+        <h2 id="reservations-heading">Reservations in this browser</h2>
+        <p id="reservation-empty">No reservations in this browser yet.</p>
+        <ul id="reservation-list"></ul>
+      </section>
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask __DEALER_NAME__</h2>
+        <p>
+          The assistant reads this shop's price list and quotes for a delivery date. Other agent sites, such as ShambaLink, can call it too.
+        </p>
+        <p class="assistant-note">Your messages and this page's prices go to the AI provider in the settings below.</p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant. If this stays, the assistant could not load, and the price list above still works.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>
+        Built with <a href="https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit">DealerKit</a>, the open template for
+        agentic agro dealer sites. Agent network <a href="agent-manifest.json">agent-manifest.json</a>.
+      </p>
+    </footer>
+  </body>
+</html>

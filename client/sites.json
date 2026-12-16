@@ -1,0 +1,30 @@
+{
+  "skill": "../docs/reference/agentic-web/skills/agentify-website",
+  "farmer": {
+    "id": "farmer",
+    "network": "shambalink",
+    "production": "https://shambalink.codewitheugene.top",
+    "local": "http://127.0.0.1:8080"
+  },
+  "router": {
+    "production": "https://router.shambalink.codewitheugene.top",
+    "local": "http://127.0.0.1:8787"
+  },
+  "dealers": [
+    {
+      "id": "kitale-agro",
+      "production": "https://kitale.shambalink.codewitheugene.top",
+      "local": "http://localhost:8081"
+    },
+    {
+      "id": "eldoret-farm",
+      "production": "https://eldoret.shambalink.codewitheugene.top",
+      "local": "http://localhost:8082"
+    },
+    {
+      "id": "molo-seed",
+      "production": "https://molo.shambalink.codewitheugene.top",
+      "local": "http://localhost:8083"
+    }
+  ]
+}

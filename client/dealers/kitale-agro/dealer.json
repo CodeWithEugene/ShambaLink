@@ -1,0 +1,11 @@
+{
+  "id": "kitale-agro",
+  "network": "kitale_agro",
+  "agent": "kitale_agro_desk",
+  "name": "Kitale Agro Supplies",
+  "town": "Kitale",
+  "phone": "+254 700 000 101",
+  "tagline": "Seed, fertiliser and feed for Trans Nzoia farmers.",
+  "theme": "#1d5c3a",
+  "callers": ["farmer"]
+}

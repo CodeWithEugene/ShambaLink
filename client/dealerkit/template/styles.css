@@ -1,0 +1,15 @@
+/* A DealerKit dealer's own styles, on top of lib/base.css. The build sets --dealer to
+   the dealer's theme colour in index.html. */
+@import url("lib/base.css");
+
+.site-header {
+  background: var(--dealer, var(--leaf));
+}
+
+#agent-app {
+  --ns-primary: var(--dealer, var(--leaf));
+}
+
+#reservation-list {
+  padding-left: 20px;
+}

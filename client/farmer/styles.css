@@ -1,0 +1,311 @@
+/* ShambaLink's own styles, on top of lib/base.css. */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lang {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.lang .lang-button {
+  min-height: 40px;
+  padding: 6px 12px;
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.6);
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.lang .lang-button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--leaf);
+  border-color: #fff;
+}
+
+.lang .lang-button:hover {
+  background: #2a6e4a;
+}
+
+.lang .lang-button[aria-pressed="true"]:hover {
+  background: #fff;
+}
+
+.hero {
+  padding: 28px 0 8px;
+}
+
+.lead {
+  font-size: 1.12rem;
+  max-width: 75ch;
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.steps li {
+  counter-increment: step;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 14px 14px 56px;
+  position: relative;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.steps strong {
+  display: block;
+}
+
+.columns {
+  display: grid;
+  gap: 0 var(--space);
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+@media (min-width: 1200px) {
+  .columns {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .network-map {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .network-map .dealer {
+    margin-left: 0;
+  }
+
+  .network-map .dealer::before {
+    display: none;
+  }
+}
+
+.need-items {
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.need-row {
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px dashed var(--line);
+  padding: 4px 0;
+}
+
+.need-row label {
+  margin: 0;
+  font-weight: 500;
+  font-size: 0.97rem;
+}
+
+.need-row input {
+  text-align: right;
+}
+
+.summary {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.private {
+  background: linear-gradient(180deg, var(--leaf-soft), #fff 70%);
+  border-color: #b9d4c0;
+}
+
+.private-note {
+  margin: 12px 0 0;
+  font-weight: 650;
+  color: var(--leaf);
+}
+
+.private-note::before {
+  content: "🔒 ";
+}
+
+#quote-table td,
+#quote-table th {
+  white-space: normal;
+}
+
+.ref {
+  display: block;
+  font:
+    0.8rem ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.92rem;
+}
+
+.missing {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.standing-best {
+  background: var(--sun-soft);
+}
+
+.standing-best .badge {
+  color: var(--ink);
+  background: var(--sun);
+  border-color: var(--sun);
+}
+
+.standing-fits .badge {
+  color: var(--good);
+}
+
+.standing-over_budget .badge,
+.standing-incomplete .badge,
+.standing-late .badge {
+  color: var(--bad);
+}
+
+.standing-stale {
+  opacity: 0.6;
+}
+
+.standing-stale .badge {
+  color: var(--muted);
+}
+
+.receipt {
+  border: 2px solid var(--good);
+}
+
+.receipt-line {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.network-map {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.network-map .node {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  background: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.network-map .you {
+  background: var(--leaf);
+  color: #fff;
+  font-weight: 700;
+}
+
+.network-map .dealer {
+  margin-left: 28px;
+  position: relative;
+}
+
+.network-map .dealer::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: -14px;
+  bottom: 50%;
+  border-left: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  width: 14px;
+}
+
+.network-map .host {
+  font:
+    0.85rem ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--muted);
+}
+
+.network-map .state {
+  margin-left: auto;
+  font-weight: 650;
+}
+
+.network-map .declined .state {
+  color: var(--bad);
+}
+
+.network-map .quoted .state,
+.network-map .reserved .state,
+.network-map .allowed .state {
+  color: var(--good);
+}
+
+.json {
+  background: #f3efe4;
+  border-radius: 10px;
+  padding: 12px;
+  overflow: auto;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 520px) {
+  body {
+    font-size: 16px;
+  }
+
+  .lang {
+    margin-left: 0;
+  }
+
+  .network-map .state {
+    margin-left: 0;
+    width: 100%;
+  }
+}

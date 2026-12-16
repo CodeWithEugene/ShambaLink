@@ -1,0 +1,20 @@
+{
+  "protocol": "shambalink-quote/v1",
+  "dealer_id": "kitale-agro",
+  "dealer_name": "Kitale Agro Supplies",
+  "town": "Kitale",
+  "phone": "+254 700 000 101",
+  "version": "2026-12-16.1",
+  "updated_at": "2026-12-16T06:00:00Z",
+  "synthetic": true,
+  "delivery": { "fee_ksh": 1500, "days_min": 2, "days_max": 3, "areas": ["Kitale", "Kiminini", "Endebess", "Moi's Bridge"] },
+  "items": [
+    { "sku": "maize-seed-h614-10kg", "unit_price_ksh": 2800, "stock": 120 },
+    { "sku": "maize-seed-dk8031-2kg", "unit_price_ksh": 820, "stock": 60 },
+    { "sku": "bean-seed-rosecoco-2kg", "unit_price_ksh": 950, "stock": 40 },
+    { "sku": "fert-dap-50kg", "unit_price_ksh": 6400, "stock": 80 },
+    { "sku": "fert-can-50kg", "unit_price_ksh": 5200, "stock": 70 },
+    { "sku": "fert-urea-50kg", "unit_price_ksh": 4900, "stock": 30 },
+    { "sku": "feed-dairy-meal-70kg", "unit_price_ksh": 3300, "stock": 25 }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "shambalink-client",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs --env production",
+    "build:local": "node scripts/build.mjs --env local",
+    "check:build": "node scripts/build.mjs --env local --check",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test \"tests/unit/*.test.mjs\" \"tests/property/*.test.mjs\" \"tests/contracts/*.test.mjs\" \"tests/integration/*.test.mjs\" \"tests/security/*.test.mjs\" \"tests/privacy/*.test.mjs\"",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:property": "node --test \"tests/property/*.test.mjs\"",
+    "test:contracts": "node --test \"tests/contracts/*.test.mjs\"",
+    "test:integration": "node --test \"tests/integration/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"shared/**\" --test-coverage-include=\"farmer/js/**\" --test-coverage-include=\"dealerkit/template/js/**\" --test-coverage-exclude=\"farmer/js/app.js\" --test-coverage-exclude=\"shared/assistant-mount.js\" --test-coverage-exclude=\"dealerkit/template/js/page.js\" --test-coverage-lines=90 --test-coverage-branches=85 \"tests/unit/*.test.mjs\" \"tests/property/*.test.mjs\" \"tests/integration/*.test.mjs\" \"tests/privacy/*.test.mjs\" \"tests/security/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "gates": "node scripts/gates.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^10.17.0",
+    "fast-check": "^4.11.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
+  }
+}

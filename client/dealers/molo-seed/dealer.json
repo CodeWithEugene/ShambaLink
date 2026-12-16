@@ -1,0 +1,11 @@
+{
+  "id": "molo-seed",
+  "network": "molo_seed_feed",
+  "agent": "molo_seed_desk",
+  "name": "Molo Seed and Feed",
+  "town": "Molo",
+  "phone": "+254 700 000 303",
+  "tagline": "Seed and dairy feed for Nakuru highland farms.",
+  "theme": "#33507a",
+  "callers": ["farmer"]
+}
