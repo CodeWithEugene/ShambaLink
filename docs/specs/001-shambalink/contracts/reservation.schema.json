@@ -1,40 +1,167 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://shambalink.example/contracts/reservation.schema.json",
-  "title": "Reservation request and receipt",
+  "$id": "https://shambalink.codewitheugene.top/contracts/reservation.schema.json",
+  "title": "Reservation request and the receipt a caller sees",
   "$defs": {
     "request": {
       "type": "object",
-      "required": ["proposal_id", "idempotency_key", "quote_hash", "quote_version", "items", "delivery_by"],
+      "required": [
+        "quote_ref",
+        "items",
+        "delivery_by",
+        "idempotency_key"
+      ],
       "properties": {
-        "proposal_id": { "type": "string" },
-        "idempotency_key": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
-        "quote_hash": { "type": "string" },
-        "quote_version": { "type": "string" },
-        "items": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["sku", "quantity"], "properties": { "sku": { "type": "string" }, "quantity": { "type": "integer", "minimum": 1 } }, "additionalProperties": false } },
-        "delivery_by": { "type": "string", "format": "date" }
+        "quote_ref": {
+          "type": "string",
+          "pattern": "^q-[0-9a-f]{12}$"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "sku",
+              "quantity"
+            ],
+            "properties": {
+              "sku": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "delivery_by": {
+          "type": "string",
+          "format": "date"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "pattern": "^k-[0-9a-f]{16}$"
+        }
       },
       "additionalProperties": false
     },
     "receipt": {
       "type": "object",
-      "required": ["reservation_id", "quote_hash", "dealer_origin", "dealer_name", "items", "total_ksh", "delivery_window", "created_at"],
+      "required": [
+        "ok",
+        "reservation_id",
+        "dealer_id",
+        "dealer_name",
+        "quote_ref",
+        "items",
+        "total_ksh",
+        "total",
+        "delivery_window",
+        "created_at",
+        "repeat"
+      ],
       "properties": {
-        "reservation_id": { "type": "string" },
-        "quote_hash": { "type": "string" },
-        "dealer_origin": { "type": "string", "pattern": "^https://" },
-        "dealer_name": { "type": "string" },
-        "items": { "type": "array", "minItems": 1, "items": { "type": "object" } },
-        "total_ksh": { "type": "integer", "minimum": 0 },
-        "delivery_window": { "type": "string" },
-        "created_at": { "type": "string", "format": "date-time" }
+        "ok": {
+          "const": true
+        },
+        "reservation_id": {
+          "type": "string",
+          "pattern": "^R-[0-9A-F]{10}$"
+        },
+        "dealer_id": {
+          "type": "string"
+        },
+        "dealer_name": {
+          "type": "string"
+        },
+        "quote_ref": {
+          "type": "string",
+          "pattern": "^q-[0-9a-f]{12}$"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "sku",
+              "name",
+              "quantity",
+              "line_total_ksh"
+            ],
+            "properties": {
+              "sku": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "line_total_ksh": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "total_ksh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "string"
+        },
+        "delivery_window": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "repeat": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        }
       },
       "additionalProperties": false
     },
     "error": {
       "type": "object",
-      "required": ["ok", "code", "reason"],
-      "properties": { "ok": { "const": false }, "code": { "type": "string" }, "reason": { "type": "string" } }
+      "required": [
+        "ok",
+        "code",
+        "reason"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z_]+$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

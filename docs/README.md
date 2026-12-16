@@ -18,7 +18,18 @@ Update this folder when any of the following happens.
 
 If a document here disagrees with the code, the code is wrong or the document is stale. Fix whichever is out of date before moving on.
 
-Start with the ShambaLink specification at [specs/001-shambalink/spec.md](specs/001-shambalink/spec.md) and the research at [research/00-index.md](research/00-index.md). It maps the challenge, the hosts, the judges, the rules, the prizes, the specification, the Stage 1 checks, the competition, the gaps and the winning strategy.
+## Start here
+
+- [architecture.md](architecture.md), how the four sites, the two agents, the router and the runtime fit together.
+- [product.md](product.md), the problem, the people and the moment the open agentic web changes the outcome.
+- [conformance.md](conformance.md), every Stage One check and section 6 interoperability item with its proof.
+- [measurements.md](measurements.md), load, size, model call and coverage numbers.
+- [submission.md](submission.md), the Devpost checklist and the draft description.
+- [demo.md](demo.md), the video script.
+- [specs/001-shambalink/spec.md](specs/001-shambalink/spec.md), the specification suite, amended to match the build.
+- [decisions/](decisions/), why the code is the way it is.
+- [screenshots/](screenshots/), for the submission.
+- [research/00-index.md](research/00-index.md), the challenge research.
 
 ## Suggested layout
 

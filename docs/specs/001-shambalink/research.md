@@ -18,9 +18,9 @@ Each dealer network URL goes in the farmer front agent's `tools`, and each deale
 
 A read (`quote`) is shared through `bridge/bridge-actions.js` and runs in a hidden frame on the dealer origin. A write (`reserve_stock`) is marked `irreversible` and opens `bridge/write-window.js` in the dealer's own window, where the dealer's page asks its own confirmation. The spec's action bridge template has both. This keeps the write on the dealer's own page, satisfies `page.asks`, and lets the dealer use its own state and backend in a real deployment.
 
-## Decision 5, private budget
+## Decision 5, private budget, amended after the build
 
-The budget and phone never enter the chat. They are entered in a form and passed to `save_mandate` with `slyData.writes`. No allow rule names them, so neither the model nor a peer receives them. The comparator runs inside `compare_quotes`, a site action, where page state is accessible to our code without going through the model. This answers the measure that a naive agent leaks a ceiling nine times out of nine, and the organizer guidance in forum thread 46155 and GitHub discussion 242 on the same failure.
+The budget never enters the agent network. It is typed in a form and kept in page code and `sessionStorage`. No action returns it, no `sly_data` rule exists, and the model only learns whether each quote fits. The award runs in `website_record_quotes` from page state. See decision record 0005.
 
 ## Decision 6, keyless judge path
 
@@ -32,7 +32,7 @@ The comparator is a pure TypeScript function in `client/src/lib/comparer.ts`, no
 
 ## Decision 8, seeded dealer origins
 
-Three dealer sites under `client/dealer-sites/` from one DealerKit template, deployed to three separate origins, clearly labelled synthetic sample data. The organizers confirmed sample data and a mock up are fine and a real site is better, see the office hour Q&A. Honest labelling in the footer and the submission text. If time allows, invite a real dealer or a cooperative to publish a fourth origin.
+Three dealer sites built into `client/dist/` from one DealerKit template and `client/dealers/`, deployed to three separate origins, clearly labelled synthetic sample data. The organizers confirmed sample data and a mock up are fine and a real site is better, see the office hour Q&A. Honest labelling in the footer and the submission text. If time allows, invite a real dealer or a cooperative to publish a fourth origin.
 
 ## Decision 9, language and locale
 
@@ -52,7 +52,15 @@ MCP descriptors are optional. The core conforms with site actions, peers and the
 
 ## Decision 13, no Rust in the first release
 
-The site is browser code, the proxy is a Worker. No hot path needs Rust. Rust tooling in `server/crates/` is optional and not required for conformance. This keeps the smallest complete change.
+The site is browser code and the router is a TypeScript Worker. No hot path needs Rust. See decision record 0004.
+
+## Decision 14, verified quotes
+
+Partner networks answer with text, so prices are never taken from it. The model passes a quote reference, and page code recomputes the quote from the dealer's public price book with the shared `shambalink-quote/v1` rule. See decision record 0005.
+
+## Decision 15, two agents
+
+`reservation_desk` holds the irreversible tools apart from the agent that chats, as the skill's network design advises for actions that cannot be undone and as MVP spec section 6 asks with its two agent network.
 
 ## Open questions deferred
 

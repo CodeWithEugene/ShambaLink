@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shambalink.codewitheugene.top/contracts/directory.schema.json",
+  "title": "ShambaLink dealer directory, dealers.json",
+  "type": "object",
+  "required": [
+    "protocol",
+    "dealers"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "shambalink-directory/v1"
+    },
+    "dealers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "dealer_id",
+          "name",
+          "town",
+          "origin",
+          "network",
+          "network_url",
+          "price_book",
+          "synthetic"
+        ],
+        "properties": {
+          "dealer_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "town": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "pattern": "^https://[^/]+$"
+          },
+          "network": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "network_url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "price_book": {
+            "type": "string",
+            "pattern": "^https://.+/price-book\\.json$"
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

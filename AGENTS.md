@@ -74,56 +74,45 @@ The root stays flat and tiny, so the order has to live inside the folders. Build
 5. Name in lowercase, with short, plain words.
 6. Every folder that holds real work gets its own short `README.md` once it has more than a few files, saying what lives there and why.
 7. Delete dead folders and files in the same change that makes them dead.
-8. The published agent files sit at the top of `client/` in plain words, because the spec and the starter tooling expect `agent-manifest.json`, `<network>.network.json`, `runtime/`, `bridge/` and `.well-known/` to be reachable by their conventional paths.
+8. Every origin we publish is built into its own folder under `client/dist/<env>/<site>/`, so the published agent files keep their conventional paths at the root of that folder: `agent-manifest.json`, `<network>.network.json`, `runtime/`, `bridge/` and `.well-known/`. Source folders never get published directly. Decision record `docs/decisions/0002-client-layout-and-build.md` explains why.
 
-## Starting shape for `client/`
+## The shape of `client/`
 
-Adapt it as the site and stack are chosen. Do not create empty folders in advance. The files listed at the top of the tree are the public specification files, so they keep their exact names.
+This is the tree as built. Keep to it, and change this section in the same commit as any change to it.
 
 ```
 client/
 |-- README.md
-|-- package.json
-|-- index.html              the public page with the assistant section
-|-- agent-manifest.json     names the network, its front agent and its JSON pointer
-|-- <network>.hocon         network source, loaded by the build script
-|-- <network>.network.json  published, resolved, data only network definition
-|-- agent-mcp.json          MCP descriptor when the site exposes one
-|-- links.json              named peer links
-|-- site.js                 page boot and assistant mount
-|-- site-actions.js         site actions registered with the runtime
-|-- script.js               the site's own page logic, exporting the page object
-|-- styles.css
-|-- runtime/                browser runtime, copied unchanged from the agentify skill
-|-- bridge/                 peer action bridge, built by build_network.mjs, do not hand edit
-|-- .well-known/            discovery files, built by build_network.mjs
-|-- src/
-|   |-- app/                boot, layout, settings and provider panel
-|   |-- features/           one folder per feature, with its components, state, actions and tests inside
-|   |-- components/         shared presentational components used by two or more features
-|   `-- lib/                small shared helpers with no framework knowledge
-|-- public/                 static assets, images, fonts
-`-- tests/                  Node tests and fixtures
+|-- package.json, tsconfig.json, eslint.config.js, .prettierrc.json, playwright.config.js, gitleaks.toml
+|-- sites.json              every origin, for production and for this machine
+|-- shared/                 pure modules every site uses, the base stylesheet and the assistant mount
+|-- farmer/                 the farmer site's source
+|   |-- index.html, styles.css, site.js, site-actions.js, favicon.svg
+|   |-- shambalink.hocon    the agent network source
+|   |-- agent-manifest.json, links.json
+|   |-- js/                 the page object, the view, the dealer directory, the two languages
+|   |-- bridge/             what the site shares with other sites
+|   |-- lib -> ../shared, runtime -> the vendored runtime, both symbolic links
+|-- dealerkit/              DealerKit, the reusable dealer template, its build and its licence
+|-- dealers/<id>/           one seeded dealer's dealer.json and price-book.json
+|-- scripts/                build, serve, deploy, gates, screenshots, secret scan
+|-- tests/                  unit, property, contracts, integration, security, privacy, e2e, fixtures
+`-- dist/                   built sites, never committed
 ```
 
-## Starting shape for `server/`
+## The shape of `server/`
 
 ```
 server/
 |-- README.md
-|-- package.json            optional tooling and scripts
-|-- Cargo.toml              Rust workspace when server side Rust is used
-|-- crates/
-|   |-- validator/          conformance checks for manifests, networks, actions and CORS
-|   |-- domain/             pure logic with no IO and no framework imports
-|   |-- mcp/                optional MCP tool service behind the agents
-|   `-- telemetry/          tracing, metrics and error reporting when a service exists
-|-- src/
-|   |-- entry/              service entry points and handlers
-|   `-- config/             environment parsing and validation
-|-- test/                   cross crate tests, fixtures and contract tests
-`-- scripts/                build, deploy and maintenance helpers
+`-- router-proxy/           the publisher funded router, a Cloudflare Worker in TypeScript
+    |-- src/proxy.ts        all logic, pure and tested
+    |-- src/worker.ts       the Worker entry
+    |-- test/               node --test suites
+    `-- wrangler.jsonc      routes, KV binding and limits, never the key
 ```
+
+Rust crates go in `server/crates/` the day one is needed, with a Cargo workspace and the gates in section 6.
 
 ---
 
@@ -260,20 +249,18 @@ Rules that go with them.
 ## TypeScript and the browser site
 
 ```
-pnpm run format:check
-pnpm run lint
-pnpm exec tsc --noEmit
-pnpm run test -- --coverage
-node <skills>/agentify-website/scripts/build_network.mjs <network>.hocon --manifest agent-manifest.json --check
+pnpm run gates -- --e2e
 ```
+
+`client/scripts/gates.mjs` runs, in order, the frozen root check, the Markdown link check, Prettier, ESLint, `tsc`, every Node test, the coverage floor, both builds (which run `build_network.mjs` on every site and fail on any warning), the router's tests and types, gitleaks with `client/gitleaks.toml`, and the Playwright browser tests.
 
 Rules that go with them.
 
-1. Strict TypeScript, with `noUncheckedIndexedAccess` and no implicit any.
+1. Strict type checking, with `noUncheckedIndexedAccess` and no implicit any. Browser code is JavaScript with JSDoc types and `// @ts-check`, checked by `tsc --noEmit`, as decision record 0003 explains. The router is TypeScript.
 2. No `any`. No non null assertion to silence the compiler. Validate at the boundary with a schema.
 3. No unused exports, no dead files, no commented out code.
 4. ESLint and Prettier warnings are errors in CI.
-5. Never hand edit anything in `client/runtime/`, `client/bridge/` or `client/.well-known/` that the skill or the build writes. If a runtime bug blocks us, change the copy through a reviewed patch recorded in `docs/decisions/`, or report it upstream.
+5. Never hand edit the vendored runtime or anything in `client/dist/` that the skill or the build writes. If a runtime bug blocks us, change the copy through a reviewed patch recorded in `docs/decisions/`, or report it upstream.
 6. Rendering rules. No `innerHTML` with untrusted or model generated text. No `eval` or `new Function` on model output. CSP is set as tightly as the runtime allows.
 7. The published `.network.json`, `agent-manifest.json` and `links.json` are generated or checked by a script, never hand tuned after the build.
 8. Every network definition stays inside the browser runtime's feature set. No server tools, no `include`, no `${...}` substitutions, no `demo_mode`, no `TODO`.
@@ -297,7 +284,7 @@ The site runs in the browser, so the page, the runtime glue and the actions are 
 1. **Browser, the default for the site.** Standard HTML, CSS, JavaScript and JSON, with TypeScript as the source language where a build step is used. The browser `runtime/` stays as the skill ships it.
 2. **Agent network.** Declarative data in `<network>.hocon`, built into `<network>.network.json` by the build script. Not code, because the spec requires a portable data only profile.
 3. **Site actions.** Small, typed handlers in `site-actions.js`, each with a name, purpose, JSON Schema input, effect classification and handler. Irreversible actions require a confirmation dialog.
-4. **Server side tools and services.** Rust, in `server/crates/`, for the validator CLI, an optional MCP tool service, shared parsers and anything that must hold a secret or run off the browser.
+4. **Server side tools and services.** Rust, in `server/crates/`, for a validator CLI, an MCP tool service, shared parsers and anything that must hold a secret or run off the browser. The one exception today is the funded router proxy, a small TypeScript Cloudflare Worker, recorded in decision record 0004.
 5. **Heavy client logic.** Rust compiled to WebAssembly is the default choice when client logic is genuinely heavy, such as schema validation over large inputs. Keep the Wasm boundary small and typed, and keep the bundle measured.
 6. **Shared types.** Generate the TypeScript types from the Rust types, or keep a single schema as the source of truth. Two hand maintained copies of the same contract will drift.
 
@@ -348,9 +335,7 @@ Write plainly and concretely. Keep prose short, prefer lists and tables to parag
 
 # 9. The tool surface
 
-The only tool is `bash`. Where a skill mentions IDE tools such as a read, grep, glob or skill call, do the same job with shell tools, so `rg`, `fd`, `git grep`, `sed`, `cat`, `python3`, `jq`, `cargo`, `pnpm`.
-
-There is no subagent tool. When a skill wants parallel subagents, run the work yourself, one task after another.
+Work with the tools the harness gives you. Where a skill names a tool your harness lacks, do the same job with what you have, such as shell tools (`rg`, `fd`, `git grep`, `sed`, `jq`, `cargo`, `pnpm`) in place of IDE tools. If the harness has no subagent tool, run the work a skill would fan out yourself, one task after another.
 
 ## Where skills live
 

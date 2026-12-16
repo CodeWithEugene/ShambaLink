@@ -4,11 +4,22 @@
 
 **Created** 2026-12-16
 
-**Status** Draft, awaiting team review
+**Status** Implemented and deployed, amended 2026-12-16 to match the build
 
 **Input** A farmer states a need and a private budget in a form. The farmer's agent asks independent agro dealer sites, on separate origins, for quotes that never see the budget. Code compares the offers against the private mandate and awards. The farmer approves, the dealer confirms a reservation in its own window, and a receipt closes the loop. A reusable DealerKit template ships as the community contribution.
 
 This is the flagship entry for the Open Agentic Web Challenge, recorded in `docs/decisions/0001-flagship-shambalink.md`. It conforms to the Minimum Viable Specification for a Worldwide Agentic Web, MVP Profile 0.3.
+
+## Amendments after implementation, 16 December 2026
+
+Building the spec against the real runtime changed these points. The sections below are corrected to match, and each change has a decision record.
+
+1. **The budget never enters the agent network.** `save_mandate` is a page operation called only by the private form, not an agent tool, and no `sly_data` rule exists. The mandate holds only the budget. The buyer's name, phone and town are typed only in the dealer's own window. Decision record 0005.
+2. **Quotes are verified, not transcribed.** A partner network answers with text, so the model passes only a dealer id and a quote reference to `website_record_quotes`. Page code fetches the dealer's public price book, recomputes the quote with the open `shambalink-quote/v1` rule and keeps it only when the reference matches. `compare_quotes` and `prepare_reservation` were folded into `get_need_state`, `record_quotes` and `confirm_reservation`. Decision record 0005.
+3. **Two agents.** `shamba_agent` talks to the farmer. `reservation_desk` alone holds the irreversible approval, the reservation request and the receipt, as the skill's network design advises and as section 6 of the MVP spec asks with its two agent network.
+4. **The reservation id is derived.** The dealer derives it from its id and the farmer's idempotency key, and the farmer's page derives the same id to check it. `record_receipt` is the new action that does this.
+5. **Staleness.** A change to the need makes earlier quotes stale. A change to the budget does not change any quote, so it recomputes the award and withdraws an approval that has no receipt yet. AC-15 is worded to match.
+6. **Layout and hosting.** Sources live in `client/farmer/`, `client/dealerkit/`, `client/dealers/` and `client/shared/`, and every origin is built into `client/dist/`. The sites run on Cloudflare at `shambalink.codewitheugene.top` and three dealer subdomains, with the router at `router.shambalink.codewitheugene.top`. Decision records 0002 and 0006.
 
 ## 1. Summary and framing
 
@@ -225,8 +236,8 @@ All data lives in the browser for the session, plus seeded static data in the de
 | Entity | Fields | Owner | Lifecycle |
 | --- | --- | --- | --- |
 | Need | text, language | Farmer page state | Session, cleared on reload unless stored |
-| Mandate | `budget_ksh`, `phone`, `location`, `delivery_by`, version, created_at | Farmer page, private context | Session, stored in `sessionStorage` only, cleared on tab close |
-| Private values | `budget_ksh`, `phone` | `sly_data` in the runtime, allow rules name them | Never sent to a model, never in a peer request |
+| Mandate | `budget_ksh`, version, saved_at | Farmer page code only | Session, `sessionStorage` key `shambalink.v1.mandate`, cleared on tab close or by the clear button |
+| Buyer details | name, phone, town | The dealer's own window and the dealer's storage | Typed on the dealer's site, never in ShambaLink, never sent to a model |
 | Quote | dealer id, dealer origin, items with sku, name, unit, unit price, quantity, line total, delivery window, stock, quote version, quote hash, captured_at | Dealer, returned to the farmer page | Kept for the comparison and the receipt |
 | Price book | sku, name, unit, unit price, stock, delivery days, updated_at | Dealer static file | Updated by the dealer |
 | Award | winning quote hash, total, reason | Derived in code | Recomputes when quotes or mandate change |
@@ -248,21 +259,23 @@ Retention, no personal data is retained beyond the tab. No cookies for tracking.
 
 ### Site actions on the farmer origin
 
-| Action | Effect | Inputs | Returns | Notes |
+| Action | Effect | Agent | Inputs | Returns |
 | --- | --- | --- | --- | --- |
-| `save_mandate` | `write` | `budget_ksh`, `phone`, `location`, `delivery_by` | mandate version and a private confirmation, no values | Returns private values in `sly_data` only. `slyData.writes` names `budget_ksh`, `phone` |
-| `get_need_state` | `read` | none | non private summary, which dealers answered, whether a mandate exists | Must never return the budget or phone |
-| `compare_quotes` | `read` | none, reads page state | ranked feasible quotes, best option, reasons | Deterministic, pure, no model |
-| `prepare_reservation` | `read` | selected quote hash, quantity | a reservation proposal with a version and total | Read only check before the irreversible step |
-| `confirm_reservation` | `irreversible` | proposal id, version | triggers the dealer window, returns receipt or reason | Must ask first, idempotency key |
+| `get_need_state` | `read` | both | none | Catalogue, dealers and consent, need and `dealer_request`, whether a budget is saved, ranked quotes with standings, best quote, approval and receipt. Never the budget |
+| `set_need` | `write` | `shamba_agent` | catalogue codes, quantities, `delivery_by` | The need and the exact dealer request |
+| `record_quotes` | `write` | `shamba_agent` | dealer ids with quote references, or a problem | Verified quotes, refusals and the model safe ranking |
+| `confirm_reservation` | `irreversible` | `reservation_desk` | dealer id, quote reference | The approval, its idempotency key and the exact request for the dealer |
+| `record_receipt` | `write` | `reservation_desk` | dealer id, reservation id | The checked receipt |
+
+The private budget form calls `FarmerPage.saveBudget` directly. It is not an agent tool. `get_public_dealer_reference` is shared through the bridge for other sites.
 
 ### Site actions on a dealer origin
 
 | Action | Effect | Notes |
 | --- | --- | --- |
-| `get_price_book` | `read` | Public, shareable through the bridge with listed origins or wildcard for public data |
-| `quote` | `read` | Given a plain request, returns matching items and prices, no budget input exists in its schema |
-| `reserve_stock` | `irreversible` | Shared write that runs in the dealer's own window after its own confirmation, with an idempotency key and a version check |
+| `get_price_book` | `read` | Page and bridge, shared with `*`, public data only |
+| `quote` | `read` | Page and bridge, shared with `*`. Its schema has no budget field |
+| `reserve_stock` | `irreversible` | Bridge only, the farmer origin only, runs in the dealer's own window with `confirmsInWindow`, checks the reference, stock and date, idempotent by key |
 
 ### Peer origins and policy
 
@@ -320,7 +333,7 @@ Sections 2, 3.1, 3.2, 3.3, 3.4, 4, 5 and 6 of the specification. Specifically, d
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["save_mandate", "get_need_state", "compare_quotes", "prepare_reservation", "confirm_reservation"]
+    "agentTools": ["get_need_state", "set_need", "record_quotes", "confirm_reservation", "record_receipt", "get_public_dealer_reference"]
   }
 }
 ```
@@ -583,14 +596,14 @@ Each criterion is numbered and maps to at least one test in `test-plan.md`.
 5. AC-05 At least one grounded capability exists and the page offers it to the agent.
 6. AC-06 The page sends a model request that carries the instructions of a published agent.
 7. AC-07 The page sends the request immediately on first load or first message, within 15 seconds.
-8. AC-08 The budget and phone do not appear in any captured model request or any captured peer request.
-9. AC-09 The mandate form saves the budget and phone and the model only learns that a mandate exists.
+8. AC-08 The budget does not appear in any captured model request or any captured peer request, and the buyer's name and phone appear in no model request.
+9. AC-09 The private form saves the budget and the model only learns that a budget is saved.
 10. AC-10 Each dealer origin is contacted only after a consent card naming origin, purpose and request.
 11. AC-11 After a declined consent no request reaches that dealer origin for the rest of the visit.
 12. AC-12 Two or more dealer origins return quotes and the comparison table shows each with its source and total.
 13. AC-13 The comparator is deterministic, ranks feasible quotes by delivered total, breaks ties deterministically and is pure.
 14. AC-14 When no quote fits the budget the page says so without printing the budget in chat.
-15. AC-15 Editing the mandate marks old quotes stale and the comparator refuses to award them.
+15. AC-15 Editing the need marks old quotes stale and they cannot be awarded or reserved. Editing the budget recomputes the award and withdraws an approval that has no receipt.
 16. AC-16 The confirmation dialog shows the dealer, items, quantity, total and delivery window and no request is sent on cancel.
 17. AC-17 Confirming opens the dealer's own window, which asks its own confirmation before writing.
 18. AC-18 A confirmed reservation returns a receipt with the reservation id, dealer origin, items, total and quote hash.

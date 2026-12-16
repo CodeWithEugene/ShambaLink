@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://shambalink.example/contracts/manifest.schema.json",
+  "$id": "https://shambalink.codewitheugene.top/contracts/manifest.schema.json",
   "title": "ShambaLink agent manifest",
   "type": "object",
   "required": ["networks", "brand", "llm_router", "peer_policy", "allowed_peers", "deployment", "actions"],

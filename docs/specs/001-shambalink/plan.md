@@ -1,6 +1,6 @@
 # ShambaLink implementation plan
 
-**Branch** `001-shambalink` | **Date** 2026-12-16 | **Spec** `docs/specs/001-shambalink/spec.md`
+**Branch** `main`, as the team chose | **Date** 2026-12-16, amended after the build | **Spec** `docs/specs/001-shambalink/spec.md`
 
 ## Summary
 
@@ -8,7 +8,7 @@ Build the farmer facing open agentic site and three seeded dealer sites from one
 
 ## Technical Context
 
-- Language and version, TypeScript 5 on the web platform, ESM modules. Node.js 22 or newer for scripts and tests.
+- Language and version, JavaScript ES modules with JSDoc types checked by `tsc` 7 in strict mode on the web platform (decision record 0003), TypeScript for the router Worker. Node.js 22 or newer for scripts and tests.
 - Primary dependencies, none at runtime beyond what the reference runtime already carries. Development, `@playwright/test`, `vitest` or `node --test`, `fast-check` for property tests, ESLint and Prettier. Keep the list minimal.
 - Storage, browser `sessionStorage` for the mandate and quotes, static JSON price books on dealer origins, no database, no cookies.
 - Testing, unit and property tests with `node --test` and `fast-check`, contract tests on manifests and schemas, Playwright end to end on multiple origins, the skill scripts and the draft conformance script.
@@ -55,65 +55,27 @@ docs/specs/001-shambalink/
 
 ```text
 client/
-  README.md
-  package.json
-  index.html                  farmer page with the assistant section
-  site.js                     boots the runtime, mounts the chat
-  site-actions.js             save_mandate, get_need_state, compare_quotes, prepare_reservation, confirm_reservation
-  shambalink.hocon            network source
-  shambalink.network.json     built, never hand edited
-  agent-manifest.json         farmer manifest
-  links.json
-  price-books/                seeded public reference data, optional
-  src/
-    features/
-      mandate/                form, state, version, private writes
-      quotes/                 quote cards, comparison table, sources
-      reservation/            confirmation dialog, dealer window handoff, receipt
-      network-map/            origins and call arrows
-      settings/               keyless note and BYOK entry, thin wrapper around runtime settings
-    components/               shared presentational components
-    lib/
-      comparer.ts             pure comparator and ranking
-      quote.ts                quote parsing, hashing, validation
-      mandate.ts              mandate versioning and validation
-      money.ts                KSh formatting
-    styles/                   tokens, global styles
-  public/                     fonts, images, logo
-  tests/
-    unit/
-    property/
-    contracts/
-    e2e/
-    security/
-    privacy/
-  runtime/                    copied unchanged from docs/reference/agentic-web/skills/agentify-website/runtime
-  bridge/                     built
-  .well-known/                built
-client/dealer-template/       DealerKit, the reusable dealer template published as the community contribution
-  README.md
-  template/                   files with placeholders
-  build.mjs
-  dealer-actions.js
-  dealer.hocon
-  price-book.example.json
-  tests/
-dealer-sites/
-  dealer-a/                   Kitale Agro Supplies, seeded
-  dealer-b/                   Eldoret Farm Inputs, seeded
-  dealer-c/                   Molo Seed and Feed, seeded
-  README.md
+  sites.json                  production and local origins of every site
+  shared/                     catalogue.js, money.js, dates.js, hash.js, quote.js, comparer.js, mandate.js, assistant-mount.js, base.css
+  farmer/                     the farmer site's source
+    index.html, styles.css, site.js, site-actions.js, favicon.svg
+    shambalink.hocon          two agents, shamba_agent and reservation_desk
+    agent-manifest.json, links.json
+    js/                       app.js (page boot and view), farmer-page.js (state and rules), dealers.js, i18n.js
+    bridge/bridge-actions.js  get_public_dealer_reference, shared with *
+    lib -> ../shared, runtime -> vendored runtime
+  dealerkit/                  DealerKit
+    build.mjs, headers.mjs, README.md, LICENSE
+    template/                 index.html, styles.css, theme.css, site.js, site-actions.js, js/, bridge/
+  dealers/                    kitale-agro/, eldoret-farm/, molo-seed/, each dealer.json and price-book.json
+  scripts/                    build.mjs, serve.mjs, deploy.mjs, gates.mjs, screenshots.mjs, secrets.mjs
+  tests/                      unit/, property/, contracts/, integration/, security/, privacy/, e2e/, fixtures/
+  dist/                       built origins, never committed
 server/
-  README.md
-  router-proxy/               Cloudflare Worker for the keyless path
-    src/worker.ts
-    wrangler.jsonc
-    test/worker.test.ts
-  scripts/
-    check-headers.sh
+  router-proxy/               Cloudflare Worker: src/proxy.ts, src/worker.ts, test/, wrangler.jsonc
 ```
 
-Structure decision. Three kinds of origin live under `client/`, the farmer site at `client/`, the reusable template at `client/dealer-template/` and the seeded dealer sites at `dealer-sites/`. The funded router proxy is the only server piece and lives at `server/router-proxy/`. Nothing is added at the root.
+Structure decision. Each origin is built into its own folder under `client/dist/<env>/`, from sources that share code through links rather than copies. Nothing is added at the root. Decision record 0002.
 
 ## Phase 0 Research
 
@@ -125,7 +87,7 @@ Data model in `data-model.md`. Contract schemas in `contracts/`. Quickstart in `
 
 ## Test Strategy
 
-Unit and property tests on `comparer.ts`, `quote.ts`, `mandate.ts` and `money.ts`. Contract tests validate every manifest and network against the schemas and the skill build. Integration tests run the farmer site and two dealer sites on three local origins through the skill server. Playwright end to end tests cover the ten flows. Security and privacy tests capture requests. Accessibility checks with axe. Coverage target 90 percent on `src/lib` and the action handlers, mutation testing on the comparator module at 70 percent.
+Unit and property tests on `comparer.js`, `quote.js`, `mandate.js`, `money.js`, `dates.js`, `hash.js`, `FarmerPage` and `DealerStore`. Contract tests validate every manifest and network against the schemas and the skill build. Integration tests drive the real runtime in Node with a scripted model. Browser tests run all four origins locally with the real headers and a scripted model router. Playwright end to end tests cover the ten flows. Security and privacy tests capture requests. Accessibility checks with axe. Coverage target 90 percent on `src/lib` and the action handlers, mutation testing not set up yet, recorded in `docs/measurements.md`.
 
 ## Complexity Tracking
 

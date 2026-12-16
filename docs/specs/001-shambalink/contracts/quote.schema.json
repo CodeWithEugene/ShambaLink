@@ -1,36 +1,127 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://shambalink.example/contracts/quote.schema.json",
-  "title": "Dealer quote",
+  "$id": "https://shambalink.codewitheugene.top/contracts/quote.schema.json",
+  "title": "Dealer quote, computed by the shared rule in client/shared/quote.js",
   "type": "object",
-  "required": ["dealer_id", "dealer_name", "origin", "items", "delivery_ksh", "delivery_window", "total_ksh", "quote_version", "quote_hash", "captured_at"],
+  "required": [
+    "protocol",
+    "dealer_id",
+    "dealer_name",
+    "price_book_version",
+    "delivery_by",
+    "lines",
+    "complete",
+    "delivery_ksh",
+    "delivery_window",
+    "latest_delivery",
+    "meets_deadline",
+    "total_ksh",
+    "quote_ref"
+  ],
   "properties": {
-    "dealer_id": { "type": "string" },
-    "dealer_name": { "type": "string" },
-    "origin": { "type": "string", "pattern": "^https://" },
-    "items": {
+    "protocol": {
+      "const": "shambalink-quote/v1"
+    },
+    "dealer_id": {
+      "type": "string"
+    },
+    "dealer_name": {
+      "type": "string"
+    },
+    "price_book_version": {
+      "type": "string"
+    },
+    "delivery_by": {
+      "type": "string",
+      "format": "date"
+    },
+    "lines": {
       "type": "array",
       "minItems": 1,
+      "maxItems": 8,
       "items": {
         "type": "object",
-        "required": ["sku", "name", "unit", "quantity", "unit_price_ksh", "line_total_ksh", "in_stock"],
+        "required": [
+          "sku",
+          "name",
+          "unit",
+          "quantity",
+          "unit_price_ksh",
+          "line_total_ksh",
+          "available",
+          "status",
+          "in_stock"
+        ],
         "properties": {
-          "sku": { "type": "string" },
-          "name": { "type": "string" },
-          "unit": { "type": "string" },
-          "quantity": { "type": "integer", "minimum": 1 },
-          "unit_price_ksh": { "type": "integer", "minimum": 0 },
-          "line_total_ksh": { "type": "integer", "minimum": 0 },
-          "in_stock": { "type": "boolean" }
-        }
+          "sku": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "unit_price_ksh": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "line_total_ksh": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "not_sold",
+              "short"
+            ]
+          },
+          "in_stock": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
       }
     },
-    "delivery_ksh": { "type": "integer", "minimum": 0 },
-    "delivery_window": { "type": "string" },
-    "total_ksh": { "type": "integer", "minimum": 0 },
-    "quote_version": { "type": "string" },
-    "quote_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
-    "captured_at": { "type": "string", "format": "date-time" }
+    "complete": {
+      "type": "boolean"
+    },
+    "delivery_ksh": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "delivery_window": {
+      "type": "string"
+    },
+    "latest_delivery": {
+      "type": "string",
+      "format": "date"
+    },
+    "meets_deadline": {
+      "type": "boolean"
+    },
+    "total_ksh": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "quote_ref": {
+      "type": "string",
+      "pattern": "^q-[0-9a-f]{12}$"
+    }
   },
   "additionalProperties": false
 }

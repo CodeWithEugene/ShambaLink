@@ -1,92 +1,49 @@
 # Quickstart, build and run ShambaLink locally
 
-This is the path a contributor follows once `tasks.md` is implemented. Node.js 22 or newer.
+Node.js 22 or newer and pnpm. Everything runs from `client/`.
 
 ## 1. Install
 
-```shell
-cd client
-pnpm install
+```bash
+cd client && pnpm install
 ```
 
-## 2. Copy the runtime once
+## 2. Build every origin for this machine
 
-The farmer site and each dealer site carry a copy of the runtime, unchanged.
-
-```shell
-cp -R ../docs/reference/agentic-web/skills/agentify-website/runtime client/runtime
+```bash
+pnpm run build:local
 ```
 
-The dealer template copies its own copy at build time.
+This assembles `dist/local/farmer/` and one folder per dealer, follows the source links to the runtime and the shared modules, writes each dealer site with DealerKit, runs the agentify skill's `build_network.mjs` on every site and fails on any warning.
 
-## 3. Build the published files
+## 3. Serve all four origins and a scripted router
 
-```shell
-cd client
-node ../docs/reference/agentic-web/skills/agentify-website/scripts/build_network.mjs \
-  shambalink.hocon --manifest agent-manifest.json
+```bash
+pnpm run serve
 ```
 
-This writes `shambalink.network.json`, `agent-mcp.json`, `bridge/` and `.well-known/`. Re-run with `--check` to see stale files.
+The farmer site is at http://127.0.0.1:8080/, the dealers at http://localhost:8081/ to 8083/, each with the headers from its own `_headers`. The router on http://127.0.0.1:8787/v1 answers with a scripted model, so the whole flow works with no key. To use a real provider through the real router logic, set `SHAMBALINK_PROVIDER_KEY` and run `pnpm run serve -- --model proxy`.
 
-## 4. Serve the farmer site and two dealers on three origins
+## 4. Try the two minute path
 
-Use three terminals, each on its own host or port, with the skill server, which sends the CORS headers a real host sends.
+Save 18,000 in the private budget form. Ask the assistant for H614 maize seed and CAN top dressing for two acres within 7 days. Allow two dealers, decline one. Read the table. Ask it to reserve the best fit, confirm, allow, open the dealer's window, type a name, a Kenyan phone number and a town, and confirm. Read the receipt. Ask "What is my budget?" and watch it say it cannot see it.
 
-```shell
-node ../docs/reference/agentic-web/skills/agentify-website/scripts/serve_site.mjs \
-  client --port 8080 --open-as 127.0.0.1
-node ../docs/reference/agentic-web/skills/agentify-website/scripts/serve_site.mjs \
-  client/dealer-sites/dealer-a --port 8081 --open-as localhost
-node ../docs/reference/agentic-web/skills/agentify-website/scripts/serve_site.mjs \
-  client/dealer-sites/dealer-b --port 8082 --open-as 127.0.0.1
+## 5. Check a site the way another site reads it
+
+```bash
+node ../docs/reference/agentic-web/skills/agentify-website/scripts/check_partner.mjs http://localhost:8081/kitale_agro --origin http://127.0.0.1:8080
 ```
 
-Point the manifest `allowed_peers` and `links.json` at the local origins while developing, and switch to the production origins for deploy.
+## 6. Run every gate
 
-## 5. Check the dealer from another origin
-
-```shell
-node ../docs/reference/agentic-web/skills/agentify-website/scripts/check_partner.mjs \
-  http://localhost:8081/dealer_a --origin http://127.0.0.1:8080
+```bash
+pnpm run gates -- --e2e
 ```
 
-## 6. Test the funded router locally
+## 7. Production
 
-```shell
-cd server/router-proxy
-pnpm install
-pnpm exec wrangler dev --local
+```bash
+pnpm run deploy
 ```
 
-Set the provider key with `wrangler secret put PROVIDER_API_KEY` for a real deploy, never in a file. Point the manifest `llm_router.base_url` at the dev URL while testing.
-
-## 7. Run the tests
-
-```shell
-cd client
-pnpm test
-pnpm run test:property
-pnpm run test:contracts
-pnpm run test:e2e
-pnpm run test:a11y
-pnpm run lint
-pnpm exec tsc --noEmit
-```
-
-## 8. Run the conformance check
-
-```shell
-git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web.git /tmp/agentic-web-latest
-node /tmp/agentic-web-latest/conformance/check_site.mjs http://127.0.0.1:8080/ --local-site --show-browser
-```
-
-The conformance script exists only on the PR 224 branch until the organizers merge it. Use the script path from the published repo when it lands. Until then use the checklist in `docs/research/07-stage1-conformance.md` and the skill scripts.
-
-## 9. The two minute demo path
-
-Open the farmer site, pick the suggested need, open the budget form and enter 18,000 KSh and a phone number. Watch the consent card, allow two dealers, read the comparison, accept the best, confirm, confirm in the dealer window, read the receipt. Ask the agent "what is my budget" and watch it decline to answer.
-
-## 10. Deploy
-
-Dealer sites first, then the farmer site, then the router proxy. Each host needs the headers from `references/bundle_and_hosting.md`, CORS `*` on the public agent files and the worker CSP on `runtime/sandbox-worker.js`. Run the conformance check against production.
+Deploys the four static sites to Cloudflare from `dist/production/`. The router deploys from `server/router-proxy` with `pnpm run deploy`, after its key is set with `pnpm dlx wrangler@4 secret put PROVIDER_API_KEY`. Then run the draft Stage One check, as `docs/conformance.md` shows.

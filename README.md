@@ -4,15 +4,18 @@ ShambaLink is an open agentic marketplace for farm inputs, our entry for the [Op
 
 A farmer states a need and a private budget in a form. The farmer's agent asks independent agro dealer sites, each on its own origin, for quotes that never see the budget. Deterministic code compares the offers against the private mandate and awards. The farmer approves, the dealer confirms a reservation in its own window, and a receipt closes the loop. A reusable DealerKit template ships as the community contribution.
 
-Status, specification stage. The flagship decision is in [docs/decisions/0001-flagship-shambalink.md](docs/decisions/0001-flagship-shambalink.md). The full specification suite is in [docs/specs/001-shambalink/spec.md](docs/specs/001-shambalink/spec.md).
+**Live.** [shambalink.codewitheugene.top](https://shambalink.codewitheugene.top), with three sample dealers, each its own open agentic website, at [kitale.shambalink.codewitheugene.top](https://kitale.shambalink.codewitheugene.top), [eldoret.shambalink.codewitheugene.top](https://eldoret.shambalink.codewitheugene.top) and [molo.shambalink.codewitheugene.top](https://molo.shambalink.codewitheugene.top).
+
+**Status.** Built, tested and deployed. 108 automated tests pass, covering logic, the real runtime, security, privacy, the router and every flow in a real browser. The organizers' draft Stage One check passes every rule. The funded router needs its provider key before judges can chat with no key of their own. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
 
 ## How it works
 
-- **Private mandate, not a prompt.** The budget and phone number are entered in a form and held in private context. The model never sees them, and neither does a dealer. The farmer's agent only knows that a mandate exists.
+- **A private budget, not a prompt.** The budget is typed in a form and stays in the browser tab. No AI model and no dealer ever sees it. The assistant only learns whether each quote fits.
 - **Independent dealer sites.** Each agro dealer publishes its own open agentic website on its own origin, with its own manifest, network, price book and site actions. The farmer's agent composes them at the moment of asking, on the farmer's own model and key. No central marketplace takes a cut or decides visibility.
 - **Consent on screen.** Before the first contact with a dealer origin the runtime shows a consent card that names the origin, the purpose and the request. The farmer allows or declines.
-- **Deterministic award.** The model explains the trade offs. Code checks stock, delivery window and the private budget, ranks the feasible offers and picks the best. When nothing fits the budget it says so and why.
-- **Reservation and receipt.** Every irreversible step asks first. The reservation opens the dealer's own window, so the dealer confirms on its own site. A version check and an idempotency key make a repeat return the same receipt instead of a duplicate.
+- **Verified quotes and a deterministic award.** Each dealer answers with a quote reference. ShambaLink recomputes every quote from the dealer's public price list and keeps it only if the reference matches, so no price passes through the model. Code ranks the quotes against the private budget.
+- **Two agents.** `shamba_agent` talks to the farmer. `reservation_desk` alone can approve and reserve, so the agent that chats cannot run an irreversible action by mistake.
+- **Reservation and receipt.** ShambaLink's dialog asks first, then the dealer's own window opens on the dealer's site, where the buyer types their name and phone. The reservation number is derived from an idempotency key, so ShambaLink can check it and a repeat returns the same one.
 - **Keyless judge mode beside BYOK.** A visitor can bring any OpenAI compatible key through the runtime settings. A judge without a key uses a rate limited publisher funded router on a separate origin. The two paths never share a key.
 - **DealerKit.** A template that turns a price book into a conforming agentic shop with actions, a bridge, CORS headers, tests and a deploy guide.
 
@@ -30,12 +33,21 @@ The open web matters here. Each dealer owns its site and its published network. 
 | `server/` | The optional funded router proxy and backend tools. See [server/README.md](server/README.md). |
 | `docs/` | All challenge research, the specification suite, decisions, conformance, submission status and demo notes. See [docs/README.md](docs/README.md). |
 
+## Run it
+
+```bash
+cd client && pnpm install && pnpm run build:local && pnpm run serve
+```
+
+Then open http://127.0.0.1:8080/. The four sites run on their own local origins with a scripted model, so no key is needed. `pnpm run gates -- --e2e` runs every check. More in [client/README.md](client/README.md).
+
 ## Project docs
 
-- [Research index](docs/research/00-index.md) covers the challenge, hosts, judges, rules, prizes, spec, Stage 1 conformance, toolchain, competition, gaps and winning strategy.
+- [Architecture](docs/architecture.md), [product](docs/product.md), [conformance](docs/conformance.md), [measurements](docs/measurements.md), [submission](docs/submission.md) and the [demo script](docs/demo.md).
 - [ShambaLink specification](docs/specs/001-shambalink/spec.md), with `plan.md`, `tasks.md`, `test-plan.md`, `data-model.md`, `contracts/`, `research.md` and `quickstart.md` in the same folder.
-- [Spec template](docs/specs/000-template/spec.md) for new features.
-- [Decision 0001, flagship is ShambaLink](docs/decisions/0001-flagship-shambalink.md).
+- [Decision records](docs/decisions/), 0001 to 0006.
+- [DealerKit](client/dealerkit/README.md), the community contribution.
+- [Research index](docs/research/00-index.md) on the challenge, rules, judging, spec, Stage One, competition and strategy.
 - [AGENTS.md](AGENTS.md) holds the engineering standards, the toolkit routing and the frozen root structure.
 
 ## The challenge
@@ -48,12 +60,13 @@ A conforming open agentic website publishes a public `.json` file that describes
 
 The full challenge brief, rules, prizes and timeline are in [docs/research/01-challenge-brief.md](docs/research/01-challenge-brief.md).
 
-## Planned stack
+## Stack
 
-- Standard open web technologies in the browser, HTML, CSS, JavaScript and JSON, because the specification requires agent networks to execute in the browser.
-- TypeScript is the primary language for the site and the browser glue. `pnpm` manages every JavaScript and TypeScript package.
-- A small TypeScript proxy for the funded router on a separate origin. Rust is the primary language for any off browser validator or tooling, if added.
-- LLM access is bring your own key by default, with a publisher funded, rate limited default for judges.
+- Standard web platform code in the browser, meaning HTML, CSS and JavaScript ES modules with JSDoc types checked by `tsc` in strict mode, and the reference browser runtime, unchanged.
+- Agent networks in HOCON, built into resolved JSON by the agentify skill's build script.
+- A TypeScript Cloudflare Worker for the publisher funded router, with Workers KV counters.
+- Cloudflare Workers static assets for hosting, with `_headers` for CORS and policies.
+- Tests with `node --test`, `fast-check`, Ajv, Playwright and axe-core. `pnpm` for every package.
 
 ## Key dates
 
