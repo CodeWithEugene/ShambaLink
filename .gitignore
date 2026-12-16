@@ -1,0 +1,8 @@
+.claude
+.specify
+node_modules/
+dist/
+.env
+.env.*
+target/
+.DS_Store
