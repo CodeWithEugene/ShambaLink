@@ -6,3 +6,4 @@ dist/
 .env.*
 target/
 .DS_Store
+.agents

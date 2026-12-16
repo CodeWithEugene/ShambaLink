@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shambalink.example/contracts/network.schema.json",
+  "title": "ShambaLink published network",
+  "type": "object",
+  "required": ["metadata", "tools"],
+  "properties": {
+    "metadata": { "type": "object", "required": ["description"], "properties": { "description": { "type": "string", "minLength": 1 } } },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "function", "instructions", "tools"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "function": {
+            "type": "object",
+            "required": ["description", "parameters"],
+            "properties": {
+              "description": { "type": "string", "minLength": 1 },
+              "parameters": { "type": "object", "properties": { "type": { "const": "object" }, "properties": { "type": "object" }, "required": { "type": "array" } } }
+            }
+          },
+          "instructions": { "type": "string", "minLength": 1 },
+          "tools": { "type": "array", "items": { "type": "string" } },
+          "allow": {
+            "type": "object",
+            "description": "Private context allow rules. Every field must be named. true and * are forbidden.",
+            "properties": {
+              "to_upstream": { "type": "object", "properties": { "sly_data": { "type": "array", "items": { "type": "string" }, "minItems": 1 } } },
+              "to_downstream": { "type": "object", "properties": { "sly_data": { "type": "array", "items": { "type": "string" }, "minItems": 1 } } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

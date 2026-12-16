@@ -1,104 +1,66 @@
-# Open Agentic Web Challenge
+# ShambaLink
 
-Our entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/), hosted by Cognizant with technology contributions from [Cognizant AI Lab](https://www.cognizant.com/us/en/ai-lab), [MIT Media Lab's NANDA program](https://www.media.mit.edu/projects/webagentica/overview/), [Mozilla Otari](https://otari.ai/) and [AWS](https://aws.amazon.com/). This repository holds the open agentic website we are building for it.
+ShambaLink is an open agentic marketplace for farm inputs, our entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 
-## The challenge
+A farmer states a need and a private budget in a form. The farmer's agent asks independent agro dealer sites, each on its own origin, for quotes that never see the budget. Deterministic code compares the offers against the private mandate and awards. The farmer approves, the dealer confirms a reservation in its own window, and a receipt closes the loop. A reusable DealerKit template ships as the community contribution.
 
-The Open Agentic Web Challenge invites developers everywhere to build the open source building blocks of an agentic web, agents that run in the browser on the web technology that already exists, so that agents can discover and connect with other agents and work across platforms. That can mean agentifying a website, creating a tool that helps agents find or trust each other, or building a reusable component the whole community can leverage. Everything built is open source, so the best ideas become part of the foundation everyone builds on next.
+Status, specification stage. The flagship decision is in [docs/decisions/0001-flagship-shambalink.md](docs/decisions/0001-flagship-shambalink.md). The full specification suite is in [docs/specs/001-shambalink/spec.md](docs/specs/001-shambalink/spec.md).
 
-The brief is to build a working open agentic website with standard open web technologies that conforms to the [open agentic web specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md), the Minimum Viable Specification for a Worldwide Agentic Web, MVP Profile 0.3.
+## How it works
 
-Challenge page, [https://cognizant-agenticweb.devpost.com/](https://cognizant-agenticweb.devpost.com/)
+- **Private mandate, not a prompt.** The budget and phone number are entered in a form and held in private context. The model never sees them, and neither does a dealer. The farmer's agent only knows that a mandate exists.
+- **Independent dealer sites.** Each agro dealer publishes its own open agentic website on its own origin, with its own manifest, network, price book and site actions. The farmer's agent composes them at the moment of asking, on the farmer's own model and key. No central marketplace takes a cut or decides visibility.
+- **Consent on screen.** Before the first contact with a dealer origin the runtime shows a consent card that names the origin, the purpose and the request. The farmer allows or declines.
+- **Deterministic award.** The model explains the trade offs. Code checks stock, delivery window and the private budget, ranks the feasible offers and picks the best. When nothing fits the budget it says so and why.
+- **Reservation and receipt.** Every irreversible step asks first. The reservation opens the dealer's own window, so the dealer confirms on its own site. A version check and an idempotency key make a repeat return the same receipt instead of a duplicate.
+- **Keyless judge mode beside BYOK.** A visitor can bring any OpenAI compatible key through the runtime settings. A judge without a key uses a rate limited publisher funded router on a separate origin. The two paths never share a key.
+- **DealerKit.** A template that turns a price book into a conforming agentic shop with actions, a bridge, CORS headers, tests and a deploy guide.
 
-## What to build
+## Why the open agentic web
 
-A conforming open agentic website is a public website that contains all of the following.
+Smallholder farmers and small agro dealers have no easy way to compare real prices, stock and delivery terms across independent dealers. Prices are opaque, supply moves, and the farmer's budget is the most private and most revealing thing they have. A naive agent asked to fill a `max_price` field will leak it. ShambaLink moves the binding decisions into deterministic code and keeps the budget in the browser.
 
-- A publicly accessible conforming `.json` file that describes an agent network and its capabilities, along with an `agent-manifest.json` that identifies the network and its front agent.
-- A `runtime` file that can run the agent network in the browser, with no server side agent runtime.
-- An interface that allows users or agents to interact with the agent network.
-- An optional interface that allows users to configure the LLM provider, model and keys used by the agents. Visitors bring their own key, and the site host does not pay for LLM calls.
-- An agent network that can interact with the website through site actions, can optionally interact with other agentic websites through peer links, and can be called by other agentic websites after a consent card.
-
-## Planned stack
-
-- Standard open web technologies in the browser, HTML, CSS, JavaScript and JSON, because the specification requires agent networks to execute in the browser.
-- TypeScript is the primary language for the site and the browser glue. `pnpm` manages every JavaScript and TypeScript package.
-- Rust is the primary language for everything that runs outside the browser, such as a validator CLI, an optional MCP tool service or shared parsers in `server/crates/`.
-- LLM access is bring your own key, with Mozilla Otari as one supported provider and free hackathon credits for registered participants.
-
-The engineering standards, including the spec, test, lint and concurrency rules every feature must meet, are in `AGENTS.md`.
-
-## Requirements
-
-Every submission must satisfy the following.
-
-1. Create a working open agentic website built with standard open web technologies that conforms to the open agentic web specification published at https://github.com/cognizant-ai-labs/agentic-web
-2. Make the project publicly accessible, free of charge and without restriction for judging and testing until the end of the judging period.
-3. Run consistently in a current web browser and function as depicted in the video and expressed in the text description.
-4. Enter the project as original work, or as an existing project that was significantly updated after the start of the submission period.
-
-## What to submit
-
-- A URL to the public open agentic website, containing the conforming `.json` agent network file, the browser `runtime`, the interaction interface and the optional LLM configuration interface.
-- A text description explaining the features and functionality of the project.
-- A demo video under 2 minutes, showing the project running in a browser, with the entrant explaining the project (not AI generated), publicly visible on YouTube.
-- One or more screenshots of the website.
-- If Mozilla Otari is used, the email on the Otari account plus a sentence or two on a problem faced with Otari and how it could improve.
-- Optional but encouraged, any additional tools or services built while creating the project and shared with the community, described and linked. These are considered under Potential Impact.
-
-## Judging criteria
-
-Stage One is a pass or fail check that the project is a conforming open agentic website.
-
-Stage Two scores four equally weighted criteria.
-
-| Criterion | What judges look for |
-| --- | --- |
-| Technological implementation | How well the project is built, and how effectively it uses the open agentic web specification |
-| Design | Does the project deliver a complete, coherent product experience, not just a technical proof of concept |
-| Potential impact | Does the project make a credible, specific case for solving a real problem for a real audience, does the demonstrated solution address it, and does it include tools or services shared with the community |
-| Quality of the idea | Is this a creative, non-obvious use of an open agentic website, and does the team show genuine understanding of the problem space |
-
-## Prizes
-
-| Place | Prize | Winners |
-| --- | --- | --- |
-| First place | $5,000 cash, $1,500 Mozilla Otari credit, swag and social promotion | 1 |
-| Second place | $3,000 cash, $750 Mozilla Otari credit, swag and social promotion | 1 |
-| Third place | $2,000 cash, $500 Mozilla Otari credit, swag and social promotion | 1 |
-| Employee prize | $250 Mozilla Otari credit, swag and social promotion | 1 |
-
-The pool is $10,000 or more in cash plus other prizes. Only eligible employee entrants can win the employee prize.
-
-## Key dates
-
-- Submission period opens November 11, 2026 at 8:00 pm Pacific Time.
-- Submissions close January 11, 2027 at 8:00 am Pacific Time, which is 16:00 UTC.
-- Judging runs from January 11, 2027 at 10:00 am Pacific Time to January 18, 2027 at 5:00 pm Pacific Time.
-- Winners are announced on or around January 19, 2027 at 8:00 am Pacific Time.
-
-## Submission checklist
-
-- [ ] Public site URL. A working, publicly accessible conforming open agentic website, free to test for judges until the judging period ends.
-- [ ] Agent network JSON. A publicly accessible conforming `.json` file describing the agent network and its capabilities, plus `agent-manifest.json`.
-- [ ] Runtime. The browser runtime file that runs the agent network.
-- [ ] Interface. A UI where visitors or agents interact with the agent network, including the LLM and key configuration panel.
-- [ ] Interoperability. The agent network interacts with the website, can call peer agentic websites and can be called by other agentic websites.
-- [ ] Text description. Explains the features and functionality of the project.
-- [ ] Demo video. Under 2 minutes, shows the project running in a browser, entrant explains the project, public on YouTube, no unlicensed third party trademarks, music or material.
-- [ ] Screenshots. One or more screenshots of the website.
-- [ ] Otari. If Otari is used, the account email plus a short note on a problem faced and how Otari could improve.
-- [ ] Shared tools or services. Optional but encouraged. Describe and link any extra community tools built.
-- [ ] Devpost form. Completed in full before the deadline.
+The open web matters here. Each dealer owns its site and its published network. Any runtime can load it. The farmer's agent composes independent origins without a central intermediary, and other sites can call our public lookups after consent. That is the World Wide Agentic Web working as designed.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `client/` | The public open agentic website, its agent network, runtime and page UI. See [client/README.md](client/README.md). |
-| `server/` | Backend tools, optional MCP services, validators and deployment helpers. See [server/README.md](server/README.md). |
-| `docs/` | All hackathon documentation, including decisions, architecture, conformance, submission status and demo notes. Kept up to date with every change. See [docs/README.md](docs/README.md). |
+| `client/` | The public open agentic website, its agent network, runtime, page UI and the dealer sites. See [client/README.md](client/README.md). |
+| `server/` | The optional funded router proxy and backend tools. See [server/README.md](server/README.md). |
+| `docs/` | All challenge research, the specification suite, decisions, conformance, submission status and demo notes. See [docs/README.md](docs/README.md). |
+
+## Project docs
+
+- [Research index](docs/research/00-index.md) covers the challenge, hosts, judges, rules, prizes, spec, Stage 1 conformance, toolchain, competition, gaps and winning strategy.
+- [ShambaLink specification](docs/specs/001-shambalink/spec.md), with `plan.md`, `tasks.md`, `test-plan.md`, `data-model.md`, `contracts/`, `research.md` and `quickstart.md` in the same folder.
+- [Spec template](docs/specs/000-template/spec.md) for new features.
+- [Decision 0001, flagship is ShambaLink](docs/decisions/0001-flagship-shambalink.md).
+- [AGENTS.md](AGENTS.md) holds the engineering standards, the toolkit routing and the frozen root structure.
+
+## The challenge
+
+The [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) is hosted by Cognizant with technology contributions from [Cognizant AI Lab](https://www.cognizant.com/us/en/ai-lab), [MIT Media Lab's NANDA program](https://www.media.mit.edu/projects/webagentica/overview/), [Mozilla Otari](https://otari.ai/), [AWS](https://aws.amazon.com/), UT Austin School of Computing, AI Commons and ITU-T Study Group 17.
+
+The brief is to build a working open agentic website with standard open web technologies that conforms to the [open agentic web specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md), the Minimum Viable Specification for a Worldwide Agentic Web, MVP Profile 0.3.
+
+A conforming open agentic website publishes a public `.json` file that describes an agent network and its capabilities, a browser runtime that runs the network, an interface where visitors or agents interact with it, and an interface where visitors configure the LLM provider and key. The network can act on the website through site actions, can call other agentic websites after a consent card, and can be called by other agentic websites.
+
+The full challenge brief, rules, prizes and timeline are in [docs/research/01-challenge-brief.md](docs/research/01-challenge-brief.md).
+
+## Planned stack
+
+- Standard open web technologies in the browser, HTML, CSS, JavaScript and JSON, because the specification requires agent networks to execute in the browser.
+- TypeScript is the primary language for the site and the browser glue. `pnpm` manages every JavaScript and TypeScript package.
+- A small TypeScript proxy for the funded router on a separate origin. Rust is the primary language for any off browser validator or tooling, if added.
+- LLM access is bring your own key by default, with a publisher funded, rate limited default for judges.
+
+## Key dates
+
+- Submissions close 11 January 2027 at 8:00 am Pacific Time, which is 16:00 UTC and 19:00 Nairobi time.
+- Judging runs from 11 January 2027 to 18 January 2027.
+- The site must stay live until 18 January 2027 at 5:00 pm Pacific Time.
+- Winners are announced on or around 19 January 2027 at Davos.
 
 ## Working on this repo
 
@@ -110,7 +72,6 @@ Agents and contributors must follow `AGENTS.md`. It holds the toolkit routing, t
 - [Official rules](https://cognizant-agenticweb.devpost.com/rules)
 - [The Open Agentic Web](https://worldwideagenticweb.org/)
 - [Starter repo, cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web)
-- [Vendored starter repo](docs/reference/agentic-web/README.md), a copy of that repo inside this one
 - [Minimum viable specification, MVP Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
 - [Agentic websites list](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md)
 - [Quickstart guide](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/quickstart.md)

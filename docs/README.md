@@ -18,7 +18,7 @@ Update this folder when any of the following happens.
 
 If a document here disagrees with the code, the code is wrong or the document is stale. Fix whichever is out of date before moving on.
 
-Start with [research/00-index.md](research/00-index.md). It maps the challenge, the hosts, the judges, the rules, the prizes, the specification, the Stage 1 checks, the competition, the gaps and the winning strategy.
+Start with the ShambaLink specification at [specs/001-shambalink/spec.md](specs/001-shambalink/spec.md) and the research at [research/00-index.md](research/00-index.md). It maps the challenge, the hosts, the judges, the rules, the prizes, the specification, the Stage 1 checks, the competition, the gaps and the winning strategy.
 
 ## Suggested layout
 

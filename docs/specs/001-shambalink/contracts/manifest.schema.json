@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shambalink.example/contracts/manifest.schema.json",
+  "title": "ShambaLink agent manifest",
+  "type": "object",
+  "required": ["networks", "brand", "llm_router", "peer_policy", "allowed_peers", "deployment", "actions"],
+  "properties": {
+    "networks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["name", "front_man", "hocon"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "front_man": { "type": "string", "minLength": 1 },
+          "hocon": { "type": "string", "pattern": "^\\./[a-z0-9_-]+\\.network\\.json$" },
+          "description": { "type": "string" },
+          "sample_queries": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    },
+    "brand": { "type": "string", "minLength": 1 },
+    "llm_router": {
+      "type": "object",
+      "required": ["base_url", "mock", "byok_router"],
+      "properties": {
+        "base_url": { "type": "string", "pattern": "^https://" },
+        "publisher_funded": { "type": "boolean" },
+        "mock": { "type": "boolean", "const": false },
+        "byok_router": { "type": "string", "pattern": "^https://" }
+      },
+      "additionalProperties": true
+    },
+    "peer_policy": { "type": "object", "required": ["mode"], "properties": { "mode": { "const": "closed" } } },
+    "allowed_peers": { "type": "array", "items": { "type": "string", "pattern": "^https://[^/]+$" } },
+    "deployment": { "type": "object", "required": ["mode"], "properties": { "mode": { "const": "static" } } },
+    "actions": {
+      "type": "object",
+      "required": ["version", "module", "bridge", "agentTools"],
+      "properties": {
+        "version": { "const": 1 },
+        "module": { "type": "string" },
+        "bridge": { "type": "string" },
+        "agentTools": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    }
+  },
+  "additionalProperties": true
+}
