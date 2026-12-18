@@ -47,7 +47,11 @@ async function scriptModel(context) {
       });
     }
     const body = JSON.parse(request.postData() || "{}");
-    return route.fulfill({ status: 200, headers: { ...headers, "Content-Type": "text/event-stream" }, body: toSse(decide(body), body.model) });
+    return route.fulfill({
+      status: 200,
+      headers: { ...headers, "Content-Type": "text/event-stream" },
+      body: toSse(decide(body), body.model),
+    });
   });
 }
 
@@ -96,7 +100,12 @@ try {
   await page.screenshot({ path: join(OUT, "desktop-receipt.png") });
   await context.close();
 
-  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const phoneContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
   await scriptModel(phoneContext);
   const phone = await phoneContext.newPage();
   await phone.goto(FARMER);
