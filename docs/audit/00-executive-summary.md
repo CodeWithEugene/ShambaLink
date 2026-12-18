@@ -1,3 +1,5 @@
+> **Status update, afternoon of 18 December.** The router fix, the public repository, the first screen redesign, the production screenshots, the directory pull request and the runtime upgrade are done. The official Stage One check now passes on all four live origins. See [10-status-after-fixes.md](10-status-after-fixes.md). The rest of this file is the morning audit.
+
 # Executive summary
 
 Audit date, 18 December 2026. Deadline, 11 January 2027 at 16:00 UTC, which is 19:00 Nairobi. Twenty four days remain. Judging runs 11 to 18 January, winners are expected around 19 to 20 January.

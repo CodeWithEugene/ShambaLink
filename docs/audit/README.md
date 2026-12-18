@@ -16,6 +16,7 @@ It is written for the entrant. It is meant to be read in this order.
 | [07-winning-plan.md](07-winning-plan.md) | The 24 day plan, priorities, acceptance tests and the stop doing list |
 | [08-submission-and-video-audit.md](08-submission-and-video-audit.md) | The Devpost submission, the video, the screenshots and the keyword strategy |
 | [09-evidence-log.md](09-evidence-log.md) | Every command run today and what it returned |
+| [10-status-after-fixes.md](10-status-after-fixes.md) | What changed after the audit, so the audit reads as history and this as current state |
 
 ## The one paragraph version
 
