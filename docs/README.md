@@ -30,6 +30,7 @@ If a document here disagrees with the code, the code is wrong or the document is
 - [decisions/](decisions/), why the code is the way it is.
 - [screenshots/](screenshots/), for the submission.
 - [research/00-index.md](research/00-index.md), the challenge research.
+- [audit/README.md](audit/README.md), the 18 December 2026 audit, the official checker result, the prior hackathon winners, the product, market and technical critique, the knowns register and the plan to first place.
 
 ## Suggested layout
 

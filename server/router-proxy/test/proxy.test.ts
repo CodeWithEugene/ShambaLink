@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handle, LIMIT_MESSAGE, OFF_MESSAGE, type CounterStore, type Deps, type Env } from "../src/proxy.ts";
+import { chatMessageResponse, handle, LIMIT_MESSAGE, OFF_MESSAGE, TROUBLE_MESSAGE, type CounterStore, type Deps, type Env } from "../src/proxy.ts";
 
 const ORIGIN = "https://shambalink.codewitheugene.top";
 const MODEL = "alibaba/qwen3.8-flash";
@@ -22,11 +22,26 @@ function env(overrides: Partial<Env> = {}): Env {
 
 class MemoryCounters implements CounterStore {
   counts = new Map<string, number>();
+  values = new Map<string, string>();
   async increment(key: string): Promise<number> {
     const next = (this.counts.get(key) || 0) + 1;
     this.counts.set(key, next);
     return next;
   }
+  async put(key: string, value: string): Promise<void> {
+    this.values.set(key, value);
+  }
+  async get(key: string): Promise<string | null> {
+    return this.values.get(key) ?? null;
+  }
+}
+
+/** Read the one chat message from a 200 message answer. */
+async function messageOf(response: Response): Promise<string> {
+  const body = await response.text();
+  const first = body.split("\n\n")[0] || "";
+  const json = JSON.parse(first.replace(/^data: /, ""));
+  return json.choices[0].delta.content;
 }
 
 interface Harness {
@@ -110,12 +125,24 @@ test("refuses a request that carries a visitor key, so no key ever passes throug
   assert.equal(h.sent.length, 0);
 });
 
-test("says plainly when the allowance is switched off", async () => {
+test("says plainly when the allowance is switched off, as a 200 chat message", async () => {
   const h = harness();
   const response = await handle(chat(GOOD), env({ PROVIDER_API_KEY: "" }), h.deps, "1.1.1.1");
-  assert.equal(response.status, 503);
-  assert.equal(response.headers.get("Content-Type"), "text/plain; charset=utf-8");
-  assert.equal(await response.text(), OFF_MESSAGE);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+  assert.match(response.headers.get("Content-Type") || "", /text\/event-stream/);
+  assert.equal(await messageOf(response), OFF_MESSAGE);
+  assert.equal(h.sent.length, 0);
+});
+
+test("an allowance message is a readable chat completion stream", async () => {
+  const response = chatMessageResponse(LIMIT_MESSAGE, { "Access-Control-Allow-Origin": ORIGIN });
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.match(body, /"choices"/);
+  assert.match(body, /data: \[DONE\]/);
+  const first = body.split("\n\n")[0] || "";
+  assert.equal(JSON.parse(first.replace(/^data: /, "")).choices[0].delta.content, LIMIT_MESSAGE);
 });
 
 test("refuses models the networks do not use, bad JSON, empty and huge requests", async () => {
@@ -137,35 +164,44 @@ test("refuses models the networks do not use, bad JSON, empty and huge requests"
   }
 });
 
-test("enforces the per address limit, then the site wide cap, with the plain text message", async () => {
+test("enforces the per address limit, then the site wide cap, with the readable chat message", async () => {
   const h = harness();
   const statuses = [];
   for (let i = 0; i < 4; i += 1) {
     statuses.push((await handle(chat(GOOD), env(), h.deps, "1.1.1.1")).status);
   }
-  assert.deepEqual(statuses, [200, 200, 200, 429]);
+  assert.deepEqual(statuses, [200, 200, 200, 200]);
   const other = await handle(chat(GOOD), env(), h.deps, "2.2.2.2");
   assert.equal(other.status, 200);
   const capped = await handle(chat(GOOD), env(), h.deps, "3.3.3.3");
-  assert.equal(capped.status, 429);
-  assert.equal(await capped.text(), LIMIT_MESSAGE);
+  assert.equal(capped.status, 200);
+  assert.equal(await messageOf(capped), LIMIT_MESSAGE);
+  assert.equal(h.sent.length, 4);
 });
 
-test("maps provider failures to short messages and never leaks the provider body", async () => {
+test("maps provider failures to short chat messages and never leaks the provider body", async () => {
   const h = harness(() => new Response(`upstream said ${SECRET}`, { status: 500 }));
   const response = await handle(chat(GOOD), env(), h.deps, "1.1.1.1");
-  assert.equal(response.status, 502);
-  assert.doesNotMatch(await response.text(), /secret|upstream said/);
+  assert.equal(response.status, 200);
+  const said = await messageOf(response);
+  assert.equal(said, TROUBLE_MESSAGE);
+  assert.doesNotMatch(said, /secret|upstream said/);
+  assert.equal(h.store.values.get("upstream:last"), "500");
   const limited = harness(() => new Response("slow down", { status: 429 }));
-  assert.equal((await handle(chat(GOOD), env(), limited.deps, "1.1.1.1")).status, 429);
+  const rate = await handle(chat(GOOD), env(), limited.deps, "1.1.1.1");
+  assert.equal(rate.status, 200);
+  assert.equal(await messageOf(rate), LIMIT_MESSAGE);
   const broke = harness(() => new Response('{"code":"insufficient_funds"}', { status: 402 }));
   const outOfCredit = await handle(chat(GOOD), env(), broke.deps, "1.1.1.1");
-  assert.equal(outOfCredit.status, 429);
-  assert.equal(await outOfCredit.text(), LIMIT_MESSAGE);
+  assert.equal(outOfCredit.status, 200);
+  assert.equal(await messageOf(outOfCredit), LIMIT_MESSAGE);
+  assert.equal(broke.store.values.get("upstream:last"), "402");
   const down = harness(() => {
     throw new Error("network down");
   });
-  assert.equal((await handle(chat(GOOD), env(), down.deps, "1.1.1.1")).status, 502);
+  const unreachable = await handle(chat(GOOD), env(), down.deps, "1.1.1.1");
+  assert.equal(unreachable.status, 200);
+  assert.equal(await messageOf(unreachable), TROUBLE_MESSAGE);
 });
 
 test("logs counts and a hashed address only, never messages, keys or the address", async () => {
@@ -182,7 +218,10 @@ test("lists only the allowed models and answers a health check without secrets",
   const models = await handle(new Request("https://r.test/v1/models", { headers: { Origin: ORIGIN } }), env(), h.deps, "1.1.1.1");
   assert.deepEqual((await models.json()).data.map((m: { id: string }) => m.id), [MODEL]);
   const health = await handle(new Request("https://r.test/health"), env(), h.deps, "1.1.1.1");
-  assert.deepEqual(await health.json(), { ok: true, funded: true });
+  assert.deepEqual(await health.json(), { ok: true, funded: true, upstream: "ok" });
+  h.store.values.set("upstream:last", "402");
+  const broke = await handle(new Request("https://r.test/health"), env(), h.deps, "1.1.1.1");
+  assert.deepEqual(await broke.json(), { ok: false, funded: true, upstream: "out_of_credit" });
   const missing = await handle(new Request("https://r.test/other", { headers: { Origin: ORIGIN } }), env(), h.deps, "1.1.1.1");
   assert.equal(missing.status, 404);
 });

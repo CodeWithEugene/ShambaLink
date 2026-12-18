@@ -27,6 +27,14 @@ class KVCounters implements CounterStore {
     await this.kv.put(key, String(next), { expirationTtl: ttlSeconds });
     return next;
   }
+
+  async put(key: string, value: string, ttlSeconds: number): Promise<void> {
+    await this.kv.put(key, value, { expirationTtl: ttlSeconds });
+  }
+
+  async get(key: string): Promise<string | null> {
+    return this.kv.get(key);
+  }
 }
 
 export default {
