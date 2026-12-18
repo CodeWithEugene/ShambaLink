@@ -274,7 +274,8 @@ export async function buildDealer({ dealerDir, outDir, origin, callers, router, 
     .replaceAll("__DEALER_TOWN__", html(dealer.town))
     .replaceAll("__DEALER_TAGLINE__", html(dealer.tagline))
     .replaceAll("__DEALER_PHONE_TEL__", html(dealer.phone.replace(/\s/g, "")))
-    .replaceAll("__DEALER_PHONE__", html(dealer.phone));
+    .replaceAll("__DEALER_PHONE__", html(dealer.phone))
+    .replaceAll("__CALLER_ORIGIN__", html(callers[0] || ""));
   await writeFile(join(outDir, "index.html"), page);
   await writeFile(
     join(outDir, `${dealer.network}.hocon`),

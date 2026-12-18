@@ -17,6 +17,17 @@ export class App {
   /** @type {Lang} */
   static lang = "en";
 
+  /** True while the labelled dealer view is open. */
+  static dealerViewOpen = false;
+
+  /** @type {[StringKey, StringKey][]} Label and request for each suggested prompt chip. */
+  static CHIP_KEYS = [
+    ["chip1Label", "chip1"],
+    ["chip2Label", "chip2"],
+    ["chip3Label", "chip3"],
+    ["chip4Label", "chip4"],
+  ];
+
   /** @type {FarmerPage | null} */
   static page = null;
 
@@ -136,6 +147,10 @@ export class App {
     });
     document.querySelector("#ask-quotes")?.addEventListener("click", () => App.prompt(t(App.lang, "promptQuotes")));
     document.querySelector("#ask-reserve")?.addEventListener("click", () => App.prompt(t(App.lang, "promptReserve")));
+    document.querySelector("#demo-run")?.addEventListener("click", () => App.runDemo());
+    document.querySelector("#view-dealer")?.addEventListener("click", () => App.showDealerView(true));
+    document.querySelector("#view-farmer")?.addEventListener("click", () => App.showDealerView(false));
+    document.querySelector("#dealer-view-back")?.addEventListener("click", () => App.showDealerView(false));
     for (const button of document.querySelectorAll(".lang-button")) {
       button.addEventListener("click", () => {
         App.lang = /** @type {HTMLElement} */ (button).dataset.lang === "sw" ? "sw" : "en";
@@ -160,6 +175,107 @@ export class App {
     } else {
       document.querySelector("#assistant")?.scrollIntoView({ block: "start" });
     }
+  }
+
+  /**
+   * Put a ready-made request in the chat box and send it, one click.
+   *
+   * @param {string} text The request.
+   */
+  static ask(text) {
+    App.prompt(text);
+    const send = document.querySelector("#ns-send");
+    if (send instanceof HTMLButtonElement && !send.disabled) {
+      send.click();
+    }
+  }
+
+  /** The 60 second demo: a sample need, an 18,000 KSh private budget and one request in the chat. */
+  static runDemo() {
+    const page = App.page;
+    if (!page) {
+      return;
+    }
+    page.saveBudget("18000");
+    page.setNeed({
+      items: [
+        { sku: "maize-seed-h614-10kg", quantity: 2 },
+        { sku: "fert-can-50kg", quantity: 2 },
+      ],
+      delivery_by: addDays(todayIso(), 7),
+    });
+    App.render();
+    App.ask(t(App.lang, "demoPrompt"));
+  }
+
+  /**
+   * Show or hide the labelled dealer view.
+   *
+   * @param {boolean} show Whether to show it.
+   */
+  static showDealerView(show) {
+    App.dealerViewOpen = show;
+    const panel = /** @type {HTMLElement | null} */ (document.querySelector("#dealer-view"));
+    if (!panel) {
+      return;
+    }
+    panel.hidden = !show;
+    document.querySelector("#view-dealer")?.setAttribute("aria-pressed", String(show));
+    document.querySelector("#view-farmer")?.setAttribute("aria-pressed", String(!show));
+    App.renderDealerView();
+    if (show) {
+      panel.scrollIntoView({ block: "start" });
+    }
+  }
+
+  /** Fill the dealer view with one card per dealer, on the current language. */
+  static renderDealerView() {
+    const list = document.querySelector("#dealer-view-list");
+    if (!list) {
+      return;
+    }
+    list.replaceChildren(
+      ...DEALERS.map((dealer) => {
+        const item = document.createElement("li");
+        item.className = "dealer-card";
+        const name = document.createElement("strong");
+        name.textContent = dealer.name;
+        const town = document.createElement("span");
+        town.className = "dealer-town";
+        town.textContent = `, ${dealer.town}`;
+        const open = document.createElement("a");
+        open.href = `${dealer.origin}/`;
+        open.target = "_blank";
+        open.rel = "noopener";
+        open.textContent = t(App.lang, "dealerOpen");
+        const price = document.createElement("a");
+        price.href = dealer.price_book;
+        price.target = "_blank";
+        price.rel = "noopener";
+        price.textContent = t(App.lang, "dealerPriceBook");
+        item.append(name, town, document.createElement("br"), open, document.createTextNode(" · "), price);
+        return item;
+      }),
+    );
+  }
+
+  /** Render the suggested request chips, in the current language. */
+  static renderPrompts() {
+    const box = document.querySelector("#prompt-chips");
+    if (!box) {
+      return;
+    }
+    box.setAttribute("aria-label", t(App.lang, "promptsLabel"));
+    box.replaceChildren(
+      ...App.CHIP_KEYS.map(([labelKey, promptKey]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chip";
+        button.textContent = t(App.lang, labelKey);
+        button.addEventListener("click", () => App.ask(t(App.lang, promptKey)));
+        return button;
+      }),
+    );
   }
 
   /**
@@ -215,6 +331,10 @@ export class App {
     App.renderQuotes(view);
     App.renderReceipt(view);
     App.renderMap(view);
+    App.renderPrompts();
+    App.renderDealerView();
+    document.querySelector("#view-dealer")?.setAttribute("aria-pressed", String(App.dealerViewOpen));
+    document.querySelector("#view-farmer")?.setAttribute("aria-pressed", String(!App.dealerViewOpen));
   }
 
   /** @param {ReturnType<FarmerPage["pageView"]>} view The page view. */
@@ -266,9 +386,14 @@ export class App {
       const link = document.createElement("a");
       link.href = dealer ? `${dealer.origin}/` : "#";
       link.textContent = ranked.dealer_name;
-      const ref = document.createElement("span");
-      ref.className = "ref";
-      ref.textContent = ` ${ranked.quote_ref}`;
+      const ref = document.createElement("details");
+      ref.className = "ref-details";
+      const summary = document.createElement("summary");
+      summary.textContent = t(App.lang, "refSummary");
+      const code = document.createElement("span");
+      code.className = "ref";
+      code.textContent = ranked.quote_ref;
+      ref.append(summary, code);
       name.append(link, ref);
       const total = document.createElement("td");
       total.textContent = formatKsh(ranked.total_ksh);

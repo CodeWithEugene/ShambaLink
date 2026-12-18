@@ -369,3 +369,139 @@
     margin-left: 0;
   }
 }
+
+/* Assistant first layout: hero actions, prompt chips, persona switch and the dealer view. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0 6px;
+}
+
+.demo-hint {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 4px 0 8px;
+  max-width: 80ch;
+}
+
+.how {
+  margin: 8px 0 12px;
+}
+
+.how summary {
+  cursor: pointer;
+  color: var(--leaf);
+  font-weight: 650;
+}
+
+.how .steps {
+  margin-top: 10px;
+}
+
+.assistant-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.assistant-head h2 {
+  margin: 0;
+}
+
+.persona {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.persona-button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--leaf);
+  background: transparent;
+  color: var(--leaf);
+  font-weight: 650;
+}
+
+.persona-button[aria-pressed="true"] {
+  background: var(--leaf);
+  color: #fff;
+}
+
+.prompt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+
+.prompt-chips .chip {
+  border: 1px solid var(--leaf);
+  background: #fff;
+  color: var(--leaf);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prompt-chips .chip:hover {
+  background: var(--leaf-soft);
+}
+
+.sample-tag {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.dealer-view-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.dealer-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: #fff;
+}
+
+.dealer-town {
+  color: var(--muted);
+}
+
+.ref-details {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.ref-details summary {
+  cursor: pointer;
+}
+
+.ref-details .ref {
+  display: inline;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Keep the reference runtime's developer controls out of the product surface. */
+#agent-app .ns-devtoggle,
+#agent-app .ns-action-status {
+  display: none;
+}

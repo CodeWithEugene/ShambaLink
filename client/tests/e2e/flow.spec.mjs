@@ -207,3 +207,34 @@ test("when the free allowance is used up, the chat says so and offers a key", as
   await send(page, "Hello");
   await expect(page.locator("#ns-msgs")).toContainText("free allowance on ShambaLink is used up", { timeout: 20_000 });
 });
+
+test("the 60 second demo button sets the budget and need and asks for quotes", async ({ page }) => {
+  await openFarmer(page);
+  await page.locator("#demo-run").click();
+  await expect(page.locator("#budget-saved")).toHaveText(/KSh 18,000/);
+  await expect(page.locator("#need-summary")).toContainText("2 × Maize seed H614");
+  await expect(page.locator("#need-summary")).toContainText("2 × CAN top dressing");
+  const card = page.locator("#ns-msgs .ns-consent:has(.ns-consent-actions button)").last();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+});
+
+test("a suggested prompt chip sends the request in one click", async ({ page }) => {
+  await openFarmer(page);
+  const chip = page.locator("#prompt-chips .chip").first();
+  await expect(chip).toHaveText("Maize seed and CAN, two acres");
+  await chip.click();
+  const card = page.locator("#ns-msgs .ns-consent:has(.ns-consent-actions button)").last();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+});
+
+test("the labelled dealer view lists the three dealer origins and switches back", async ({ page }) => {
+  await openFarmer(page);
+  await page.getByRole("button", { name: "Dealer view" }).click();
+  await expect(page.locator("#dealer-view")).toBeVisible();
+  await expect(page.locator("#dealer-view-list li")).toHaveCount(3);
+  await expect(page.locator("#dealer-view-list")).toContainText("Eldoret Farm Inputs");
+  await expect(page.locator("#view-dealer")).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Back to the farmer view" }).click();
+  await expect(page.locator("#dealer-view")).toBeHidden();
+  await expect(page.locator("#view-farmer")).toHaveAttribute("aria-pressed", "true");
+});
