@@ -6,7 +6,7 @@ A farmer states a need and a private budget in a form. The farmer's agent asks i
 
 **Live.** [shambalink.codewitheugene.top](https://shambalink.codewitheugene.top), with three sample dealers, each its own open agentic website, at [kitale.shambalink.codewitheugene.top](https://kitale.shambalink.codewitheugene.top), [eldoret.shambalink.codewitheugene.top](https://eldoret.shambalink.codewitheugene.top) and [molo.shambalink.codewitheugene.top](https://molo.shambalink.codewitheugene.top).
 
-**Status.** Built, tested and deployed. 108 automated tests pass, covering logic, the real runtime, security, privacy, the router and every flow in a real browser. The organizers' draft Stage One check passes every rule. The funded router needs its provider key before judges can chat with no key of their own. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
+**Status.** Built, tested and deployed. 113 automated tests pass, covering logic, the real runtime, security, privacy, the router and every flow in a real browser. The organizers' official Stage One check, `conformance/check_site.mjs` from release 0.2.3, passes on the farmer site and the three dealer origins. The funded router answers 200 with a readable message while the provider account has no credit, and any visitor can add their own key. The source repository is public and DealerKit is published. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
 
 ## How it works
 
