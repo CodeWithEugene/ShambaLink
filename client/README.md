@@ -19,12 +19,12 @@ client/
 |   |-- index.html, styles.css, site.js, site-actions.js
 |   |-- shambalink.hocon  the agent network, two agents
 |   |-- agent-manifest.json, links.json
-|   |-- js/               the page object, the view, the dealer directory and the two languages
+|   |-- js/               the page object, the view, neighbour groups, maize prices, the dealer directory and the two languages
 |   |-- bridge/           the public read shared with other sites
 |   |-- lib -> ../shared and runtime -> the vendored runtime, as links
 |-- dealerkit/            DealerKit, the reusable dealer template and its build
 |-- dealers/<id>/         each seeded dealer's dealer.json and price-book.json, nothing else
-|-- scripts/              build, serve, deploy, gates, secret scan
+|-- scripts/              build, serve, deploy, gates, measure, secret scan
 |-- tests/                unit, property, contracts, integration, security, privacy, e2e, fixtures
 `-- dist/                 built sites, never committed
 ```
@@ -47,7 +47,7 @@ pnpm run build:local
 pnpm run serve
 ```
 
-`serve` starts all four sites on `127.0.0.1:8080` and `localhost:8081` to `8083`, each with the headers its `_headers` file gives, and a local funded router on `127.0.0.1:8787` that answers with a scripted model, so the whole flow runs with no key. Open http://127.0.0.1:8080/. With `SHAMBALINK_PROVIDER_KEY` set, `pnpm run serve -- --model proxy` uses the real router logic and provider instead.
+`serve` starts all four sites on `127.0.0.1:8080` and `localhost:8081` to `8083`, and a stand-in for the maize price partner on `localhost:8084`, each with the headers its `_headers` file gives, and a local funded router on `127.0.0.1:8787` that answers with a scripted model, so the whole flow runs with no key. Open http://127.0.0.1:8080/. With `SHAMBALINK_PROVIDER_KEY` set, `pnpm run serve -- --model proxy` uses the real router logic and provider instead.
 
 ```bash
 pnpm run gates -- --e2e

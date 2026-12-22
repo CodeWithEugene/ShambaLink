@@ -1,8 +1,10 @@
 {
   // The ShambaLink publisher funded router. Deploy with: pnpm run deploy
-  // Set the key once with: pnpm dlx wrangler@4 secret put PROVIDER_API_KEY
+  // Set the key once with: pnpm dlx wrangler@4 secret put ANTHROPIC_API_KEY
   "name": "shambalink-router",
   "main": "src/worker.ts",
+  // Pinned, so a sign in to another account fails instead of deploying there.
+  "account_id": "762110ba3a22fcc445f7b3befb9abdb2",
   "compatibility_date": "2026-12-01",
   "routes": [{ "pattern": "router.shambalink.codewitheugene.top", "custom_domain": true }],
   "workers_dev": false,

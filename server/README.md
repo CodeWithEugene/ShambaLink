@@ -29,14 +29,14 @@ cd server/router-proxy && pnpm exec tsc --noEmit -p tsconfig.json
 ```
 
 ```bash
-cd server/router-proxy && pnpm dlx wrangler@4 secret put PROVIDER_API_KEY
+cd server/router-proxy && pnpm dlx wrangler@4 secret put ANTHROPIC_API_KEY
 ```
 
 ```bash
 cd server/router-proxy && pnpm run deploy
 ```
 
-Deploy before changing the key when the provider changes, so a new key is never sent to the old provider.
+The secret is named after the provider. A change of provider gets a new secret name, so one provider's key is never sent to another.
 
 The limits and the provider live in `wrangler.jsonc` under `vars`. The key is only ever a secret. Set a spending cap on the provider key itself too, as a hard stop that does not depend on our code.
 

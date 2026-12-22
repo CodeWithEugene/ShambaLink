@@ -9,7 +9,7 @@ const SECRET = "test-secret-value-not-real";
 
 function env(overrides: Partial<Env> = {}): Env {
   return {
-    PROVIDER_API_KEY: SECRET,
+    ANTHROPIC_API_KEY: SECRET,
     PROVIDER_BASE_URL: "https://provider.test/v1",
     ALLOWED_ORIGINS: `${ORIGIN},https://kitale.shambalink.codewitheugene.top`,
     ALLOWED_MODELS: MODEL,
@@ -128,7 +128,7 @@ test("refuses a request that carries a visitor key, so no key ever passes throug
 
 test("says plainly when the allowance is switched off, as a 200 chat message", async () => {
   const h = harness();
-  const response = await handle(chat(GOOD), env({ PROVIDER_API_KEY: "" }), h.deps, "1.1.1.1");
+  const response = await handle(chat(GOOD), env({ ANTHROPIC_API_KEY: "" }), h.deps, "1.1.1.1");
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), ORIGIN);
   assert.match(response.headers.get("Content-Type") || "", /text\/event-stream/);
@@ -279,7 +279,7 @@ test("with the credit spent, fixed rules keep driving the farmer's agent and are
 
 test("a dealer agent answering the farmer's page gives plain facts, and names the guide only to its own visitor", async () => {
   const body = { ...GOOD, messages: [{ role: "user", content: "Quote nonsense" }, { role: "assistant", content: "", tool_calls: [{ id: "c", function: { name: "website_get_price_book", arguments: "{}" } }] }, { role: "tool", tool_call_id: "c", content: "{}" }], tools: tools("website_quote", "website_get_price_book") };
-  const off = env({ PROVIDER_API_KEY: "" });
+  const off = env({ ANTHROPIC_API_KEY: "" });
   const asPeer = await guideReply(await handle(chat(body), off, harness().deps, "1.1.1.1"));
   assert.doesNotMatch(asPeer.content, /Scripted guide/);
   const asSite = await guideReply(await handle(chat(body, { Origin: "https://kitale.shambalink.codewitheugene.top" }), off, harness().deps, "1.1.1.1"));
@@ -288,7 +288,7 @@ test("a dealer agent answering the farmer's page gives plain facts, and names th
 
 test("a conversation the fixed rules cannot follow still gets a readable answer", async () => {
   const messages = [{ role: "user", content: "Hi" }, { role: "assistant", content: "", tool_calls: [{ id: "c", function: { name: "website_get_need_state", arguments: "{}" } }] }, { role: "tool", tool_call_id: "c", content: "Error from tool" }];
-  const response = await handle(chat({ ...GOOD, messages, tools: FARMER_TOOLS }), env({ PROVIDER_API_KEY: "" }), harness().deps, "1.1.1.1");
+  const response = await handle(chat({ ...GOOD, messages, tools: FARMER_TOOLS }), env({ ANTHROPIC_API_KEY: "" }), harness().deps, "1.1.1.1");
   assert.equal(await messageOf(response), OFF_MESSAGE);
 });
 
@@ -315,7 +315,7 @@ test("one address that is over its limit does not use up everyone's allowance", 
 
 test("the maize price partner's agent also works on the guide", async () => {
   const messages = [{ role: "user", content: "What is the county median maize price per kg in Nakuru?" }];
-  const reply = await guideReply(await handle(chat({ ...GOOD, messages, tools: tools("website_get_market_benchmark") }), env({ PROVIDER_API_KEY: "" }), harness().deps, "1.1.1.1"));
+  const reply = await guideReply(await handle(chat({ ...GOOD, messages, tools: tools("website_get_market_benchmark") }), env({ ANTHROPIC_API_KEY: "" }), harness().deps, "1.1.1.1"));
   assert.deepEqual(reply.calls.map((call) => call.name), ["website_get_market_benchmark"]);
 });
 

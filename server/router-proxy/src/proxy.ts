@@ -7,7 +7,7 @@ import { decide, toSse } from "./scripted-guide.mjs";
 
 export interface Env {
   /** The provider key, a Worker secret. Never in a file. */
-  PROVIDER_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
   /** The provider's OpenAI compatible base URL, such as https://api.anthropic.com/v1. */
   PROVIDER_BASE_URL: string;
   /** The provider's own name for the model that answers. Unset sends the published name. */
@@ -55,7 +55,7 @@ const MAX_MESSAGES = 80;
 const MAX_TOOLS = 32;
 
 function ready(env: Env): number {
-  return env.PROVIDER_API_KEY ? 1 : 0;
+  return env.ANTHROPIC_API_KEY ? 1 : 0;
 }
 
 function list(value: string): string[] {
@@ -236,7 +236,7 @@ export async function handle(request: Request, env: Env, deps: Deps, address: st
     return finish(text(400, "The request has too many tools.", cors), model);
   }
   const guide = (note: string): Response => finish(guideResponse(body, note, origin || "", env, cors), GUIDE_MODEL);
-  if (!env.PROVIDER_API_KEY) {
+  if (!env.ANTHROPIC_API_KEY) {
     return guide(OFF_MESSAGE);
   }
   try {
@@ -263,7 +263,7 @@ export async function handle(request: Request, env: Env, deps: Deps, address: st
   try {
     upstream = await deps.fetch(`${env.PROVIDER_BASE_URL.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.PROVIDER_API_KEY}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.ANTHROPIC_API_KEY}` },
       body: JSON.stringify(forward),
     });
   } catch {

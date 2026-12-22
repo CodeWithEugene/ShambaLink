@@ -162,7 +162,7 @@ async function serveRouter({ port, model, origins, log }) {
     }
     if (proxyHandle) {
       const env = {
-        PROVIDER_API_KEY: process.env.SHAMBALINK_PROVIDER_KEY || "",
+        ANTHROPIC_API_KEY: process.env.SHAMBALINK_PROVIDER_KEY || "",
         PROVIDER_BASE_URL: process.env.SHAMBALINK_PROVIDER_URL || "https://api.anthropic.com/v1",
         PROVIDER_MODEL: process.env.SHAMBALINK_PROVIDER_MODEL || "claude-haiku-5-5",
         ALLOWED_ORIGINS: origins.join(","),

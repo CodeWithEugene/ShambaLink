@@ -86,7 +86,7 @@ export function dealerNetwork(dealer, model) {
   const samples = dealerSampleQueries(dealer);
   return {
     metadata: {
-      description: `${dealer.name} quotes seed, fertiliser and feed from its public price list and reserves stock for partner assistants.`,
+      description: `${dealer.name}, ${dealer.town}. ${dealer.tagline} Quotes from its public price list and reserves stock for partner assistants.`,
       sample_queries: samples,
     },
     llm_config: { model_name: model },
@@ -125,7 +125,7 @@ export function dealerNetwork(dealer, model) {
       {
         name: dealer.agent,
         function: {
-          description: `${dealer.name}, an agro dealer in ${dealer.town}: quotes seed, fertiliser and dairy feed for a delivery date, and reserves a quote the buyer approved.`,
+          description: `${dealer.name}, an agro dealer in ${dealer.town}. ${dealer.tagline} Quotes for a delivery date, and reserves a quote the buyer approved.`,
           parameters: {
             type: "object",
             properties: { request: { type: "string", description: "The request in plain language." } },

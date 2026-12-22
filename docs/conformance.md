@@ -35,8 +35,8 @@ node /tmp/agentic-web-conformance/conformance/check_site.mjs https://shambalink.
 | L1 links.json public | PASS | Draft check |
 | N1 to N12 network public, CORS, resolved data, agents, front agent, instructions, references, HTTPS peers, grounded capability, private context, no coded tools | PASS | Draft check, `tests/integration/runtime.test.mjs` |
 | F1 no key in public files | PASS | Draft check, `scripts/secrets.mjs`, gitleaks, `tests/security/security.test.mjs` |
-| P1 page runs its network on a model | WARN until the router key is set | Draft check, `tests/e2e/flow.spec.mjs` with the scripted router |
-| P2 a real model accepts the request | Pending the router key, or a run with `CONFORMANCE_OTARI_API_KEY` | Draft check |
+| P1 page runs its network on a model | PASS on 18 December. Run again after the next deploy | Draft check, `tests/e2e/flow.spec.mjs` with the scripted router |
+| P2 a real model accepts the request | 50 of 50 runs passed on two Claude models through our router code. The official check has not made its own model request | [measurements.md](measurements.md) |
 | P3 agents call a grounded capability | PASS | Draft check |
 | P4 page asks before an irreversible action | INFO. The check calls `confirm_reservation` with made up values, the site's own check refuses them before a dialog, which is what the agentify skill asks for. With real values the dialog opens | `tests/e2e/flow.spec.mjs`, `tests/integration/runtime.test.mjs` |
 | P5 page asks before contacting a partner | PASS | Draft check, `tests/e2e/flow.spec.mjs` declined dealer test |

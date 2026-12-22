@@ -6,7 +6,7 @@ A farmer states a need and a private budget in a form. The farmer's agent asks i
 
 **Live.** [shambalink.codewitheugene.top](https://shambalink.codewitheugene.top), with three sample dealers, each its own open agentic website, at [kitale.shambalink.codewitheugene.top](https://kitale.shambalink.codewitheugene.top), [eldoret.shambalink.codewitheugene.top](https://eldoret.shambalink.codewitheugene.top) and [molo.shambalink.codewitheugene.top](https://molo.shambalink.codewitheugene.top).
 
-**Status.** Built, tested and deployed. 113 automated tests pass, covering logic, the real runtime, security, privacy, the router and every flow in a real browser. The organizers' official Stage One check, `conformance/check_site.mjs` from release 0.2.3, passes on the farmer site and the three dealer origins. The funded router answers 200 with a readable message while the provider account has no credit, and any visitor can add their own key. The source repository is public and DealerKit is published. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
+**Status.** Built and tested. 169 automated tests pass, 35 of them in a real browser. With a real model each main flow passed 10 of 10 runs, recorded with the earlier failures in [docs/measurements.md](docs/measurements.md). When the site's AI allowance runs out, a scripted guide completes every flow and says that no AI model answered. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
 
 ## How it works
 
@@ -17,6 +17,8 @@ A farmer states a need and a private budget in a form. The farmer's agent asks i
 - **Two agents.** `shamba_agent` talks to the farmer. `reservation_desk` alone can approve and reserve, so the agent that chats cannot run an irreversible action by mistake.
 - **Reservation and receipt.** ShambaLink's dialog asks first, then the dealer's own window opens on the dealer's site, where the buyer types their name and phone. The reservation number is derived from an idempotency key, so ShambaLink can check it and a repeat returns the same one.
 - **Keyless judge mode beside BYOK.** A visitor can bring any OpenAI compatible key through the runtime settings. A judge without a key uses a rate limited publisher funded router on a separate origin. The two paths never share a key.
+- **Order with neighbours.** Up to eight households join one order through links, with no server. Delivery is paid once. Each neighbour's own page checks the plan against published prices and their own private budget, and answers only yes or no.
+- **Costs in bags of maize.** The assistant asks another team's agentic website, Mzigo Price Oracle, for the county maize price and checks it against that site's published figures.
 - **DealerKit.** A template that turns a price book into a conforming agentic shop with actions, a bridge, CORS headers, tests and a deploy guide.
 
 ## Why the open agentic web
@@ -45,7 +47,8 @@ Then open http://127.0.0.1:8080/. The four sites run on their own local origins 
 
 - [Architecture](docs/architecture.md), [product](docs/product.md), [conformance](docs/conformance.md), [measurements](docs/measurements.md), [submission](docs/submission.md) and the [demo script](docs/demo.md).
 - [ShambaLink specification](docs/specs/001-shambalink/spec.md), with `plan.md`, `tasks.md`, `test-plan.md`, `data-model.md`, `contracts/`, `research.md` and `quickstart.md` in the same folder.
-- [Decision records](docs/decisions/), 0001 to 0006.
+- [Decision records](docs/decisions/), 0001 to 0010.
+- [Neighbour group specification](docs/specs/002-neighbour-group/spec.md) and [maize price specification](docs/specs/003-maize-price/spec.md).
 - [DealerKit](client/dealerkit/README.md), the community contribution.
 - [Research index](docs/research/00-index.md) on the challenge, rules, judging, spec, Stage One, competition and strategy.
 - [AGENTS.md](AGENTS.md) holds the engineering standards, the toolkit routing and the frozen root structure.

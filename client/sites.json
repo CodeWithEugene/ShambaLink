@@ -1,5 +1,6 @@
 {
   "skill": "../docs/reference/agentic-web/skills/agentify-website",
+  "cloudflare_account": "762110ba3a22fcc445f7b3befb9abdb2",
   "farmer": {
     "id": "farmer",
     "network": "shambalink",

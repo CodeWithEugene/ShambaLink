@@ -32,6 +32,8 @@ for (const target of targets) {
   await mkdir(configDir, { recursive: true });
   const config = {
     name: `shambalink-${target.id}`,
+    // Pinned, so a sign in to another account fails instead of deploying there.
+    account_id: sites.cloudflare_account,
     compatibility_date: "2026-12-01",
     workers_dev: false,
     routes: [{ pattern: host, custom_domain: true }],

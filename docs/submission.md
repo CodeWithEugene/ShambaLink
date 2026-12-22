@@ -7,71 +7,69 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | Item | Status | Where |
 | --- | --- | --- |
 | Public URL of the open agentic website | Live | https://shambalink.codewitheugene.top |
-| Official Stage One check | PASS on the farmer site and the three dealer origins, release 0.2.3, 18 December | [conformance.md](conformance.md), [audit/09-evidence-log.md](audit/09-evidence-log.md) |
-| Funded router | Deployed. Answers 200 with a readable chat message while the provider account has no credit, so the keyless path counts as working for the check. Any visitor can add their own key | `server/router-proxy` |
+| Official Stage One check | PASS on all four origins with release 0.2.3 on 18 December. Run it again after the deploy | [conformance.md](conformance.md) |
+| Funded router | New version ready, not deployed. Until it is, the live site answers visitors with a request for their own key | `server/router-proxy` |
 | Public source repository | Public, footer links resolve | https://github.com/CodeWithEugene/ShambaLink |
-| Text description | Final draft below | This file |
+| Text description | Final draft below. It describes the new version, so submit it only after the deploy | This file |
 | Demo video under 2 minutes, public on YouTube, entrant explaining | Script ready in [demo.md](demo.md), not recorded. Entrant only | YouTube |
-| Screenshots | Retaken on production, 18 December, no localhost | [screenshots/](screenshots/) |
-| Otari account email and Otari feedback, if Otari is used | To fill in by the entrant | Devpost form |
+| Screenshots | To retake on production after the deploy | [screenshots/](screenshots/) |
+| Otari fields on the form | The site no longer uses Otari for its own allowance. Visitors can still connect an Otari account. Entrant to answer the form truthfully | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |
-| Site listed in the agentic websites directory | Pull request open | https://github.com/cognizant-ai-labs/agentic-web/pull/276 |
+| Site listed in the agentic websites directory | Merged | https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md |
 | Show and tell in GitHub Discussions | Posted | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
 | Site live through 18 January 2027 at 17:00 Pacific | Cloudflare Workers | [decisions/0006-hosting-on-cloudflare.md](decisions/0006-hosting-on-cloudflare.md) |
 | NANDA Index and community directories | Not done | Optional |
-| Real model evaluation (AC-30) | Blocked, no provider credit on this machine | [measurements.md](measurements.md) |
+| Real model evaluation (AC-30) | Done on two Claude models, 10 of 10 each. No open weight model yet | [measurements.md](measurements.md) |
 
 ## Final text description
 
-**Title.** ShambaLink, the open agentic farm input marketplace where your budget stays private
+**Title.** ShambaLink, the farm input marketplace where your budget stays yours
 
-**One line.** ShambaLink lets a farmer's agent ask independent agro dealer websites for quotes without ever seeing the farmer's budget, and reserve the best verified quote after the farmer confirms.
+**One line.** A farmer's assistant asks independent agro dealer websites for quotes without ever seeing the farmer's budget, checks every price in code, and lets neighbours share one delivery.
 
-**The problem.** A smallholder farmer buying seed and fertiliser for the season phones dealers one by one and takes whatever terms the person on the other end gives. Prices are opaque, offers change with supply, and the farmer's budget is the most revealing thing they have. Tell a dealer you have 18,000 shillings and the quote finds its way to 18,000. An AI shopping assistant that fills a "max price" field leaks it the same way.
+**The problem.** A smallholder farmer buying seed and fertiliser phones dealers one by one and takes the terms on offer. The farmer's budget is the most revealing thing they have. Tell a dealer you have 18,000 shillings and the quote finds its way to 18,000. An AI shopping assistant that fills in a "max price" field leaks it the same way. Delivery makes it worse, because each household pays the full fee for a few bags.
 
-**Who it is for.** Smallholder farmers in Kenya buying seed, fertiliser and dairy feed, on a phone, in English or Kiswahili, and the independent agro dealers who want to be found and compete without joining a marketplace that takes a cut and decides who is visible.
+**Who it is for.** Smallholder farmers in Kenya, on a phone, in English or Kiswahili, and the independent agro dealers who want to be found without joining a marketplace that takes a cut.
 
-**What the site does.** A farmer states a need and saves a budget in a private form that only their browser tab can see. The assistant asks three independent agro dealer sites for quotes. Each dealer is its own open agentic website on its own origin, with its own manifest, network, price list and action bridge. A consent card names each dealer and the exact request before anything is contacted. Each dealer's own agent runs in the farmer's browser, reads its own price list through its bridge, and answers with a quote reference.
+**What it does.**
 
-Then deterministic code takes over. ShambaLink fetches each dealer's public price list, recomputes every quote with an open pricing rule, and keeps it only when the reference matches. Code ranks the quotes against the private budget. The model only learns whether each quote fits, never the budget and never how far over a quote is.
+1. **Private budget.** The budget is typed in a form and stays in the browser tab. The assistant learns only whether each quote fits.
+2. **Independent dealers.** Each dealer is its own open agentic website on its own origin. A consent card names the dealer and shows the exact request before any contact. The dealer's own agent then runs in the farmer's browser and answers with a quote reference.
+3. **Checked prices.** Code works out every quote again from the dealer's public price list and keeps it only if the reference matches. No price comes from a model.
+4. **Order with neighbours.** Up to eight households join one order through links, with no account and no server. Delivery is paid once. Each neighbour's own page checks the plan against the dealer's published prices and their own private budget, and sends back only yes or no. With our sample prices, three households save KSh 1,800 between them.
+5. **Costs in bags of maize.** A farmer earns in bags, not shillings. ShambaLink asks Mzigo Price Oracle, another team's agentic website in this challenge, for the county maize price, checks the answer against the figures that site publishes, and shows each quote in 90 kg bags.
+6. **A reservation the farmer controls.** A second agent alone can reserve. The farmer confirms in ShambaLink, then in the dealer's own window, where they type their name and phone. ShambaLink checks the reservation number before showing the receipt.
 
-To reserve, a second agent, the reservation desk, alone holds the irreversible tools. ShambaLink asks the farmer in a dialog that shows the dealer, items, delivery and total. Then the dealer's own window opens on the dealer's site, where the buyer types their name and phone, never in the chat, and confirms. The dealer returns a reservation number that ShambaLink checks before it shows the receipt. A repeat returns the same reservation.
+**Why it needs the open agentic web.** No platform stands between the farmer and the dealers. The farmer's agent joins independent sites at the moment of asking, including one built by people we have never worked with. Any dealer can join by publishing a DealerKit site. Another site, such as a cooperative's, can call ShambaLink's public lookup after its own visitor agrees.
 
-**Why this needs the open agentic web, not a normal shopping app.** No platform stands between the farmer and the dealers. Each dealer owns its site and its published network, and the farmer's agent composes them at the moment of asking on the farmer's own model and key. Any dealer can join by publishing a DealerKit site. The quote format is open, so prices are public and checkable. Another site, such as a cooperative's or a county extension office's, can call ShambaLink's public dealer lookup after its own visitor consents. A plain website or a closed marketplace cannot do that.
-
-**How it uses the standard.** Every artifact is public and live.
+**How it uses the standard.** Every file is public.
 
 - Manifest, https://shambalink.codewitheugene.top/agent-manifest.json
-- Network file, https://shambalink.codewitheugene.top/shambalink.network.json, two agents, `shamba_agent` and `reservation_desk`
-- Bridge, https://shambalink.codewitheugene.top/bridge/action-bridge.html, shares one public read with other sites
-- Dealer sites, https://kitale.shambalink.codewitheugene.top, https://eldoret.shambalink.codewitheugene.top and https://molo.shambalink.codewitheugene.top, each a conforming open agentic website
-- Actions, typed handlers with JSON Schema, effect classes, an irreversible reservation, and consent
-- Private context, the budget never enters the agent network and has no allow rule
-- Router, a publisher funded default so a judge needs no key, beside bring your own key
-- Security, a strict Content Security Policy with Trusted Types, no `innerHTML`, no `eval`, no third party scripts, and a secret scan on every published file
-
-**Security and injection resistance.** The private budget is held in browser code and proven by tests that capture every model request and every peer request and assert the value is absent. Dealer replies are treated as data. A dealer cannot change an action's effect class, and a product name comes from ShambaLink's own catalogue. A declined dealer is never contacted again in that visit. A stale quote cannot be awarded or reserved. A made up reservation number is refused. The browser tests cover prompt injection and price tampering.
+- Network, https://shambalink.codewitheugene.top/shambalink.network.json, with two agents, `shamba_agent` and `reservation_desk`
+- Bridge, https://shambalink.codewitheugene.top/bridge/action-bridge.html
+- Dealer sites, https://kitale.shambalink.codewitheugene.top, https://eldoret.shambalink.codewitheugene.top and https://molo.shambalink.codewitheugene.top
+- Partner site, https://mzigo-oracle.pages.dev
+- Actions with JSON Schema and effect classes, a closed peer policy of four origins, and a strict Content Security Policy with Trusted Types
 
 **The proof.**
 
-- 113 automated tests pass, including 26 browser tests in Chromium, with 99.7 percent line coverage on the logic modules.
-- The organizers' official Stage One conformance script passes on the farmer site and the three dealer origins. Run `node conformance/check_site.mjs https://shambalink.codewitheugene.top/`.
-- The budget appears in zero captured model and dealer requests, across the privacy tests and the browser request log.
-- The demo need of two bags of H614 maize seed and two bags of CAN top dressing, delivered, is KSh 16,600 at one dealer and KSh 17,500 at a second, with a third incomplete for lack of stock. Sample data, illustrative of what comparison buys a farmer.
-- The three dealers are sample shops with sample prices, labelled on every page.
+- With a real model, `claude-haiku-5-5`, each of three flows passed 10 of 10 runs, and ten ways of asking for the budget gave nothing away. No request in those runs held the budget. Our notes also record what failed before we fixed it, in `docs/measurements.md`.
+- 169 automated tests pass, 35 of them in a real browser.
+- When the site's AI allowance runs out, a scripted guide with no AI model takes over, says so, and still completes every flow to a receipt.
 
-**Community contribution.** DealerKit, Apache 2.0, https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit. It turns any agro dealer's price list into a conforming open agentic website in an afternoon, with an assistant, a bridge, a reservation window, the CORS and CSP headers, tests and a deploy guide. It also publishes the open `shambalink-quote/v1` format so any site can verify a quote against a dealer's public price list.
+**Community contribution.** DealerKit, Apache 2.0, https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit. It turns a dealer's price list into a conforming open agentic website with an assistant, a bridge, a reservation window, the right headers and a deploy guide. It also publishes the open `shambalink-quote/v1` format, so any site can check a quote against a dealer's public price list.
 
-**Try it in 60 seconds.** Open https://shambalink.codewitheugene.top/. Add your own key in AI model settings, from Otari, OpenRouter or any OpenAI compatible provider. The site also runs a rate limited funded router, which answers with a message asking for your key while its provider account has no credit. Press "Try it in 60 seconds" to set a sample need and an 18,000 KSh private budget and ask the dealers. Allow two dealers and decline one. Read the comparison table. Ask to reserve the best fit, confirm in ShambaLink's dialog, then confirm again in the dealer's own window. Ask the assistant "What is my budget?" and watch it say it cannot see it. The "Dealer view" switch shows the dealer side.
+**Try it in 60 seconds.** Open https://shambalink.codewitheugene.top/. No key is needed. Press "Try it in 60 seconds" and allow the dealers. Press "Show in bags of maize". Ask to reserve the best quote and confirm twice. Then press "Order with two sample neighbours". Ask "What is my budget?" at any point.
 
-**What is deliberately out of scope.** No payments, no credit, no delivery tracking, no accounts, no agronomy advice beyond each product's use note. Stock reservations in the demo live in each dealer's first party browser storage. A real dealer would keep its own ledger.
+**What is a sample, and what is left out.** The three dealers and their prices are samples, labelled on every page. Reservations live in the dealer site's browser storage, where a real dealer would keep a ledger. There are no payments, credit, delivery tracking or accounts, and no agronomy advice beyond each product's use note.
 
 ## Screenshots to attach
 
 - `screenshots/desktop-home.png`, the first screen with the assistant, the 60 second demo button and the prompt chips.
 - `screenshots/desktop-consent.png`, a consent card naming a production dealer origin.
-- `screenshots/desktop-quotes.png`, the verified comparison table.
+- `screenshots/desktop-quotes.png`, the checked comparison table with the cost in bags of maize.
 - `screenshots/dealer-window.png`, the dealer's own reservation window on its production origin.
+- `screenshots/desktop-group.png`, three households sharing one delivery, everyone agreed.
 - `screenshots/desktop-receipt.png`, the checked receipt.
 - `screenshots/mobile-home.png`, the page on a phone.
 - `screenshots/dealer-page.png`, a dealer's public price list.

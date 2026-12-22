@@ -16,12 +16,14 @@ A smallholder farmer in Trans Nzoia buying seed and fertiliser for the season ph
 2. Saves a budget in the private form. It stays in the tab.
 3. Approves each dealer on a consent card that shows the dealer's site and the exact request.
 4. Reads a comparison table checked against each dealer's published price list, with the best fit marked and, on the page only, how far each other quote is over budget.
-5. Asks to reserve, confirms in ShambaLink's dialog, then confirms again in the dealer's own window, where they type their name and phone.
-6. Gets a receipt with a reservation number ShambaLink has checked.
+5. Can see each quote in 90 kg bags of maize, at a county price from another team's site.
+6. Can order with up to seven neighbours, pay one delivery fee, and wait for each of them to say yes from their own phone.
+7. Asks to reserve, confirms in ShambaLink's dialog, then confirms again in the dealer's own window, where they type their name and phone.
+8. Gets a receipt with a reservation number ShambaLink has checked.
 
 ## The moment the open agentic web changes the outcome
 
-The farmer's assistant reaches three independent shops, each on its own website, runs each shop's own agent in the farmer's browser, and compares them with a number none of them ever sees. No platform stands between the farmer and the dealers. Any dealer can join by publishing a DealerKit site, and the quote format is open, so prices are public and checkable.
+The farmer's assistant reaches three independent shops, each on its own website, runs each shop's own agent in the farmer's browser, and compares them with a number none of them ever sees. No platform stands between the farmer and the dealers. The maize price comes from a site built by another team, called and checked the same way. Any dealer can join by publishing a DealerKit site, and the quote format is open, so prices are public and checkable.
 
 ## What it refuses to do
 
