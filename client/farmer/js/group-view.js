@@ -46,7 +46,8 @@ export class GroupView {
     this.answerLink = "";
     /** @type {FarmerPage[]} */
     this.samples = [];
-    this.answering = false;
+    /** @type {Promise<void> | null} The sample neighbours' answers while they check a plan. */
+    this.answering = null;
     /** Set when another tab took the link this tab was opened with. */
     this.handed = "";
     this.channel = "BroadcastChannel" in window ? new BroadcastChannel("shambalink-group") : null;
@@ -285,18 +286,23 @@ export class GroupView {
     return true;
   }
 
-  /** Let the sample neighbours check a new plan and answer it, as real ones would. */
-  async answerForSamples() {
-    const plan = this.group.plan();
-    const waiting = this.group.open?.neighbours.some(
-      (item) => item.sample && this.group.answerOf(item, plan?.quote_ref ?? "") === "waiting",
-    );
-    if (!plan || !waiting || this.answering) {
-      return;
-    }
-    this.answering = true;
-    try {
-      for (const page of this.samples) {
+  /**
+   * Let the sample neighbours check a new plan and answer it, as real ones would.
+   *
+   * @returns {Promise<void>} Done once they have answered the current plan.
+   */
+  answerForSamples() {
+    this.answering ??= this.askSamples().finally(() => (this.answering = null));
+    return this.answering;
+  }
+
+  /** Ask each sample neighbour about the plan, and again if the plan changed meanwhile. */
+  async askSamples() {
+    let asked = "";
+    for (let plan = this.group.plan(); plan && plan.quote_ref !== asked; plan = this.group.plan()) {
+      asked = plan.quote_ref;
+      const waiting = this.group.open?.neighbours.some((item) => item.sample && this.group.answerOf(item, asked) === "waiting");
+      for (const page of waiting ? this.samples : []) {
         if ((await page.group.check(plan)).ok) {
           const answer = page.group.answer(page.group.fit() === "fits");
           if (answer.ok) {
@@ -304,8 +310,6 @@ export class GroupView {
           }
         }
       }
-    } finally {
-      this.answering = false;
     }
   }
 

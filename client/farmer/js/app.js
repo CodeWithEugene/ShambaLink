@@ -49,6 +49,19 @@ export class App {
     App.ready = Promise.resolve(page);
   }
 
+  /**
+   * The page for the assistant, once the sample neighbours have answered the current plan.
+   *
+   * @returns {Promise<FarmerPage>} The page. A slow price list delays it 5 seconds at most.
+   */
+  static async settled() {
+    const page = await App.ready;
+    if (App.group?.samples.length) {
+      await Promise.race([App.group.answerForSamples(), new Promise((resolve) => setTimeout(resolve, 5000))]);
+    }
+    return page;
+  }
+
   /** @returns {string[]} The dealer ids, for action schemas. */
   static dealerIds() {
     return DEALERS.map((dealer) => dealer.dealer_id);

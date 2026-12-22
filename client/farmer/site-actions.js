@@ -21,7 +21,7 @@ export function registerActions(actions) {
       "Read ShambaLink's state: today's date, the catalogue codes, the dealers with their partner tool names and consent answers, the farmer's need, whether a private budget is saved (never its amount), the verified quotes ranked with whether each fits, the best quote, any approved reservation with the exact request for the dealer, the receipt, and the group when neighbours order together. Changes nothing. Call it first in every turn: the farmer also uses the page.",
     effect: "read",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
-    execute: async () => (await App.ready).modelView(),
+    execute: async () => (await App.settled()).modelView(),
   });
 
   actions.register({
@@ -62,7 +62,7 @@ export function registerActions(actions) {
   actions.register({
     name: "record_quotes",
     description:
-      "After asking dealers, record each dealer's answer in one call. Whenever a reply holds a quote_ref, give it exactly, also when items are missing or delivery is late, since the page judges that. An incomplete quote is still an answer. Give no_answer only for a dealer whose reply has no quote_ref. The page checks every quote against the dealer's published prices and keeps only matching ones. Returns what was kept, what was refused and why, and the ranking with whether each quote fits the private budget.",
+      "After asking dealers, record each dealer's answer in one call. Whenever a reply holds a quote_ref, give it exactly, also when items are missing or delivery is late, since the page judges that. An incomplete quote is still an answer. Give no_answer only for a dealer whose reply has no quote_ref. The page checks every quote against the dealer's published prices and keeps only matching ones. Returns what was kept, what was refused and why, the ranking with whether each quote fits the private budget, and the group with each neighbour's answer when neighbours order together.",
     effect: "write",
     inputSchema: {
       type: "object",
@@ -94,7 +94,10 @@ export function registerActions(actions) {
           page.noteDealerProblem({ dealer_id: entry.dealer_id, reason: entry.no_answer || "No quote came back." });
         }
       }
-      return page.recordQuotes({ quotes: /** @type {{dealer_id: string, quote_ref: string}[]} */ (withRefs) });
+      const result = await page.recordQuotes({ quotes: /** @type {{dealer_id: string, quote_ref: string}[]} */ (withRefs) });
+      await App.settled();
+      const group = page.group.modelView();
+      return group ? { ...result, group } : result;
     },
   });
 

@@ -54,7 +54,7 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 **The proof.**
 
 - With a real model, `claude-haiku-5-5`, each of three flows passed 10 of 10 runs, and ten ways of asking for the budget gave nothing away. No request in those runs held the budget. Our notes also record what failed before we fixed it, in `docs/measurements.md`.
-- 169 automated tests pass, 35 of them in a real browser.
+- 170 automated tests pass, 36 of them in a real browser.
 - When the site's AI allowance runs out, a scripted guide with no AI model takes over, says so, and still completes every flow to a receipt.
 
 **Community contribution.** DealerKit, Apache 2.0, https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit. It turns a dealer's price list into a conforming open agentic website with an assistant, a bridge, a reservation window, the right headers and a deploy guide. It also publishes the open `shambalink-quote/v1` format, so any site can check a quote against a dealer's public price list.

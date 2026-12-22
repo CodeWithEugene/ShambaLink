@@ -134,7 +134,15 @@ test("the organiser's budget is compared with their share, not the whole order",
   const best = host.page.currentAward().ranked[0];
   assert.equal(best.standing, "best");
   assert.ok(best.total_ksh > 17_000);
-  assert.equal(host.page.modelView().group.your_share.find((row) => row.dealer_id === "eldoret-farm").share, "KSh 16,150");
+  assert.deepEqual(
+    host.page.modelView().group.your_share.find((row) => row.dealer_id === "eldoret-farm"),
+    {
+      dealer_id: "eldoret-farm",
+      share: "KSh 16,150",
+      you_alone_save: "KSh 450",
+      whole_group_saves: "KSh 900",
+    },
+  );
 });
 
 test("G-04 a neighbour's page works the plan out again and refuses a false one", async () => {

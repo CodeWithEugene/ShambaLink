@@ -72,7 +72,7 @@ With a best quote, the organiser sends one plan link to everyone. Each neighbour
 
 ### User Story 4, see it in one tab (Priority P1)
 
-The page has a button that starts a group with two sample neighbours. They are marked as samples. Each one is a real neighbour page object in memory with its own sample budget, running the same code as a real neighbour, and it answers when a plan is ready.
+The page has a button that starts a group with two sample neighbours. They are marked as samples. Each one is a real neighbour page object in memory with its own sample budget, running the same code as a real neighbour, and it answers when a plan is ready. `website_record_quotes` returns the group's state with the quotes, and it and `website_get_need_state` wait up to 5 seconds for the samples, so the assistant never reports an answer that has already come as missing.
 
 ### Other branches
 

@@ -69,6 +69,36 @@ test("one tab: two sample neighbours share a delivery, agree and the order is re
   }
 });
 
+test("sample neighbours: the assistant hears their answers with the quotes, however slow a price list is", async ({ page }) => {
+  await openFarmer(page);
+  await page.route("**/price-book.json", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  // The page and its actions share one App, so this calls what the assistant calls.
+  const heard = await page.evaluate(async () => {
+    const { registerActions } = await import(new URL("site-actions.js", location.href).href);
+    const { App } = await import(new URL("js/app.js", location.href).href);
+    const { computeQuote } = await import(new URL("lib/quote.js", location.href).href);
+    /** @type {Record<string, any>} */
+    const actions = {};
+    registerActions({ register: (/** @type {any} */ item) => (actions[item.name] = item) });
+    const farmer = await App.ready;
+    farmer.saveBudget("18000");
+    farmer.setNeed({ items: [{ sku: "fert-can-50kg", quantity: 2 }], delivery_by: document.querySelector("#need-date").value });
+    await App.group.startWithSamples();
+    const dealer = farmer.dealers[0];
+    farmer.noteConsent(new URL(dealer.origin).host, "allow");
+    const book = (await farmer.priceBook(dealer)).book;
+    const quote = await computeQuote(book, farmer.need, farmer.today());
+    const recorded = await actions.record_quotes.execute({ quotes: [{ dealer_id: dealer.dealer_id, quote_ref: quote.quote_ref }] });
+    return { recorded, state: await actions.get_need_state.execute({}) };
+  });
+  expect(heard.recorded).toMatchObject({ ok: true, recorded: [expect.any(String)], group: { everyone_agreed: true } });
+  expect(heard.recorded.group.neighbours.map((/** @type {any} */ item) => item.answer)).toEqual(["yes", "yes"]);
+  expect(heard.state.group.everyone_agreed).toBe(true);
+});
+
 test("real links: a neighbour joins, checks the plan on their own page and answers, in their own tab", async ({ page, context }) => {
   await openFarmer(page);
   await saveBudget(page, "18000");

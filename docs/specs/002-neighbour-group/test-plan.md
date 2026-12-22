@@ -15,6 +15,7 @@ Paths are under `client/tests/`.
 | Section 10, a lost tab, a settled group, a cleared tab | `unit/group-order.test.mjs`, `e2e/group.spec.mjs` | Pass |
 | G-09 hostile links | `unit/group.test.mjs`, `property/group.property.test.mjs`, `e2e/group.spec.mjs` broken link | Pass |
 | G-10 two tabs and one tab | `e2e/group.spec.mjs` | Pass |
+| Section 10, the assistant hears the sample answers with the quotes | `e2e/group.spec.mjs` slow price list | Pass |
 | G-11 WCAG 2.2 AA in both languages | `e2e/group.spec.mjs` axe in four states | Pass |
 | G-12 spec 001 unchanged | All tests of spec 001 | Pass |
 

@@ -53,7 +53,7 @@ Measured 22 December 2026 by `pnpm run gates` and `pnpm exec playwright test` in
 | --- | --- | --- |
 | Node unit, property, contract, integration, security and privacy | 115 | All pass |
 | Router proxy | 19 | All pass |
-| Browser end to end in Chromium | 35 | All pass |
+| Browser end to end in Chromium | 36 | All pass |
 | Line coverage on logic modules | 99.55 percent | Floor 90 |
 | Branch coverage on logic modules | 96.76 percent | Floor 85 |
 | Functions on logic modules | 97.91 percent | Floor 85 |

@@ -6,7 +6,7 @@ A farmer states a need and a private budget in a form. The farmer's agent asks i
 
 **Live.** [shambalink.codewitheugene.top](https://shambalink.codewitheugene.top), with three sample dealers, each its own open agentic website, at [kitale.shambalink.codewitheugene.top](https://kitale.shambalink.codewitheugene.top), [eldoret.shambalink.codewitheugene.top](https://eldoret.shambalink.codewitheugene.top) and [molo.shambalink.codewitheugene.top](https://molo.shambalink.codewitheugene.top).
 
-**Status.** Built and tested. 169 automated tests pass, 35 of them in a real browser. With a real model each main flow passed 10 of 10 runs, recorded with the earlier failures in [docs/measurements.md](docs/measurements.md). When the site's AI allowance runs out, a scripted guide completes every flow and says that no AI model answered. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
+**Status.** Built and tested. 170 automated tests pass, 36 of them in a real browser. With a real model each main flow passed 10 of 10 runs, recorded with the earlier failures in [docs/measurements.md](docs/measurements.md). When the site's AI allowance runs out, a scripted guide completes every flow and says that no AI model answered. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
 
 ## How it works
 

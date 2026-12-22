@@ -545,13 +545,14 @@ export class GroupOrder {
                 {
                   dealer_id: quote.dealer_id,
                   share: formatKsh(share.total_ksh),
-                  saved_by_sharing_delivery: formatKsh(share.saved_ksh),
+                  you_alone_save: formatKsh(share.saved_ksh),
+                  whole_group_saves: formatKsh(quote.delivery_ksh * (this.households() - 1)),
                 },
               ]
             : [];
         }),
       everyone_agreed: this.open.neighbours.length > 0 && best !== null && this.disagreement(best) === null,
-      note: "The need above is everyone's order together. website_set_need changes only your_items, the organiser's own part. Do not call it with the combined items. A quote can be reserved only when every neighbour has agreed to it with their own link on the page.",
+      note: "households counts the farmer too. The need above is everyone's order together. website_set_need changes only your_items, the organiser's own part. Do not call it with the combined items. A quote can be reserved only when every neighbour has agreed to it with their own link on the page.",
     };
   }
 
