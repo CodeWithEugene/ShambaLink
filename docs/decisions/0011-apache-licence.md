@@ -10,7 +10,7 @@ Everything we wrote is under the Apache License 2.0, in [LICENSE](../LICENSE). D
 
 ## Consequences
 
-- The file lives in `docs/`, because the root is frozen. GitHub looks for a licence at the root, so its sidebar may not show one. The README links to it instead.
+- `LICENSE` sits at the root, the one exception to the frozen root, because GitHub only recognises a licence there. An identical copy stays in `docs/`.
 - The starter repository in `docs/reference/agentic-web` keeps its own licence files and its authors' copyright.
 - The licence covers copyright and patents, not the ShambaLink name.
 - Anyone may reuse the code, including commercially. Copies already given out under the licence keep it.

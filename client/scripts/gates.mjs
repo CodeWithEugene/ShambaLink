@@ -52,7 +52,7 @@ gate("frozen root", () => {
     .filter(Boolean)
     .map((file) => file.split("/")[0]);
   const entries = [...new Set(tracked)].sort();
-  const allowed = [".gitignore", "AGENTS.md", "README.md", "client", "docs", "server"];
+  const allowed = [".gitignore", "AGENTS.md", "LICENSE", "README.md", "client", "docs", "server"];
   return JSON.stringify(entries) === JSON.stringify(allowed)
     ? []
     : [`The tracked root is ${entries.join(", ")}, not ${allowed.join(", ")}.`];

@@ -80,11 +80,11 @@ The full challenge brief, rules, prizes and timeline are in [docs/research/01-ch
 
 ## Working on this repo
 
-Agents and contributors must follow `AGENTS.md`. It holds the toolkit routing, the coding rules, and the frozen root structure rule, which allows only `client/`, `server/`, `docs/`, `.gitignore`, `README.md` and `AGENTS.md` at the root.
+Agents and contributors must follow `AGENTS.md`. It holds the toolkit routing, the coding rules, and the frozen root structure rule, which allows only `client/`, `server/`, `docs/`, `.gitignore`, `README.md`, `AGENTS.md` and `LICENSE` at the root.
 
 ## Licence
 
-Copyright 2026 Eugene Gabriel. Apache License 2.0, see [docs/LICENSE](docs/LICENSE). The starter repository in `docs/reference/agentic-web`, including the runtime, belongs to its authors and keeps its own Apache 2.0 licence.
+Copyright 2026 Eugene Gabriel. Apache License 2.0, see [LICENSE](LICENSE). The starter repository in `docs/reference/agentic-web`, including the runtime, belongs to its authors and keeps its own Apache 2.0 licence.
 
 ## Challenge resources
 

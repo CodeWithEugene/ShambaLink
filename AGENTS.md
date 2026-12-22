@@ -24,6 +24,7 @@ The repository root holds exactly these entries and nothing else.
 .
 |-- .gitignore
 |-- AGENTS.md
+|-- LICENSE
 |-- README.md
 |-- client/
 |-- docs/
@@ -46,7 +47,7 @@ This is a hard rule. It does not bend for convenience, framework defaults, scaff
 | `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `target/` | `server/` for server side crates and tools, `client/` only for crates compiled to WebAssembly |
 | `.env`, `.env.example`, `.env.local` | `server/` for any optional service. The site itself never holds a site owned provider key, because this challenge is bring your own key |
 | `.github/` workflows, `CODEOWNERS`, issue templates | Ask the team first. If approved, `.github/` is the one tolerated addition, and it is not a place for project logic |
-| `LICENSE`, `CONTRIBUTING.md`, `CHANGELOG.md` | `docs/` |
+| `CONTRIBUTING.md`, `CHANGELOG.md` | `docs/`. `LICENSE` is the one exception, because GitHub only recognises a licence at the root. Keep `docs/LICENSE` identical to it |
 | `scripts/` for build or deploy helpers | `server/scripts/` or `client/scripts/`, whichever owns the job |
 | `netlify.toml`, `vercel.json`, `wrangler.jsonc`, `_headers`, `static.json`, `Dockerfile` | `client/` or `server/`, whichever deploys it. Hosting headers such as CORS live next to the thing they serve |
 | `specs/`, `plans/`, feature artifacts | `docs/specs/` |
@@ -57,7 +58,7 @@ This is a hard rule. It does not bend for convenience, framework defaults, scaff
 
 ## Completion criterion for this rule
 
-Before any commit, run the root listing and confirm it matches the six entries above. A seventh entry is a failure to fix, not a detail to mention.
+Before any commit, run the root listing and confirm it matches the seven entries above. An eighth entry is a failure to fix, not a detail to mention.
 
 ---
 
@@ -268,7 +269,7 @@ Rules that go with them.
 
 ## Repository gates
 
-1. A structure check confirms the root holds only the six allowed entries.
+1. A structure check confirms the root holds only the seven allowed entries.
 2. A secret scan runs on every commit and fails on anything that looks like a credential. A provider key must never appear in a published file, a commit or the DOM.
 3. Markdown and docs links are checked, so dead links fail the build.
 4. The published files are checked for conformance on every change, with `build_network.mjs --check`, a served copy, and `check_partner.mjs` from a second origin.
