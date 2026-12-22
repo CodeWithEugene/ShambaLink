@@ -7,8 +7,8 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | Item | Status | Where |
 | --- | --- | --- |
 | Public URL of the open agentic website | Live | https://shambalink.codewitheugene.top |
-| Official Stage One check | PASS on all four origins, 22 December. Run once more after the key is set | [conformance.md](conformance.md) |
-| Funded router | Deployed 22 December. The scripted guide answers until the entrant sets `ANTHROPIC_API_KEY` | `server/router-proxy` |
+| Official Stage One check | PASS on all four origins with the real model, 22 December | [conformance.md](conformance.md) |
+| Funded router | Live since 22 December on `claude-haiku-5-5`, 1,000 requests a day. The scripted guide answers when that runs out | `server/router-proxy` |
 | Public source repository | Public, footer links resolve | https://github.com/CodeWithEugene/ShambaLink |
 | Text description | Final draft below, matches the live site | This file |
 | Demo video under 2 minutes, public on YouTube, entrant explaining | Script ready in [demo.md](demo.md), not recorded. Entrant only | YouTube |
