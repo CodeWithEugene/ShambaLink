@@ -44,7 +44,9 @@ export function headersFile({ network, publicJson, frameOrigins, local }) {
     lines.push(file, "  Access-Control-Allow-Origin: *", "  Cache-Control: public, max-age=60", "");
   }
   // no-transform keeps the host from adding its own analytics script to the page.
-  lines.push("/", "  Cache-Control: public, max-age=0, must-revalidate, no-transform", "");
+  for (const page of ["/", "/bridge/action-bridge", "/bridge/action-bridge.html"]) {
+    lines.push(page, "  Cache-Control: public, max-age=0, must-revalidate, no-transform", "");
+  }
   lines.push("/runtime/sandbox-worker.js", `  Content-Security-Policy: ${WORKER_CSP}`, "");
   lines.push(
     "/*",
