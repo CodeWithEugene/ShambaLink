@@ -9,6 +9,10 @@ Under 2 minutes, public on YouTube, recorded in a real browser on the live site,
 3. Press "Clear everything in this tab".
 4. Rehearse once. The assistant takes 15 to 25 seconds for three quotes. Cut the waiting in the edit, and do not speed it up.
 
+## Screen footage
+
+`node scripts/record-demo.mjs <output.mp4>` in `client/` records the silent screen footage on the live site, on the real model, at 1920 by 1080. It follows the scenes and times below, cuts the waiting and speeds nothing up. The last run, 22 December 2026, is 106 seconds and is kept outside the repository. The entrant records the words over it, and may film the first 12 seconds on camera. The farmer in the footage is Wanjiru, a sample person.
+
 ## Script
 
 About 210 words, which is 90 to 100 seconds at a calm pace.
