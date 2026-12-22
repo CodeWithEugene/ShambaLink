@@ -1,6 +1,6 @@
 # Demo video
 
-Under 2 minutes, public on YouTube, recorded in a real browser on the live site, with the entrant explaining it in their own voice. No AI generated video or voice, and no copyrighted music.
+Under 2 minutes, public on YouTube, recorded in a real browser on the live site, explaining the project. The footage is real, never AI generated, and there is no copyrighted music. The words are the entrant's script, read by a computer voice, which the organisers allow (forum thread 45978, in [the rules research](research/04-rules-and-eligibility.md)).
 
 ## Before recording
 
@@ -11,7 +11,7 @@ Under 2 minutes, public on YouTube, recorded in a real browser on the live site,
 
 ## Screen footage
 
-`node scripts/record-demo.mjs <output.mp4>` in `client/` records the silent screen footage on the live site, on the real model, at 1920 by 1080. It follows the scenes and times below, cuts the waiting and speeds nothing up. The last run, 22 December 2026, is 106 seconds and is kept outside the repository. The entrant records the words over it, and may film the first 12 seconds on camera. The farmer in the footage is Wanjiru, a sample person.
+`node scripts/record-demo.mjs <output.mp4>` in `client/` records the silent screen footage on the live site, on the real model, at 1920 by 1080. It follows the scenes and times below, cuts the waiting and speeds nothing up. The last run, 22 December 2026, is 106 seconds and is kept outside the repository. The entrant chose the voice Michael from Kokoro, an open model under Apache 2.0, to read the script. The finished video is 91 seconds with a caption file beside it, since each scene was cut to the length of its words. The farmer in the footage is Wanjiru, a sample person.
 
 ## Script
 

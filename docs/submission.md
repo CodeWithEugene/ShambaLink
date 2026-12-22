@@ -11,7 +11,7 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | Funded router | Live since 22 December on `claude-haiku-5-5`, 1,000 requests a day. The scripted guide answers when that runs out | `server/router-proxy` |
 | Public source repository | Public, footer links resolve | https://github.com/CodeWithEugene/ShambaLink |
 | Text description | Final draft below, matches the live site | This file |
-| Demo video under 2 minutes, public on YouTube, entrant explaining | Silent screen footage recorded 22 December. The voice and the upload are left, entrant only. Script in [demo.md](demo.md) | YouTube |
+| Demo video under 2 minutes, public on YouTube, entrant explaining | Made 22 December, 91 seconds, real footage of the live site with a computer voice reading the entrant's script. The YouTube upload is left, entrant only. Script in [demo.md](demo.md) | YouTube |
 | Screenshots | Retaken on production, 22 December | [screenshots/](screenshots/) |
 | Otari fields on the form | The site no longer uses Otari for its own allowance. Visitors can still connect an Otari account. Entrant to answer the form truthfully | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |

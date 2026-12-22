@@ -322,7 +322,7 @@ Use `cargo` for Rust and `uv` for any Python helper script.
 
 ## 8.3 No AI attribution
 
-Never add AI or agent attribution to commits, pull requests, issues, release notes, tags or docs. No `Co-Authored-By` trailers, no "Generated with" lines, no robot credits. The demo video must also be the entrant explaining the project, never AI generated narration.
+Never add AI or agent attribution to commits, pull requests, issues, release notes, tags or docs. No `Co-Authored-By` trailers, no "Generated with" lines, no robot credits. The demo video shows real footage of the live site, never AI generated. A computer voice may read the entrant's script, which the organisers allow.
 
 ## 8.4 Safety and scope
 
@@ -466,11 +466,11 @@ Choose one owner for the job from the table below. Never stack two frameworks th
 
 ## 10.4 Media, video and the demo
 
-The submission needs a public YouTube demo video under 2 minutes. It must show the project running in a browser, include the entrant explaining the project (not AI generated), be public on YouTube, and contain no third party trademarks or copyrighted music without permission. These tools exist for it.
+The submission needs a public YouTube demo video under 2 minutes. It must show the project running in a browser, include an explanation of the project in the entrant's words over real footage (not AI generated), be public on YouTube, and contain no third party trademarks or copyrighted music without permission. These tools exist for it.
 
 | Task | Owner skill or tool | Avoid |
 | --- | --- | --- |
-| Script and voice the demo | `docs/demo.md` first, then the storyboard | Ad libbing the pitch on camera, or AI generated narration |
+| Script and voice the demo | `docs/demo.md` first, then the storyboard | Ad libbing the pitch on camera |
 | Record the browser run | Playwright video or a screen recording, plus screenshots kept in `docs/` | Recording a mock instead of the live site |
 | Render HTML and code driven video | HyperFrames, via its `hyperframes` skill and the `hyperframes` CLI | Editing video by hand when HTML can be versioned |
 | Storyboard and produce the full trailer | OpenMontage under `~/Work/OpenMontage`, following its `AGENTS.md` and `AGENT_GUIDE.md` | Building a video pipeline from scratch |
