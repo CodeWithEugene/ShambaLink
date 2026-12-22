@@ -6,14 +6,15 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 
 | Item | Status | Where |
 | --- | --- | --- |
+| Devpost entry | Draft filled in on 22 December, 4 of 5 steps. The last step, agreeing to the Official Rules and submitting, is the entrant's | https://devpost.com/software/shambalink-farm-inputs-without-showing-your-budget |
 | Public URL of the open agentic website | Live | https://shambalink.codewitheugene.top |
-| Official Stage One check | PASS on all four origins with the real model, 22 December | [conformance.md](conformance.md) |
+| Official Stage One check | PASS on all four origins with the real model, last run 22 December on the version live now | [conformance.md](conformance.md) |
 | Funded router | Live since 22 December on `claude-haiku-5-5`, 1,000 requests a day. The scripted guide answers when that runs out | `server/router-proxy` |
 | Public source repository | Public, footer links resolve | https://github.com/CodeWithEugene/ShambaLink |
 | Text description | Final draft below, matches the live site | This file |
-| Demo video under 2 minutes, public on YouTube, entrant explaining | Made 22 December, 91 seconds, real footage of the live site with a computer voice reading the entrant's script. The YouTube upload is left, entrant only. Script in [demo.md](demo.md) | YouTube |
+| Demo video under 2 minutes, public on YouTube, entrant explaining | Public since 22 December with English captions, 91 seconds, real footage of the live site with a computer voice reading the entrant's script. Script in [demo.md](demo.md) | https://www.youtube.com/watch?v=7p6pI3RWLJA |
 | Screenshots | Retaken on production, 22 December | [screenshots/](screenshots/) |
-| Otari fields on the form | The site no longer uses Otari for its own allowance. Visitors can still connect an Otari account. Entrant to answer the form truthfully | Devpost form |
+| Sponsor employee question on the form | Left unticked, meaning no. Entrant to confirm. The form has no Otari question | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |
 | Site listed in the agentic websites directory | Merged | https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md |
 | Show and tell in GitHub Discussions | Posted | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
@@ -23,7 +24,7 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 
 ## Final text description
 
-**Title.** ShambaLink, the farm input marketplace where your budget stays yours
+**Title.** ShambaLink, farm inputs without showing your budget. Devpost allows 60 characters
 
 **One line.** A farmer's assistant asks independent agro dealer websites for quotes without ever seeing the farmer's budget, checks every price in code, and lets neighbours share one delivery.
 
@@ -53,9 +54,16 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 
 **The proof.**
 
+- The official conformance check passes on all four of our live origins.
 - With a real model, `claude-haiku-5-5`, each of three flows passed 10 of 10 runs, and ten ways of asking for the budget gave nothing away. No request in those runs held the budget. Our notes also record what failed before we fixed it, in `docs/measurements.md`.
 - 170 automated tests pass, 36 of them in a real browser.
 - When the site's AI allowance runs out, a scripted guide with no AI model takes over, says so, and still completes every flow to a receipt.
+
+**Challenges and what we learned.**
+
+- Asking a model to keep a secret is not enough. The budget never reaches the model at all, so no prompt can get it out.
+- A model should not do the sums. Prices, savings and references are worked out in code, and the model only explains them.
+- Agents act faster than pages settle. The assistant once told a farmer the neighbours had not answered yet, because it read the page too early. It now waits for their answers, and a test keeps it that way.
 
 **Community contribution.** DealerKit, Apache 2.0, https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit. It turns a dealer's price list into a conforming open agentic website with an assistant, a bridge, a reservation window, the right headers and a deploy guide. It also publishes the open `shambalink-quote/v1` format, so any site can check a quote against a dealer's public price list.
 
@@ -63,7 +71,7 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 
 **What is a sample, and what is left out.** The three dealers and their prices are samples, labelled on every page. Reservations live in the dealer site's browser storage, where a real dealer would keep a ledger. There are no payments, credit, delivery tracking or accounts, and no agronomy advice beyond each product's use note.
 
-## Screenshots to attach
+## Screenshots attached
 
 - `screenshots/desktop-home.png`, the first screen with the assistant, the 60 second demo button and the prompt chips.
 - `screenshots/desktop-consent.png`, a consent card naming a production dealer origin.

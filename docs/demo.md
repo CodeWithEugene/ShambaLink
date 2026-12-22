@@ -31,6 +31,6 @@ The dealers and prices are samples. The page says so on screen, and saying it al
 
 ## After recording
 
-- Upload as public on YouTube, paste the link in [submission.md](submission.md) and on Devpost.
+- Public on YouTube since 22 December at https://www.youtube.com/watch?v=7p6pI3RWLJA, linked in [submission.md](submission.md) and on Devpost.
 - Check the video plays logged out and is under 2 minutes.
 - Record again after any change to the page. The video must match the live site.
