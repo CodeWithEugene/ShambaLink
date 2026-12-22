@@ -11,13 +11,14 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | Official Stage One check | PASS on all four origins with the real model, last run 22 December on the version live now | [conformance.md](conformance.md) |
 | Funded router | Live since 22 December on `claude-haiku-5-5`, 1,000 requests a day. The scripted guide answers when that runs out | `server/router-proxy` |
 | Public source repository | Public, footer links resolve | https://github.com/CodeWithEugene/ShambaLink |
+| Licence | Apache 2.0 for the whole repository since 22 December | [LICENSE](LICENSE) |
 | Text description | Final draft below, matches the live site | This file |
 | Demo video under 2 minutes, public on YouTube, entrant explaining | Public since 22 December with English captions, 91 seconds, real footage of the live site with a computer voice reading the entrant's script. Script in [demo.md](demo.md) | https://www.youtube.com/watch?v=7p6pI3RWLJA |
 | Screenshots | Retaken on production, 22 December | [screenshots/](screenshots/) |
 | Sponsor employee question on the form | Left unticked, meaning no. The form has no Otari question | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |
 | Site listed in the agentic websites directory | Merged | https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md |
-| Show and tell in GitHub Discussions | Posted | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
+| Show and tell in GitHub Discussions | Posted. Accepted the Mandate Desk offer to test our ranking code, 22 December. We owe them test cases in return | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
 | Site live through 18 January 2027 at 17:00 Pacific | Cloudflare Workers | [decisions/0006-hosting-on-cloudflare.md](decisions/0006-hosting-on-cloudflare.md) |
 | NANDA Index and community directories | Not done | Optional |
 | Real model evaluation (AC-30) | Done on two Claude models, 10 of 10 each. No open weight model yet | [measurements.md](measurements.md) |

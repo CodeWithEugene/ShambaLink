@@ -47,7 +47,7 @@ Then open http://127.0.0.1:8080/. The four sites run on their own local origins 
 
 - [Architecture](docs/architecture.md), [product](docs/product.md), [conformance](docs/conformance.md), [measurements](docs/measurements.md), [submission](docs/submission.md) and the [demo script](docs/demo.md).
 - [ShambaLink specification](docs/specs/001-shambalink/spec.md), with `plan.md`, `tasks.md`, `test-plan.md`, `data-model.md`, `contracts/`, `research.md` and `quickstart.md` in the same folder.
-- [Decision records](docs/decisions/), 0001 to 0010.
+- [Decision records](docs/decisions/), 0001 to 0011.
 - [Neighbour group specification](docs/specs/002-neighbour-group/spec.md) and [maize price specification](docs/specs/003-maize-price/spec.md).
 - [DealerKit](client/dealerkit/README.md), the community contribution.
 - [Research index](docs/research/00-index.md) on the challenge, rules, judging, spec, Stage One, competition and strategy.
@@ -81,6 +81,10 @@ The full challenge brief, rules, prizes and timeline are in [docs/research/01-ch
 ## Working on this repo
 
 Agents and contributors must follow `AGENTS.md`. It holds the toolkit routing, the coding rules, and the frozen root structure rule, which allows only `client/`, `server/`, `docs/`, `.gitignore`, `README.md` and `AGENTS.md` at the root.
+
+## Licence
+
+Copyright 2026 Eugene Gabriel. Apache License 2.0, see [docs/LICENSE](docs/LICENSE). The starter repository in `docs/reference/agentic-web`, including the runtime, belongs to its authors and keeps its own Apache 2.0 licence.
 
 ## Challenge resources
 
