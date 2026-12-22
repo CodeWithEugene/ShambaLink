@@ -7,12 +7,12 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | Item | Status | Where |
 | --- | --- | --- |
 | Public URL of the open agentic website | Live | https://shambalink.codewitheugene.top |
-| Official Stage One check | PASS on all four origins with release 0.2.3 on 18 December. Run it again after the deploy | [conformance.md](conformance.md) |
-| Funded router | New version ready, not deployed. Until it is, the live site answers visitors with a request for their own key | `server/router-proxy` |
+| Official Stage One check | PASS on all four origins, 22 December. Run once more after the key is set | [conformance.md](conformance.md) |
+| Funded router | Deployed 22 December. The scripted guide answers until the entrant sets `ANTHROPIC_API_KEY` | `server/router-proxy` |
 | Public source repository | Public, footer links resolve | https://github.com/CodeWithEugene/ShambaLink |
-| Text description | Final draft below. It describes the new version, so submit it only after the deploy | This file |
+| Text description | Final draft below, matches the live site | This file |
 | Demo video under 2 minutes, public on YouTube, entrant explaining | Script ready in [demo.md](demo.md), not recorded. Entrant only | YouTube |
-| Screenshots | To retake on production after the deploy | [screenshots/](screenshots/) |
+| Screenshots | Retaken on production, 22 December | [screenshots/](screenshots/) |
 | Otari fields on the form | The site no longer uses Otari for its own allowance. Visitors can still connect an Otari account. Entrant to answer the form truthfully | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |
 | Site listed in the agentic websites directory | Merged | https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md |

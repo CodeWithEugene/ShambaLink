@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-// Captures the submission screenshots from the live production origins. The live model
-// router is out of credit, so the script answers the page's model requests in Playwright
-// with the same scripted model the tests use. Everything else, the HTML, JavaScript,
-// CORS headers, manifests, price books and dealer origins, is the real production site.
+// Captures the submission screenshots from the live production sites, with nothing
+// replaced. Whatever answers live, a model or the scripted guide, is what the pictures show.
 //
 //   node scripts/screenshots-production.mjs
 
@@ -10,54 +8,16 @@ import { mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
-import { decide, toSse } from "../../server/router-proxy/src/scripted-guide.mjs";
 
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), "../../docs/screenshots");
 const FARMER = "https://shambalink.codewitheugene.top/";
 const ELDORET = "https://eldoret.shambalink.codewitheugene.top/";
-const ROUTER = "https://router.shambalink.codewitheugene.top/v1/**";
 
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch();
 
-/**
- * Answer the live funded router's model calls with the scripted model, keeping its CORS
- * behaviour, since the page is on a different origin from the router.
- *
- * @param {import("@playwright/test").BrowserContext} context The browser context.
- */
-async function scriptModel(context) {
-  await context.route(ROUTER, async (route) => {
-    const request = route.request();
-    const origin = request.headers().origin || "";
-    const headers = {
-      "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-      Vary: "Origin",
-    };
-    if (request.method() === "OPTIONS") {
-      return route.fulfill({ status: 204, headers });
-    }
-    if (request.url().endsWith("/v1/models")) {
-      return route.fulfill({
-        status: 200,
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ data: [{ id: "alibaba/qwen3.8-flash" }] }),
-      });
-    }
-    const body = JSON.parse(request.postData() || "{}");
-    return route.fulfill({
-      status: 200,
-      headers: { ...headers, "Content-Type": "text/event-stream" },
-      body: toSse(decide(body), body.model),
-    });
-  });
-}
-
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-  await scriptModel(context);
   const page = await context.newPage();
   await page.goto(FARMER);
   await page.locator("#assistant-status").filter({ hasText: "Assistant ready" }).waitFor({ timeout: 30_000 });
@@ -77,7 +37,13 @@ try {
     await waiting.getByRole("button", { name: answer, exact: true }).click();
   }
   await page.locator("#ns-msgs .ns-msg.bot", { hasText: "checked quotes" }).waitFor({ timeout: 30_000 });
-  await page.locator("#quotes-heading").scrollIntoViewIfNeeded();
+  await page.locator("#ask-maize").click();
+  const maizeCard = page.locator("#ns-msgs .ns-consent:has(.ns-consent-actions button)").last();
+  await maizeCard.waitFor({ timeout: 30_000 });
+  await maizeCard.getByRole("button", { name: "Allow", exact: true }).click();
+  await page.locator("#maize-bags li").first().waitFor({ timeout: 60_000 });
+  await page.locator('[data-turn-active="true"]').waitFor({ state: "detached", timeout: 60_000 });
+  await page.locator("#maize").scrollIntoViewIfNeeded();
   await page.screenshot({ path: join(OUT, "desktop-quotes.png") });
 
   await page.locator("#ns-input").fill("Please reserve the best quote that fits my budget.");
@@ -100,13 +66,26 @@ try {
   await page.screenshot({ path: join(OUT, "desktop-receipt.png") });
   await context.close();
 
+  const groupContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const group = await groupContext.newPage();
+  await group.goto(FARMER);
+  await group.locator("#assistant-status").filter({ hasText: "Assistant ready" }).waitFor({ timeout: 30_000 });
+  await group.locator("#demo-group").click();
+  for (let i = 0; i < 3; i += 1) {
+    const waiting = group.locator("#ns-msgs .ns-consent:has(.ns-consent-actions button)").last();
+    await waiting.waitFor({ timeout: 30_000 });
+    await waiting.getByRole("button", { name: "Allow", exact: true }).click();
+  }
+  await group.locator("#group-status").filter({ hasText: "Everyone agreed" }).waitFor({ timeout: 60_000 });
+  await group.locator("#group").screenshot({ path: join(OUT, "desktop-group.png") });
+  await groupContext.close();
+
   const phoneContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
   });
-  await scriptModel(phoneContext);
   const phone = await phoneContext.newPage();
   await phone.goto(FARMER);
   await phone.locator("#assistant-status").filter({ hasText: "Assistant ready" }).waitFor({ timeout: 30_000 });
@@ -115,7 +94,6 @@ try {
 
   // One real dealer page on production, so the dealer view is not only a screenshot of a popup.
   const dealerContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-  await scriptModel(dealerContext);
   const dealer = await dealerContext.newPage();
   await dealer.goto(ELDORET);
   await dealer.locator("#price-rows tr").first().waitFor({ timeout: 30_000 });

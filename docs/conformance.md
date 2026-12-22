@@ -6,6 +6,7 @@ Living record of ShambaLink against the Minimum Viable Specification for a World
 
 | Date | Target | Tool | Result |
 | --- | --- | --- | --- |
+| 2026-12-22 | Production, all four origins, after the new version went live | Official `conformance/check_site.mjs` from upstream a54a1e4 | PASS on all four. No provider key was set yet, so the scripted guide, not a model, answered the request behind P2. Run again once the key is set |
 | 2026-12-18, after the router fix | Production, all four origins | Official `conformance/check_site.mjs --batch` from release 0.2.3 | PASS 4, FAIL 0. Farmer and three dealers each PASS with page P1 and P2 PASS. The router now answers 200 with a readable chat message when the allowance is used up, so `page.model` reads the site router as answering. The real model request was skipped because no `CONFORMANCE_OTARI_API_KEY` was set |
 | 2026-12-18 | Production, `https://shambalink.codewitheugene.top/` | Official `conformance/check_site.mjs` from release 0.2.3 | Files all PASS (S1 to R1). Page P1 WARN, P2 WARN, P3 PASS, P4 INFO, P5 PASS, P6 PASS. Overall FAIL. The site funded router answered 429 because the provider account has no credit, so the checker could not make its one real model request and no `CONFORMANCE_OTARI_API_KEY` was set for the fallback. Fix the router credit or make an out of credit state answer 200 with a readable message, then rerun. The same failure was reproduced on the Kitale dealer origin. See `audit/01-challenge-state-18-december.md` |
 | 2026-12-18 | Three dealer origins, files only | Official `conformance/check_site.mjs --files-only` | Every file rule PASS |
@@ -35,7 +36,7 @@ node /tmp/agentic-web-conformance/conformance/check_site.mjs https://shambalink.
 | L1 links.json public | PASS | Draft check |
 | N1 to N12 network public, CORS, resolved data, agents, front agent, instructions, references, HTTPS peers, grounded capability, private context, no coded tools | PASS | Draft check, `tests/integration/runtime.test.mjs` |
 | F1 no key in public files | PASS | Draft check, `scripts/secrets.mjs`, gitleaks, `tests/security/security.test.mjs` |
-| P1 page runs its network on a model | PASS on 18 December. Run again after the next deploy | Draft check, `tests/e2e/flow.spec.mjs` with the scripted router |
+| P1 page runs its network on a model | PASS on 22 December | Draft check, `tests/e2e/flow.spec.mjs` with the scripted router |
 | P2 a real model accepts the request | 50 of 50 runs passed on two Claude models through our router code. The official check has not made its own model request | [measurements.md](measurements.md) |
 | P3 agents call a grounded capability | PASS | Draft check |
 | P4 page asks before an irreversible action | INFO. The check calls `confirm_reservation` with made up values, the site's own check refuses them before a dialog, which is what the agentify skill asks for. With real values the dialog opens | `tests/e2e/flow.spec.mjs`, `tests/integration/runtime.test.mjs` |
