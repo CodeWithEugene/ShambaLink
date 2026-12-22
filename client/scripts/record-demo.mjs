@@ -179,9 +179,9 @@ try {
   await pause(0.8);
   cut();
   await allow.waitFor({ timeout: 60_000 });
-  await show(page.locator("#assistant"), 20);
+  await show(ready, 600);
   roll(farmer);
-  await pause(2.2);
+  await pause(3.5);
   await press(allow);
   await pause(0.6);
   cut();
