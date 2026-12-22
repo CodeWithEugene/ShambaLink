@@ -6,7 +6,7 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 
 | Item | Status | Where |
 | --- | --- | --- |
-| Devpost entry | Draft filled in on 22 December, 4 of 5 steps. The last step, agreeing to the Official Rules and submitting, is the entrant's | https://devpost.com/software/shambalink-farm-inputs-without-showing-your-budget |
+| Devpost entry | Submitted 22 December with the entrant's go ahead. It can be edited until the deadline | https://devpost.com/software/shambalink-farm-inputs-without-showing-your-budget |
 | Public URL of the open agentic website | Live | https://shambalink.codewitheugene.top |
 | Official Stage One check | PASS on all four origins with the real model, last run 22 December on the version live now | [conformance.md](conformance.md) |
 | Funded router | Live since 22 December on `claude-haiku-5-5`, 1,000 requests a day. The scripted guide answers when that runs out | `server/router-proxy` |
@@ -14,7 +14,7 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | Text description | Final draft below, matches the live site | This file |
 | Demo video under 2 minutes, public on YouTube, entrant explaining | Public since 22 December with English captions, 91 seconds, real footage of the live site with a computer voice reading the entrant's script. Script in [demo.md](demo.md) | https://www.youtube.com/watch?v=7p6pI3RWLJA |
 | Screenshots | Retaken on production, 22 December | [screenshots/](screenshots/) |
-| Sponsor employee question on the form | Left unticked, meaning no. Entrant to confirm. The form has no Otari question | Devpost form |
+| Sponsor employee question on the form | Left unticked, meaning no. The form has no Otari question | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |
 | Site listed in the agentic websites directory | Merged | https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md |
 | Show and tell in GitHub Discussions | Posted | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
