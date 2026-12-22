@@ -16,7 +16,7 @@
     "test:property": "node --test \"tests/property/*.test.mjs\"",
     "test:contracts": "node --test \"tests/contracts/*.test.mjs\"",
     "test:integration": "node --test \"tests/integration/*.test.mjs\"",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"shared/**\" --test-coverage-include=\"farmer/js/**\" --test-coverage-include=\"dealerkit/template/js/**\" --test-coverage-exclude=\"farmer/js/app.js\" --test-coverage-exclude=\"shared/assistant-mount.js\" --test-coverage-exclude=\"dealerkit/template/js/page.js\" --test-coverage-lines=90 --test-coverage-branches=85 \"tests/unit/*.test.mjs\" \"tests/property/*.test.mjs\" \"tests/integration/*.test.mjs\" \"tests/privacy/*.test.mjs\" \"tests/security/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"shared/**\" --test-coverage-include=\"farmer/js/**\" --test-coverage-include=\"dealerkit/template/js/**\" --test-coverage-exclude=\"farmer/js/app.js\" --test-coverage-exclude=\"farmer/js/group-view.js\" --test-coverage-exclude=\"shared/assistant-mount.js\" --test-coverage-exclude=\"dealerkit/template/js/page.js\" --test-coverage-lines=90 --test-coverage-branches=85 \"tests/unit/*.test.mjs\" \"tests/property/*.test.mjs\" \"tests/integration/*.test.mjs\" \"tests/privacy/*.test.mjs\" \"tests/security/*.test.mjs\"",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",

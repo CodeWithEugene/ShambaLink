@@ -6,7 +6,7 @@
     <title>ShambaLink, compare farm input prices without showing your budget</title>
     <meta
       name="description"
-      content="ShambaLink asks independent agro dealer sites for real quotes on seed and fertiliser, compares them against a budget only your browser knows, and reserves stock after you confirm. An open agentic website."
+      content="ShambaLink asks independent agro dealer sites for quotes on seed and fertiliser, compares them against a budget only your browser knows, and reserves stock after you confirm. An open agentic website."
     />
     <meta name="theme-color" content="#1d5c3a" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -29,7 +29,7 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-heading">
-        <h1 id="hero-heading" data-i18n="heroTitle">Compare real dealer prices. Never show your budget.</h1>
+        <h1 id="hero-heading" data-i18n="heroTitle">Compare dealer prices. Never show your budget.</h1>
         <p class="lead" data-i18n="heroLead">
           Tell the assistant what you need. It asks independent agro dealers, each on its own website, for quotes. Your browser compares
           them with a budget only you can see, and you reserve the best one.
@@ -37,9 +37,11 @@
         <div class="hero-actions">
           <a class="button" href="#assistant" data-i18n="startChat">Start with the assistant</a>
           <button type="button" id="demo-run" class="secondary" data-i18n="demoStart">Try it in 60 seconds</button>
+          <button type="button" id="demo-group" class="secondary" data-i18n="demoGroup">Order with two sample neighbours</button>
         </div>
         <p class="demo-hint" data-i18n="demoHint">
-          Sets a sample need and an 18,000 KSh private budget, then asks the dealers. Allow two dealers and decline one.
+          Both set a sample need and an 18,000 KSh private budget, then ask the dealers. Allow or decline each one. With neighbours, three
+          households share one delivery.
         </p>
         <details class="how">
           <summary data-i18n="howTitle">How it works</summary>
@@ -77,8 +79,8 @@
           Kiswahili.
         </p>
         <p class="assistant-note" data-i18n="assistantNote">
-          Your messages and the state above, without your budget, go to the AI provider in the settings below. This site pays for a daily
-          allowance, or you can use your own key.
+          Your messages and what this page shows, without your budget, go to the AI provider in the settings below. This site pays for a
+          small daily AI allowance. When it runs out, a scripted guide answers instead and says so. You can also use your own key.
         </p>
         <p id="assistant-status" role="status">
           Connecting the assistant. If this stays, the assistant could not load, and the forms below still work.
@@ -168,6 +170,98 @@
         </section>
       </div>
 
+      <section id="group" class="panel group" aria-labelledby="group-heading">
+        <h2 id="group-heading" tabindex="-1" data-i18n="groupTitle">Order with neighbours, pay one delivery</h2>
+        <p data-i18n="groupLead">
+          Put several households' orders into one delivery and split the fee. Everyone checks the plan on their own phone against their own
+          private budget. You only learn yes or no.
+        </p>
+        <p id="group-status" class="summary" role="status"></p>
+        <p id="group-error" class="field-error" role="alert" hidden></p>
+
+        <form id="group-start" novalidate>
+          <label for="group-name" data-i18n="groupName">Your first name, for your neighbours</label>
+          <input id="group-name" autocomplete="given-name" maxlength="24" aria-describedby="group-error" />
+          <div class="actions">
+            <button type="submit" data-i18n="groupStart">Start a group</button>
+            <button type="button" id="group-samples" class="secondary" data-i18n="groupSamples">Use two sample neighbours</button>
+          </div>
+        </form>
+
+        <div id="group-host" hidden>
+          <div id="group-invite" class="link-field" data-label="groupInviteLabel" data-share="groupInviteText"></div>
+          <form id="group-reply" novalidate>
+            <label for="group-reply-input" data-i18n="groupReplyLabel">Paste a neighbour's reply here</label>
+            <input id="group-reply-input" autocomplete="off" aria-describedby="group-error" />
+            <div class="actions"><button type="submit" data-i18n="groupReplyAdd">Add the reply</button></div>
+          </form>
+          <div class="table-wrap">
+            <table id="group-table">
+              <caption data-i18n="groupCaption">
+                Households in this order
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="groupColWho">Household</th>
+                  <th scope="col" data-i18n="groupColOrder">Order</th>
+                  <th scope="col" data-i18n="groupColPays">Pays</th>
+                  <th scope="col" data-i18n="groupColAnswer">Answer</th>
+                </tr>
+              </thead>
+              <tbody id="group-rows"></tbody>
+            </table>
+          </div>
+          <div id="group-plan-box" hidden>
+            <div id="group-plan" class="link-field" data-label="groupPlanLabel" data-share="groupPlanText"></div>
+            <p id="group-pair-note" class="note" data-i18n="groupPairNote" hidden>
+              With only two households, your neighbour can work out your order from the total. They never see your budget.
+            </p>
+          </div>
+          <p class="note" data-i18n="groupPrivacy">
+            Names stay on this page. The AI provider sees the orders as Neighbour 1, Neighbour 2. Dealers see one combined order.
+          </p>
+          <div class="actions">
+            <button type="button" id="group-end" class="secondary" data-i18n="groupEnd">End the group</button>
+          </div>
+        </div>
+
+        <div id="group-guest" hidden>
+          <form id="group-order" novalidate>
+            <p class="note" data-i18n="groupGuestNote">
+              Set your quantities in "What you need" above and save your budget. Your reply holds your name and your order, never your
+              budget.
+            </p>
+            <label for="group-member-name" data-i18n="groupMemberName">Your first name, for the organiser</label>
+            <input id="group-member-name" autocomplete="given-name" maxlength="24" aria-describedby="group-error" />
+            <div class="actions"><button type="submit" data-i18n="groupOrderMake">Make my reply</button></div>
+          </form>
+          <div id="group-order-link" class="link-field" data-label="groupOrderLabel" data-share="groupOrderText" hidden></div>
+          <form id="group-plan-paste" novalidate hidden>
+            <label for="group-plan-paste-input" data-i18n="groupPlanPaste">Paste the organiser's plan here</label>
+            <input id="group-plan-paste-input" autocomplete="off" aria-describedby="group-error" />
+            <div class="actions"><button type="submit" class="secondary" data-i18n="groupPlanOpen">Open the plan</button></div>
+          </form>
+          <div id="group-check-box" hidden>
+            <p class="note" data-i18n="groupCheckNote">
+              This reads the dealer's public price list and works the plan out again on your phone.
+            </p>
+            <div class="actions"><button type="button" id="group-check">Check this plan</button></div>
+          </div>
+          <div id="group-checked" hidden>
+            <p id="group-share"></p>
+            <p id="group-fit" class="private-note"></p>
+            <div class="actions">
+              <button type="button" id="group-yes" data-i18n="groupSayYes">Yes, count me in</button>
+              <button type="button" id="group-no" class="secondary" data-i18n="groupSayNo">No, not this plan</button>
+            </div>
+            <div id="group-answer" class="link-field" data-label="groupAnswerLabel" data-share="groupAnswerText" hidden></div>
+          </div>
+          <div class="actions">
+            <button type="button" id="group-leave" class="secondary" data-i18n="groupLeave">Leave this group</button>
+          </div>
+        </div>
+      </section>
+
       <section class="panel" aria-labelledby="quotes-heading">
         <h2 id="quotes-heading" data-i18n="quotesTitle">3. Quotes from dealers</h2>
         <p class="sample-tag" data-i18n="sampleTag">Sample dealer data</p>
@@ -191,6 +285,20 @@
         <div class="actions">
           <button type="button" id="ask-quotes" data-i18n="askQuotes">Ask the dealers for quotes</button>
           <button type="button" id="ask-reserve" class="secondary" data-i18n="askReserve">Reserve the best fit</button>
+        </div>
+        <div id="maize" hidden>
+          <h3 data-i18n="maizeTitle">What is that in maize?</h3>
+          <label for="maize-county" data-i18n="maizeCounty">County where you sell</label>
+          <select id="maize-county"></select>
+          <div class="actions">
+            <button type="button" id="ask-maize" class="secondary" data-i18n="maizeAsk">Show in bags of maize</button>
+          </div>
+          <p id="maize-line" role="status" aria-live="polite"></p>
+          <ul id="maize-bags"></ul>
+          <p class="hint" data-i18n="maizeHint">
+            Our assistant asks Mzigo Price Oracle, another team's open agentic website, after you agree. It is a market price from World
+            Bank estimates. Traders often pay farmers less, so plan for more bags.
+          </p>
         </div>
       </section>
 

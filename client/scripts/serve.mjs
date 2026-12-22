@@ -16,7 +16,7 @@ import http from "node:http";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { decide, toSse } from "../tests/fixtures/fake-model.mjs";
+import { decide, toSse } from "../../server/router-proxy/src/scripted-guide.mjs";
 
 const CLIENT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -163,11 +163,12 @@ async function serveRouter({ port, model, origins, log }) {
     if (proxyHandle) {
       const env = {
         PROVIDER_API_KEY: process.env.SHAMBALINK_PROVIDER_KEY || "",
-        PROVIDER_BASE_URL: process.env.SHAMBALINK_PROVIDER_URL || "https://api.otari.ai/api/v1",
+        PROVIDER_BASE_URL: process.env.SHAMBALINK_PROVIDER_URL || "https://api.anthropic.com/v1",
+        PROVIDER_MODEL: process.env.SHAMBALINK_PROVIDER_MODEL || "claude-haiku-5-5",
         ALLOWED_ORIGINS: origins.join(","),
         ALLOWED_MODELS: process.env.SHAMBALINK_MODELS || "alibaba/qwen3.8-flash",
-        DAILY_LIMIT_PER_IP: "500",
-        DAILY_LIMIT_TOTAL: "2000",
+        DAILY_LIMIT_PER_IP: "5000",
+        DAILY_LIMIT_TOTAL: "5000",
         MAX_TOKENS: "800",
         MAX_BODY_BYTES: "200000",
       };
@@ -248,7 +249,7 @@ export async function serveAll({ model = "fake", log = null } = {}) {
   servers.push(await serveSite({ name: "farmer", dir: join(dist, "farmer"), host: "127.0.0.1", port: Number(farmer.port), log }));
   /** @type {Record<string, string>} */
   const dealers = {};
-  for (const dealer of sites.dealers) {
+  for (const dealer of [...sites.dealers, ...sites.partners]) {
     const origin = new URL(dealer.local);
     servers.push(await serveSite({ name: dealer.id, dir: join(dist, dealer.id), host: "127.0.0.1", port: Number(origin.port), log }));
     try {

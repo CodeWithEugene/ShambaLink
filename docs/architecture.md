@@ -74,7 +74,7 @@ Each static site is a Cloudflare Worker serving static assets with its own `_hea
 - `Access-Control-Allow-Origin: *` on `agent-manifest.json`, the network file, `links.json`, `agent-mcp.json`, the two `.well-known` files, and `price-book.json` or `dealers.json`.
 - The worker CSP on `runtime/sandbox-worker.js`, from the skill.
 - A strict page policy with `script-src 'self'`, Trusted Types and `frame-ancestors 'none'`, and no frame blocking on `bridge/`.
-- `peer_policy` closed. The farmer's `allowed_peers` lists the three dealer origins. Dealers list none.
+- `peer_policy` closed. The farmer's `allowed_peers` lists the three dealer origins and Mzigo Price Oracle, another team's site that gives maize prices. Dealers list none.
 
 ## Build and environments
 

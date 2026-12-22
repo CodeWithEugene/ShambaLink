@@ -39,12 +39,13 @@
  *
  * @param {readonly RecordedQuote[]} recorded The verified quotes.
  * @param {number | null} budgetKsh The private budget, or null when none is saved.
+ * @param {(quote: Quote) => number} [payable] What the farmer pays of a quote, the whole total by default.
  * @returns {Award} The ranking and the best quote.
  */
-export function award(recorded, budgetKsh) {
+export function award(recorded, budgetKsh, payable = (quote) => quote.total_ksh) {
   /** @type {RankedQuote[]} */
   const ranked = recorded.map(({ quote, stale }) => {
-    const overBy = budgetKsh === null ? 0 : Math.max(0, quote.total_ksh - budgetKsh);
+    const overBy = budgetKsh === null ? 0 : Math.max(0, payable(quote) - budgetKsh);
     /** @type {Standing} */
     let standing = "fits";
     if (stale) {

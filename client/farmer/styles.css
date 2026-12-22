@@ -142,8 +142,8 @@
   content: "🔒 ";
 }
 
-#quote-table td,
-#quote-table th {
+:is(#quote-table, #group-table) td,
+:is(#quote-table, #group-table) th {
   white-space: normal;
 }
 
@@ -321,7 +321,7 @@
 
 /* Narrow screens show each quote as a card, with the column name beside each value. */
 @media (max-width: 640px) {
-  #quote-table thead {
+  :is(#quote-table, #group-table) thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -329,14 +329,14 @@
     clip-path: inset(50%);
   }
 
-  #quote-table tr {
+  :is(#quote-table, #group-table) tr {
     display: block;
     border-bottom: 1px solid var(--line);
     padding: 6px 0;
   }
 
-  #quote-table th,
-  #quote-table td {
+  :is(#quote-table, #group-table) th,
+  :is(#quote-table, #group-table) td {
     display: grid;
     grid-template-columns: 7.5em 1fr;
     gap: 8px;
@@ -344,17 +344,17 @@
     padding: 4px 8px;
   }
 
-  #quote-table th {
+  :is(#quote-table, #group-table) th {
     display: block;
   }
 
-  #quote-table td::before {
+  :is(#quote-table, #group-table) td::before {
     content: attr(data-label);
     font-size: 0.85rem;
     color: var(--muted);
   }
 
-  #quote-table td > * {
+  :is(#quote-table, #group-table) td > * {
     grid-column: 2;
     justify-self: start;
   }
@@ -504,4 +504,55 @@
 #agent-app .ns-devtoggle,
 #agent-app .ns-action-status {
   display: none;
+}
+
+/* ----- Ordering with neighbours ----- */
+
+.group {
+  border-left: 6px solid var(--sun);
+}
+
+.group h2:focus {
+  outline: none;
+}
+
+.link-field {
+  margin: 0 0 16px;
+}
+
+.link-field input {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+}
+
+.copied {
+  align-self: center;
+  color: var(--good);
+  font-weight: 700;
+}
+
+button.small {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+#maize {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+#maize select {
+  max-width: 20rem;
+}
+
+#group-status {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#group-reply {
+  margin-bottom: 1.25rem;
 }

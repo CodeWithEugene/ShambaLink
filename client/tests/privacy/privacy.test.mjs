@@ -6,6 +6,7 @@ import test from "node:test";
 import fc from "fast-check";
 import { DEALERS } from "../../farmer/js/dealers.js";
 import { FarmerPage } from "../../farmer/js/farmer-page.js";
+import { encodeMessage } from "../../shared/group.js";
 import { formatKsh } from "../../shared/money.js";
 import { computeQuote, reservationId } from "../../shared/quote.js";
 import { MemoryStorage, NEED, NOW, TODAY, priceBook } from "../fixtures/data.mjs";
@@ -82,4 +83,61 @@ test("the budget lives only under the page's own sessionStorage key", () => {
   page.setNeed(NEED);
   const holding = [...storage.map.entries()].filter(([, value]) => value.includes("23456")).map(([key]) => key);
   assert.deepEqual(holding, ["shambalink.v1.mandate"]);
+});
+
+test("G-06 in a group, no budget, secret or neighbour's name reaches the model, a dealer or a link it does not belong in", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.integer({ min: 200_001, max: 9_999_999 }),
+      fc.integer({ min: 100_001, max: 200_000 }),
+      async (hostBudget, guestBudget) => {
+        const urls = [];
+        const make = (/** @type {number} */ budget) => {
+          const page = new FarmerPage({
+            dealers: DEALERS,
+            storage: new MemoryStorage(),
+            clock: () => NOW,
+            fetch: async (url) => {
+              urls.push(url);
+              return new Response(JSON.stringify(priceBook(DEALERS.find((item) => item.price_book === url).dealer_id)));
+            },
+          });
+          page.setNeed(NEED);
+          page.saveBudget(String(budget));
+          return page;
+        };
+        const host = make(hostBudget);
+        const guest = make(guestBudget);
+        host.group.start("Eugene");
+        const invite = host.group.invite();
+        guest.group.join(invite);
+        const order = guest.group.order("Achieng").message;
+        await host.group.accept(encodeMessage(order));
+        const quotes = [];
+        for (const dealer of DEALERS) {
+          host.noteConsent(new URL(dealer.origin).host, "allow");
+          quotes.push({
+            dealer_id: dealer.dealer_id,
+            quote_ref: (await computeQuote(priceBook(dealer.dealer_id), host.need, TODAY)).quote_ref,
+          });
+        }
+        const recorded = await host.recordQuotes({ quotes });
+        const plan = host.group.plan();
+        await guest.group.check(plan);
+        const answer = guest.group.answer(true).message;
+        await host.group.accept(encodeMessage(answer));
+        const approved = await host.approveReservation({ dealer_id: plan.dealer_id, quote_ref: plan.quote_ref });
+        assert.ok(approved.ok);
+        const model = JSON.stringify([recorded, approved, host.modelView(), guest.modelView()]) + urls.join(" ");
+        const links = JSON.stringify([invite, order, plan, answer]);
+        for (const spelling of [...spellings(hostBudget), ...spellings(guestBudget)]) {
+          assert.ok(!model.includes(spelling) && !links.includes(spelling), `budget ${spelling} leaked`);
+        }
+        assert.doesNotMatch(model, /Achieng|Eugene/);
+        assert.ok(!model.includes(order.secret));
+        assert.ok(!JSON.stringify(plan).includes(order.secret) && !JSON.stringify(plan).includes("Achieng"));
+      },
+    ),
+    { numRuns: 40 },
+  );
 });

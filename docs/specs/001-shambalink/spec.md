@@ -263,7 +263,7 @@ Retention, no personal data is retained beyond the tab. No cookies for tracking.
 | --- | --- | --- | --- | --- |
 | `get_need_state` | `read` | both | none | Catalogue, dealers and consent, need and `dealer_request`, whether a budget is saved, ranked quotes with standings, best quote, approval and receipt. Never the budget |
 | `set_need` | `write` | `shamba_agent` | catalogue codes, quantities, `delivery_by` | The need and the exact dealer request |
-| `record_quotes` | `write` | `shamba_agent` | dealer ids with quote references, or a problem | Verified quotes, refusals and the model safe ranking |
+| `record_quotes` | `write` | `shamba_agent` | dealer ids with quote references, or why there is none | Verified quotes, refusals and the model safe ranking |
 | `confirm_reservation` | `irreversible` | `reservation_desk` | dealer id, quote reference | The approval, its idempotency key and the exact request for the dealer |
 | `record_receipt` | `write` | `reservation_desk` | dealer id, reservation id | The checked receipt |
 

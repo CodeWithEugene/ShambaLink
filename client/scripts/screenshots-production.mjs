@@ -10,7 +10,7 @@ import { mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
-import { decide, toSse } from "../tests/fixtures/fake-model.mjs";
+import { decide, toSse } from "../../server/router-proxy/src/scripted-guide.mjs";
 
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), "../../docs/screenshots");
 const FARMER = "https://shambalink.codewitheugene.top/";

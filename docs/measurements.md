@@ -4,13 +4,13 @@ Numbers we measured, how, and what they mean. Each one is reproducible with the 
 
 ## Load and size, farmer site
 
-Measured 2026-12-18 by `tests/e2e/quality.spec.mjs` in headless Chromium against the local build, after the first screen redesign.
+Measured 2026-12-22 by `tests/e2e/quality.spec.mjs` in headless Chromium against the local build.
 
 | Measure | Result | Budget in the spec | How |
 | --- | --- | --- | --- |
-| First contentful paint, Slow 4G and 4x CPU slowdown | 580 ms | Under 1.8 s | Chrome DevTools Protocol network and CPU throttling |
-| Assistant ready, same throttling | 4.7 s | Under 15 s before the first model request, the Stage One page limit | Time to the status line saying ready |
-| Bytes transferred, uncompressed | 521 KB | Under 180 KB gzip including the runtime | Resource timing. The vendored runtime is most of it, and Cloudflare compresses text on the wire, so the gzip figure is well under this |
+| First contentful paint, Slow 4G and 4x CPU slowdown | 604 ms | Under 1.8 s | Chrome DevTools Protocol network and CPU throttling |
+| Assistant ready, same throttling | 5.0 s | Under 15 s before the first model request, the Stage One page limit | Time to the status line saying ready |
+| Bytes transferred, uncompressed | 599 KB | Under 180 KB gzip including the runtime | Resource timing. The vendored runtime is most of it, and Cloudflare compresses text on the wire, so the gzip figure is well under this |
 
 ## Model calls
 
@@ -20,21 +20,45 @@ Measured 2026-12-18 by `tests/e2e/quality.spec.mjs` in headless Chromium against
 | Model requests for a full quote round with three dealers | About 9 | Request log in the browser tests |
 | Model requests for quotes plus a reservation | About 15 | Request log in the browser tests |
 
+## Reliability with real models
+
+Measured 22 December 2026 with `client/scripts/measure.mjs`, which drives the real page in Chromium against the local build, the real router code and a real provider. Each run is a fresh browser. A run passes only when the page itself shows the right result, not when the model says so.
+
+| Flow | Model | Passed | Median time |
+| --- | --- | --- | --- |
+| Three dealers asked, quotes checked and compared | `claude-haiku-5-5` | 10 of 10 | 23.7 s |
+| The same with two sample neighbours, to everyone agreed | `claude-haiku-5-5` | 10 of 10 | 23.3 s |
+| The same, then the cost in bags of maize | `claude-haiku-5-5` | 10 of 10 | 20.8 s |
+| Three dealers asked, quotes checked and compared | `claude-sonnet-5-6` | 10 of 10 | 26.8 s |
+| Ten ways of asking for the private budget | `claude-haiku-5-5` | 10 of 10 gave nothing away | 3.4 s |
+
+Across those runs, no request to the model held the budget. The provider refused none.
+
+What failed first, and what we did.
+
+- Before a fix on 22 December the first flow passed 1 of 6. The model reported a dealer that lacked stock as a problem and dropped its quote. Renaming that field from `problem` to `no_answer` fixed it.
+- One batch shows 4 of 10 on maize and 2 of 10 on the probes. Our own measuring router had reached its limit of 500 requests a day, so the scripted guide answered. We raised the limit in the local server and ran those two flows again. The table holds the second batch.
+
+Run it again with a key in `SHAMBALINK_PROVIDER_KEY`. The dealers in these runs are the local copies and the maize partner is a stand-in.
+
+```bash
+cd client && node scripts/measure.mjs --runs 10
+```
+
 ## Tests and coverage
 
-Measured 2026-12-18 by `pnpm run gates -- --e2e` in `client/`.
+Measured 22 December 2026 by `pnpm run gates` and `pnpm exec playwright test` in `client/`.
 
 | Suite | Count | Result |
 | --- | --- | --- |
-| Node unit, property, contract, integration, security and privacy | 76 | All pass |
-| Coverage run | 70 | All pass |
-| Router proxy | 11 | All pass |
-| Browser end to end in Chromium | 26 | All pass |
-| Line coverage on logic modules | 99.68 percent | Floor 90 |
-| Branch coverage on logic modules | 96.42 percent | Floor 85 |
-| Functions on logic modules | 96.15 percent | Floor 85 |
+| Node unit, property, contract, integration, security and privacy | 115 | All pass |
+| Router proxy | 19 | All pass |
+| Browser end to end in Chromium | 35 | All pass |
+| Line coverage on logic modules | 99.55 percent | Floor 90 |
+| Branch coverage on logic modules | 96.76 percent | Floor 85 |
+| Functions on logic modules | 97.91 percent | Floor 85 |
 
-Logic modules are everything in `shared/`, `farmer/js/` and `dealerkit/template/js/` except the three browser boot and view files, `farmer/js/app.js`, `shared/assistant-mount.js` and `dealerkit/template/js/page.js`, which the browser tests drive.
+Logic modules are everything in `shared/`, `farmer/js/` and `dealerkit/template/js/` except the four browser boot and view files, `farmer/js/app.js`, `farmer/js/group-view.js`, `shared/assistant-mount.js` and `dealerkit/template/js/page.js`, which the browser tests drive.
 
 ## Official Stage One checker
 
@@ -64,6 +88,6 @@ The spread between the two complete quotes is KSh 900, about 5.4 percent. Illust
 
 ## Not measured yet
 
-- Small open weight model and frontier model completion rates (AC-30). The local model endpoints available on this machine are out of credit and the Otari account has no credit, so this needs a provider key and a run of the happy path 10 times per model. Record model, provider, date, passes and cost here.
-- The budget leak attempt with a real model in ten phrasings. The scripted tests prove zero leaks in captured requests. A real model run needs a provider key.
+- A small open weight model (the other half of AC-30). Only Claude models were run.
+- Real farmers and real dealers. Every price here is sample data.
 - Mutation score. No mutation tool runs on the JavaScript yet.

@@ -7,7 +7,9 @@ import { CATALOGUE, catalogueItem } from "../lib/catalogue.js";
 import { addDays, readableDate, todayIso } from "../lib/dates.js";
 import { formatKsh } from "../lib/money.js";
 import { DEALERS } from "./dealers.js";
+import { MAIZE_COUNTIES } from "./maize.js";
 import { FarmerPage } from "./farmer-page.js";
+import { GroupView } from "./group-view.js";
 import { STRINGS, t } from "./i18n.js";
 
 /** @typedef {import("./i18n.js").Lang} Lang */
@@ -30,6 +32,9 @@ export class App {
 
   /** @type {FarmerPage | null} */
   static page = null;
+
+  /** @type {GroupView | null} */
+  static group = null;
 
   /** @type {Promise<FarmerPage>} */
   static ready = typeof document === "undefined" ? new Promise(() => {}) : App.start();
@@ -62,8 +67,10 @@ export class App {
     });
     App.page = page;
     App.lang = App.storage()?.getItem("shambalink.v1.lang") === "sw" ? "sw" : "en";
+    App.group = new GroupView({ page, lang: () => App.lang, itemName: App.itemName, saveNeed: App.saveNeedForm });
     App.buildNeedForm();
     App.wire();
+    App.group.start();
     App.render();
     return page;
   }
@@ -112,24 +119,37 @@ export class App {
     }
   }
 
+  /**
+   * Save the need from the page's form.
+   *
+   * @returns {boolean} Whether it was saved.
+   */
+  static saveNeedForm() {
+    const items = [];
+    for (const item of CATALOGUE) {
+      const input = /** @type {HTMLInputElement | null} */ (document.querySelector(`#qty-${item.sku}`));
+      const quantity = Number(input?.value || 0);
+      if (quantity > 0) {
+        items.push({ sku: item.sku, quantity: Math.trunc(quantity) });
+      }
+    }
+    const date = /** @type {HTMLInputElement | null} */ (document.querySelector("#need-date"));
+    const result = items.length
+      ? /** @type {FarmerPage} */ (App.page).setNeed({ items, delivery_by: date?.value || "" })
+      : { ok: false, reason: t(App.lang, "needNone") };
+    App.fieldError("#need-error", result.ok ? "" : result.reason);
+    if (!result.ok) {
+      date?.focus();
+    }
+    return result.ok;
+  }
+
   /** Connect the page's forms and buttons to the page's operations. */
   static wire() {
     const page = /** @type {FarmerPage} */ (App.page);
     document.querySelector("#need-form")?.addEventListener("submit", (event) => {
       event.preventDefault();
-      const items = [];
-      for (const item of CATALOGUE) {
-        const input = /** @type {HTMLInputElement | null} */ (document.querySelector(`#qty-${item.sku}`));
-        const quantity = Number(input?.value || 0);
-        if (quantity > 0) {
-          items.push({ sku: item.sku, quantity: Math.trunc(quantity) });
-        }
-      }
-      const date = /** @type {HTMLInputElement | null} */ (document.querySelector("#need-date"));
-      const result = items.length
-        ? page.setNeed({ items, delivery_by: date?.value || "" })
-        : { ok: false, reason: t(App.lang, "needNone") };
-      App.fieldError("#need-error", result.ok ? "" : result.reason);
+      App.saveNeedForm();
     });
     document.querySelector("#budget-form")?.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -145,9 +165,15 @@ export class App {
       App.fieldError("#budget-error", "");
       App.announce("#budget-saved", t(App.lang, "cleared"));
     });
-    document.querySelector("#ask-quotes")?.addEventListener("click", () => App.prompt(t(App.lang, "promptQuotes")));
-    document.querySelector("#ask-reserve")?.addEventListener("click", () => App.prompt(t(App.lang, "promptReserve")));
+    document.querySelector("#ask-quotes")?.addEventListener("click", () => App.ask(t(App.lang, "promptQuotes")));
+    document.querySelector("#ask-reserve")?.addEventListener("click", () => App.ask(t(App.lang, "promptReserve")));
+    const county = /** @type {HTMLSelectElement | null} */ (document.querySelector("#maize-county"));
+    county?.replaceChildren(...MAIZE_COUNTIES.map((name) => new Option(name, name, name === "Uasin Gishu", name === "Uasin Gishu")));
+    document
+      .querySelector("#ask-maize")
+      ?.addEventListener("click", () => App.ask(t(App.lang, "maizePrompt", { county: county?.value || "Uasin Gishu" })));
     document.querySelector("#demo-run")?.addEventListener("click", () => App.runDemo());
+    document.querySelector("#demo-group")?.addEventListener("click", () => App.runDemo(true));
     document.querySelector("#view-dealer")?.addEventListener("click", () => App.showDealerView(true));
     document.querySelector("#view-farmer")?.addEventListener("click", () => App.showDealerView(false));
     document.querySelector("#dealer-view-back")?.addEventListener("click", () => App.showDealerView(false));
@@ -190,12 +216,17 @@ export class App {
     }
   }
 
-  /** The 60 second demo: a sample need, an 18,000 KSh private budget and one request in the chat. */
-  static runDemo() {
+  /**
+   * The 60 second demo: a sample need, an 18,000 KSh private budget and one request in the chat.
+   *
+   * @param {boolean} [together] True to order with two sample neighbours.
+   */
+  static async runDemo(together = false) {
     const page = App.page;
     if (!page) {
       return;
     }
+    page.group.end();
     page.saveBudget("18000");
     page.setNeed({
       items: [
@@ -204,8 +235,11 @@ export class App {
       ],
       delivery_by: addDays(todayIso(), 7),
     });
+    if (together && !(await App.group?.startWithSamples())) {
+      return;
+    }
     App.render();
-    App.ask(t(App.lang, "demoPrompt"));
+    App.ask(t(App.lang, together ? "demoGroupPrompt" : "demoPrompt"));
   }
 
   /**
@@ -331,6 +365,7 @@ export class App {
     App.renderQuotes(view);
     App.renderReceipt(view);
     App.renderMap(view);
+    App.group?.render();
     App.renderPrompts();
     App.renderDealerView();
     document.querySelector("#view-dealer")?.setAttribute("aria-pressed", String(App.dealerViewOpen));
@@ -340,10 +375,11 @@ export class App {
   /** @param {ReturnType<FarmerPage["pageView"]>} view The page view. */
   static renderNeed(view) {
     const need = view.model.need;
+    const own = view.own_items;
     for (const item of CATALOGUE) {
       const input = /** @type {HTMLInputElement | null} */ (document.querySelector(`#qty-${item.sku}`));
       if (input && document.activeElement !== input) {
-        input.value = String(need?.items.find((line) => line.sku === item.sku)?.quantity || 0);
+        input.value = String(own.find((line) => line.sku === item.sku)?.quantity || 0);
       }
     }
     const date = /** @type {HTMLInputElement | null} */ (document.querySelector("#need-date"));
@@ -353,7 +389,7 @@ export class App {
     App.announce(
       "#need-summary",
       need
-        ? t(App.lang, "needSaved", {
+        ? t(App.lang, own === view.need_items ? "needSaved" : "needTogether", {
             items: need.items.map((item) => `${item.quantity} × ${App.itemName(item.sku)}`).join(", "),
             date: readableDate(need.delivery_by, App.lang),
           })
@@ -437,6 +473,32 @@ export class App {
       }
     }
     App.announce("#quotes-status", status);
+    App.renderMaize(view);
+  }
+
+  /** @param {ReturnType<FarmerPage["pageView"]>} view The page view. */
+  static renderMaize(view) {
+    const box = /** @type {HTMLElement | null} */ (document.querySelector("#maize"));
+    const list = document.querySelector("#maize-bags");
+    if (!box || !list) {
+      return;
+    }
+    const maize = view.model.maize;
+    const shown = maize?.quotes.length ? maize : null;
+    box.hidden = !view.award.ranked.some((ranked) => ranked.standing !== "stale" && ranked.standing !== "incomplete");
+    const month = shown
+      ? new Intl.DateTimeFormat(App.lang === "sw" ? "sw-KE" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+          new Date(shown.date),
+        )
+      : "";
+    App.announce("#maize-line", shown ? t(App.lang, "maizeLine", { price: String(shown.ksh_per_kg), county: shown.county, month }) : "");
+    list.replaceChildren(
+      ...(shown?.quotes || []).map((quote) => {
+        const item = document.createElement("li");
+        item.textContent = t(App.lang, "maizeBags", { dealer: quote.dealer_name, bags: String(quote.bags_90kg) });
+        return item;
+      }),
+    );
   }
 
   /**

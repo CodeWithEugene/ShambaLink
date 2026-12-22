@@ -78,6 +78,7 @@ export class AssistantMount {
       if (!needsKey) {
         this.greet();
       }
+      AssistantMount.nameScriptedReplies();
       return engine;
     } catch (error) {
       if (status) {
@@ -94,6 +95,25 @@ export class AssistantMount {
    */
   static needsKey(engine) {
     return !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
+  }
+
+  /**
+   * The runtime calls any reply from the site's router a real model. When the router's
+   * scripted guide answered instead, say so in the same badge.
+   */
+  static nameScriptedReplies() {
+    const app = document.querySelector("#agent-app");
+    if (!app) {
+      return;
+    }
+    new MutationObserver(() => {
+      const badge = app.querySelector(".ns-llmbadge.real");
+      if (badge?.textContent?.includes("shambalink-scripted-guide")) {
+        badge.className = "ns-llmbadge pending";
+        badge.textContent = "Scripted guide, no AI model";
+        badge.setAttribute("title", "The site's AI allowance is not available, so fixed rules are answering.");
+      }
+    }).observe(app, { childList: true, subtree: true, characterData: true });
   }
 
   /** Replace the runtime's first chat message with the page's greeting. */

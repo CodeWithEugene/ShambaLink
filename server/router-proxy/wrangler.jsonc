@@ -7,13 +7,16 @@
   "routes": [{ "pattern": "router.shambalink.codewitheugene.top", "custom_domain": true }],
   "workers_dev": false,
   "observability": { "enabled": true },
-  "kv_namespaces": [{ "binding": "COUNTERS", "id": "caee17cceeab4259aa79864ce80f31d9" }],
+  "durable_objects": { "bindings": [{ "name": "DAILY", "class_name": "DailyStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyStore"] }],
   "vars": {
-    "PROVIDER_BASE_URL": "https://api.otari.ai/api/v1",
+    "PROVIDER_BASE_URL": "https://api.anthropic.com/v1",
+    // The model that answers. ALLOWED_MODELS is the name the published networks ask for.
+    "PROVIDER_MODEL": "claude-haiku-5-5",
     "ALLOWED_ORIGINS": "https://shambalink.codewitheugene.top,https://kitale.shambalink.codewitheugene.top,https://eldoret.shambalink.codewitheugene.top,https://molo.shambalink.codewitheugene.top",
     "ALLOWED_MODELS": "alibaba/qwen3.8-flash",
-    "DAILY_LIMIT_PER_IP": "120",
-    "DAILY_LIMIT_TOTAL": "4000",
+    "DAILY_LIMIT_PER_IP": "300",
+    "DAILY_LIMIT_TOTAL": "1000",
     "MAX_TOKENS": "800",
     "MAX_BODY_BYTES": "120000"
   }

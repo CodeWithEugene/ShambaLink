@@ -37,7 +37,7 @@ Every criterion maps to a test that exists and passes, or says plainly why it is
 | AC-27 no secret in public files | `security` secret scan of tracked and built files, gitleaks, check F1 | Pass |
 | AC-28 phone layout, two languages, no console errors | `e2e` phone layout, Kiswahili tests, console error check after every flow test | Pass |
 | AC-29 automated accessibility and keyboard | `e2e` axe WCAG 2.2 AA on every page, dialog, window and state, keyboard test, hover contrast test | Pass. A manual screen reader pass is still to do |
-| AC-30 small model 8 of 10, frontier 10 of 10 | `docs/measurements.md` | Pending a provider key |
+| AC-30 small model 8 of 10, frontier 10 of 10 | `docs/measurements.md` | Partly. `claude-haiku-5-5` 10 of 10 and `claude-sonnet-5-6` 10 of 10. No open weight model has been run |
 | AC-31 performance budgets | `e2e` throttled load and page weight tests | Pass |
 | AC-32 DealerKit builds a conforming site, check_partner passes | every build, `e2e` "another site can call ShambaLink and each dealer" | Pass |
 | AC-33 another origin reaches the public read, not the mandate | `integration` bridge test, `e2e` check_partner from an unknown origin | Pass |
@@ -65,5 +65,5 @@ Every criterion maps to a test that exists and passes, or says plainly why it is
 ## Floors
 
 - Line and branch coverage on logic modules, 99.7 and 96.4 percent, gated at 90 and 85 by `pnpm run test:coverage`.
-- No test depends on the wall clock, the network or ordering. Model calls use the scripted model in `tests/fixtures/fake-model.mjs` or `ScriptedModel`. Property tests that could hit a date or hash by chance use a fixed seed.
+- No test depends on the wall clock, the network or ordering. Model calls use the scripted model in `tests/fixtures/scripted-guide.mjs` or `ScriptedModel`. Property tests that could hit a date or hash by chance use a fixed seed.
 - Mutation testing is not set up for JavaScript yet. Recorded in `docs/measurements.md`.

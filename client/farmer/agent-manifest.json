@@ -5,7 +5,7 @@
       "name": "shambalink",
       "front_man": "shamba_agent",
       "hocon": "./shambalink.network.json",
-      "description": "Get real quotes for seed, fertiliser and feed from independent agro dealers, compared with a budget only your browser knows, and reserve the best fit.",
+      "description": "Get quotes for seed, fertiliser and feed from independent agro dealers, compared with a budget only your browser knows, and reserve the best fit.",
       "tags": ["agentified-website", "agriculture", "marketplace", "privacy", "kenya"],
       "sample_queries": [
         "What can I buy here, and which dealers do you ask?",
@@ -25,12 +25,13 @@
   "allowed_peers": [
     "https://eldoret.shambalink.codewitheugene.top",
     "https://kitale.shambalink.codewitheugene.top",
-    "https://molo.shambalink.codewitheugene.top"
+    "https://molo.shambalink.codewitheugene.top",
+    "https://mzigo-oracle.pages.dev"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls only the dealer sites in allowed_peers, each after the visitor agrees on a consent card, plus page-local actions. The farmer's budget is never sent to any peer."
+    "note": "Calls only the dealer sites and the maize price site in allowed_peers, each after the visitor agrees on a consent card, plus page-local actions. The farmer's budget is never sent to any peer."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -69,6 +70,14 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_need_state", "set_need", "record_quotes", "confirm_reservation", "record_receipt", "get_public_dealer_reference"]
+    "agentTools": [
+      "get_need_state",
+      "set_need",
+      "record_quotes",
+      "record_maize_price",
+      "confirm_reservation",
+      "record_receipt",
+      "get_public_dealer_reference"
+    ]
   }
 }

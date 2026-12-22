@@ -3,11 +3,15 @@
 // an agent runtime. It never reads or stores what the messages say, and it logs only
 // counts, statuses and a hashed address.
 
+import { decide, toSse } from "./scripted-guide.mjs";
+
 export interface Env {
   /** The provider key, a Worker secret. Never in a file. */
   PROVIDER_API_KEY?: string;
-  /** The provider's OpenAI compatible base URL, such as https://api.otari.ai/api/v1. */
+  /** The provider's OpenAI compatible base URL, such as https://api.anthropic.com/v1. */
   PROVIDER_BASE_URL: string;
+  /** The provider's own name for the model that answers. Unset sends the published name. */
+  PROVIDER_MODEL?: string;
   /** Comma separated origins whose pages may call this router. */
   ALLOWED_ORIGINS: string;
   /** Comma separated model names the networks use. Anything else is refused. */
@@ -22,12 +26,12 @@ export interface Env {
   MAX_BODY_BYTES: string;
 }
 
-/** A counter that survives between requests, such as Workers KV. */
+/** A counter that survives between requests, such as a Durable Object. */
 export interface CounterStore {
   /** Add one to a counter and return the new value. */
-  increment(key: string, ttlSeconds: number): Promise<number>;
+  increment(key: string): Promise<number>;
   /** Store a short value under a key, when the store has one. */
-  put?(key: string, value: string, ttlSeconds: number): Promise<void>;
+  put?(key: string, value: string): Promise<void>;
   /** Read a value stored with put, when the store has one. */
   get?(key: string): Promise<string | null>;
 }
@@ -39,12 +43,13 @@ export interface Deps {
   log: (line: Record<string, unknown>) => void;
 }
 
-export const LIMIT_MESSAGE =
-  "Today's free allowance on ShambaLink is used up. To keep going, add your own key in ⚙ AI model settings, or come back tomorrow.";
-export const OFF_MESSAGE =
-  "ShambaLink's free allowance is switched off right now. Add your own key in ⚙ AI model settings to keep going.";
-export const TROUBLE_MESSAGE =
-  "The AI provider is having trouble right now. Try again in a minute, or add your own key in ⚙ AI model settings to keep going.";
+const GUIDE = "Scripted guide, no AI model.";
+export const LIMIT_MESSAGE = `${GUIDE} Today's free AI allowance is used up. Add your own key in ⚙ AI model settings for full answers.`;
+export const OFF_MESSAGE = `${GUIDE} The free AI allowance is switched off right now. Add your own key in ⚙ AI model settings for full answers.`;
+export const TROUBLE_MESSAGE = `${GUIDE} The AI provider is having trouble right now. Try again in a minute, or add your own key in ⚙ AI model settings.`;
+
+/** The model name on scripted replies. The page reads it to say that no AI model answered. */
+export const GUIDE_MODEL = "shambalink-scripted-guide";
 
 const MAX_MESSAGES = 80;
 const MAX_TOOLS = 32;
@@ -91,7 +96,7 @@ function text(status: number, message: string, cors: Record<string, string>): Re
  * is the documented way to ask for the visitor's own key.
  */
 export function chatMessageResponse(message: string, cors: Record<string, string>): Response {
-  const base = { id: "chatcmpl-shambalink", object: "chat.completion.chunk", created: 0, model: "shambalink" };
+  const base = { id: "chatcmpl-shambalink", object: "chat.completion.chunk", created: 0, model: GUIDE_MODEL };
   const first = { ...base, choices: [{ index: 0, delta: { role: "assistant", content: message }, finish_reason: null }] };
   const last = { ...base, choices: [{ index: 0, delta: {}, finish_reason: "stop" }] };
   const body = `data: ${JSON.stringify(first)}\n\ndata: ${JSON.stringify(last)}\n\ndata: [DONE]\n\n`;
@@ -101,10 +106,39 @@ export function chatMessageResponse(message: string, cors: Record<string, string
   });
 }
 
+/**
+ * Answer without an AI model. Fixed rules drive the same tools, consent cards and dialogs,
+ * so quotes and reservations still work. The visitor's agent says so in its final words;
+ * agents that answer another agent do not, because nobody reads them directly.
+ */
+export function guideResponse(body: Record<string, unknown>, note: string, origin: string, env: Env, cors: Record<string, string>): Response {
+  const names = new Set((Array.isArray(body.tools) ? body.tools : []).map((tool) => String(tool?.function?.name)));
+  const farmerAgent = names.has("website_get_need_state") && !names.has("website_confirm_reservation");
+  const dealerAgent = names.has("website_quote");
+  if (!farmerAgent && !dealerAgent && !names.has("website_confirm_reservation") && !names.has("website_get_market_benchmark")) {
+    return chatMessageResponse(note, cors);
+  }
+  let reply: ReturnType<typeof decide>;
+  try {
+    reply = decide(body as { messages: unknown[]; tools?: unknown[] });
+  } catch {
+    // A conversation the fixed rules cannot follow still gets a readable answer.
+    return chatMessageResponse(note, cors);
+  }
+  const visitorReads = farmerAgent || (dealerAgent && origin !== list(env.ALLOWED_ORIGINS)[0]);
+  if (visitorReads && reply.calls.length === 0) {
+    reply = { ...reply, content: `${reply.content}\n\n${note}` };
+  }
+  return new Response(toSse(reply, GUIDE_MODEL), {
+    status: 200,
+    headers: { ...cors, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
 /** Remember the provider's last failure status for the health check, where the store keeps values. */
 async function noteProvider(store: CounterStore, status: number): Promise<void> {
   try {
-    await store.put?.("upstream:last", String(status), 3600);
+    await store.put?.("upstream:last", String(status));
   } catch {
     // A missing or failing store only loses the health hint.
   }
@@ -172,9 +206,6 @@ export async function handle(request: Request, env: Env, deps: Deps, address: st
   if (request.headers.has("Authorization")) {
     return finish(text(400, "Send no key to this router. Your own key goes to the provider you choose in ⚙ AI model settings.", cors));
   }
-  if (!env.PROVIDER_API_KEY) {
-    return finish(chatMessageResponse(OFF_MESSAGE, cors));
-  }
   const declared = Number(request.headers.get("Content-Length") || "0");
   const maxBytes = whole(env.MAX_BODY_BYTES, 120_000);
   if (declared > maxBytes) {
@@ -204,13 +235,25 @@ export async function handle(request: Request, env: Env, deps: Deps, address: st
   if (body.tools !== undefined && (!Array.isArray(body.tools) || body.tools.length > MAX_TOOLS)) {
     return finish(text(400, "The request has too many tools.", cors), model);
   }
-  const perAddress = await deps.store.increment(`ip:${day}:${who}`, 172_800);
-  const total = await deps.store.increment(`total:${day}`, 172_800);
-  if (perAddress > whole(env.DAILY_LIMIT_PER_IP, 120) || total > whole(env.DAILY_LIMIT_TOTAL, 4000)) {
-    return finish(chatMessageResponse(LIMIT_MESSAGE, cors), model);
+  const guide = (note: string): Response => finish(guideResponse(body, note, origin || "", env, cors), GUIDE_MODEL);
+  if (!env.PROVIDER_API_KEY) {
+    return guide(OFF_MESSAGE);
+  }
+  try {
+    // An address over its own limit stops here, so it cannot use up everyone's allowance.
+    if (
+      (await deps.store.increment(`ip:${day}:${who}`)) > whole(env.DAILY_LIMIT_PER_IP, 120) ||
+      (await deps.store.increment(`total:${day}`)) > whole(env.DAILY_LIMIT_TOTAL, 1000)
+    ) {
+      return guide(LIMIT_MESSAGE);
+    }
+  } catch {
+    // Without a count there is no limit, so spend nothing.
+    return guide(TROUBLE_MESSAGE);
   }
   const forward = {
-    model,
+    // The networks publish the name a visitor's own provider knows. This one may differ.
+    model: env.PROVIDER_MODEL || model,
     messages: body.messages,
     stream: body.stream === true,
     max_tokens: whole(env.MAX_TOKENS, 800),
@@ -224,16 +267,15 @@ export async function handle(request: Request, env: Env, deps: Deps, address: st
       body: JSON.stringify(forward),
     });
   } catch {
-    return finish(chatMessageResponse(TROUBLE_MESSAGE, cors), model);
+    return guide(TROUBLE_MESSAGE);
   }
   if (!upstream.ok) {
     // 402 is the provider's "out of credit" and 429 its rate limit. Either way the site's
-    // allowance cannot serve this visitor now, so point them to their own key. The answer
-    // is a 200 chat message, as the organizers advised, so the chat shows it and the
-    // official Stage One check reads the site's router as answering.
+    // allowance cannot serve this visitor now, so the scripted guide answers with a 200 and
+    // says so. The official Stage One check then reads the site's router as answering.
     await noteProvider(deps.store, upstream.status);
     const spent = upstream.status === 402 || upstream.status === 429;
-    return finish(chatMessageResponse(spent ? LIMIT_MESSAGE : TROUBLE_MESSAGE, cors), model);
+    return guide(spent ? LIMIT_MESSAGE : TROUBLE_MESSAGE);
   }
   await noteProvider(deps.store, 200);
   const headers = new Headers(cors);

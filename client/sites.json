@@ -10,6 +10,14 @@
     "production": "https://router.shambalink.codewitheugene.top",
     "local": "http://127.0.0.1:8787"
   },
+  "partners": [
+    {
+      "id": "mzigo",
+      "network": "mzigo_oracle",
+      "production": "https://mzigo-oracle.pages.dev",
+      "local": "http://localhost:8084"
+    }
+  ],
   "dealers": [
     {
       "id": "kitale-agro",

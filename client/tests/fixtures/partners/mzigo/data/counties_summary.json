@@ -1,0 +1,20 @@
+[
+  {
+    "county": "Nakuru",
+    "latestDate": "2026-10-01",
+    "commodities": {
+      "maize_fao": {
+        "medianCloseKes": 62.58
+      }
+    }
+  },
+  {
+    "county": "Uasin Gishu",
+    "latestDate": "2026-10-01",
+    "commodities": {
+      "maize_fao": {
+        "medianCloseKes": 52.76
+      }
+    }
+  }
+]

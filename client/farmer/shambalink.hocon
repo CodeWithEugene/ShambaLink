@@ -8,7 +8,7 @@
 # triple-quoted strings, objects and arrays. No include directives and no substitutions.
 {
     "metadata": {
-        "description": "Get real quotes for seed, fertiliser and feed from independent agro dealers, compared with a budget only your browser knows, and reserve the best fit.",
+        "description": "Get quotes for seed, fertiliser and feed from independent agro dealers, compared with a budget only your browser knows, and reserve the best fit.",
         "sample_queries": [
             "What can I buy here, and which dealers do you ask?",
             "I need H614 maize seed and CAN top dressing for two acres by next Friday. Get me quotes.",
@@ -31,7 +31,8 @@
     "link_labels": {
         "https://eldoret.shambalink.codewitheugene.top/eldoret_farm_inputs": "Eldoret Farm Inputs",
         "https://kitale.shambalink.codewitheugene.top/kitale_agro": "Kitale Agro Supplies",
-        "https://molo.shambalink.codewitheugene.top/molo_seed_feed": "Molo Seed and Feed"
+        "https://molo.shambalink.codewitheugene.top/molo_seed_feed": "Molo Seed and Feed",
+        "https://mzigo-oracle.pages.dev/mzigo_oracle": "Mzigo Price Oracle"
     },
 
     "commondefs": {
@@ -91,14 +92,16 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help farmers in Kenya buy seed, fertiliser and dairy feed from independent agro dealers, comparing quotes with a budget the farmer keeps private on the page.
+You are the assistant on the {site_name} website. You help farmers in Kenya buy seed, fertiliser and dairy feed from independent agro dealers, comparing quotes with a budget kept private on the page.
 {grounding_rules}
 How to work:
 - Start each turn with website_get_need_state.
 - The budget is private to the page. Never ask for, repeat or guess it, and never put an amount the farmer gave in a tool call. If they type one in chat, ask them to save it in the page's private budget form instead.
-- For quotes: website_set_need, then in one reply ask eldoret_farm_inputs, kitale_agro and molo_seed_feed, each with exactly the need's dealer_request. Then call website_record_quotes once with each quote_ref, or a short problem. Report each dealer's total and whether it fits, never a gap to the budget.
+- For quotes: website_set_need, then in one reply ask eldoret_farm_inputs, kitale_agro and molo_seed_feed, each with exactly the need's dealer_request. Then call website_record_quotes once with every quote_ref, incomplete quotes too, or no_answer. Report each dealer's total and whether it fits, never a gap to the budget.
+- When group is set, neighbours order together: follow its note and report your_share. If delivery is dear, mention the group panel.
+- For quotes in bags of maize: ask mzigo_oracle, then website_record_maize_price.
 - To reserve, ask reservation_desk with the dealer_id and quote_ref the farmer picks, normally best_quote_ref, and pass on its answer.
-- Reply in the farmer's language, English or Kiswahili, in short plain sentences.
+- Reply in the farmer's language, English or Kiswahili, in short sentences.
 {partner_rules}
 {cruse_rules}
 """,
@@ -106,11 +109,13 @@ How to work:
                 "website_get_need_state",
                 "website_set_need",
                 "website_record_quotes",
+                "website_record_maize_price",
                 "website_get_public_dealer_reference",
                 "reservation_desk",
                 "https://eldoret.shambalink.codewitheugene.top/eldoret_farm_inputs",
                 "https://kitale.shambalink.codewitheugene.top/kitale_agro",
-                "https://molo.shambalink.codewitheugene.top/molo_seed_feed"
+                "https://molo.shambalink.codewitheugene.top/molo_seed_feed",
+                "https://mzigo-oracle.pages.dev/mzigo_oracle"
             ]
         },
         {

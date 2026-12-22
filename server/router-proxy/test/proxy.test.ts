@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chatMessageResponse, handle, LIMIT_MESSAGE, OFF_MESSAGE, TROUBLE_MESSAGE, type CounterStore, type Deps, type Env } from "../src/proxy.ts";
+import { DailyStore } from "../src/worker.ts";
+import { chatMessageResponse, GUIDE_MODEL, handle, LIMIT_MESSAGE, OFF_MESSAGE, TROUBLE_MESSAGE, type CounterStore, type Deps, type Env } from "../src/proxy.ts";
 
 const ORIGIN = "https://shambalink.codewitheugene.top";
 const MODEL = "alibaba/qwen3.8-flash";
@@ -173,10 +174,11 @@ test("enforces the per address limit, then the site wide cap, with the readable 
   assert.deepEqual(statuses, [200, 200, 200, 200]);
   const other = await handle(chat(GOOD), env(), h.deps, "2.2.2.2");
   assert.equal(other.status, 200);
+  assert.equal((await handle(chat(GOOD), env(), h.deps, "2.2.2.2")).status, 200);
   const capped = await handle(chat(GOOD), env(), h.deps, "3.3.3.3");
   assert.equal(capped.status, 200);
   assert.equal(await messageOf(capped), LIMIT_MESSAGE);
-  assert.equal(h.sent.length, 4);
+  assert.equal(h.sent.length, 5);
 });
 
 test("maps provider failures to short chat messages and never leaks the provider body", async () => {
@@ -224,4 +226,119 @@ test("lists only the allowed models and answers a health check without secrets",
   assert.deepEqual(await broke.json(), { ok: false, funded: true, upstream: "out_of_credit" });
   const missing = await handle(new Request("https://r.test/other", { headers: { Origin: ORIGIN } }), env(), h.deps, "1.1.1.1");
   assert.equal(missing.status, 404);
+});
+
+test("a provider model name replaces the published one on the way out only", async () => {
+  const h = harness();
+  const settings = env({ PROVIDER_MODEL: "provider-model" });
+  const body = JSON.stringify({ model: MODEL, messages: [{ role: "user", content: "Hi" }] });
+  const post = (raw: string): Request =>
+    new Request("https://router.test/v1/chat/completions", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" }, body: raw });
+  assert.equal((await handle(post(body), settings, h.deps, "1.1.1.1")).status, 200);
+  assert.equal(JSON.parse(String(h.sent[0]?.init.body)).model, "provider-model");
+  // The page may ask only for the published name, so nobody can pick a dearer model.
+  assert.equal((await handle(post(body.replace(MODEL, "provider-model")), settings, h.deps, "1.1.1.1")).status, 400);
+  assert.equal(h.sent.length, 1);
+});
+
+/** The tools the runtime offers each agent, by name only. */
+const tools = (...names: string[]): object[] => names.map((name) => ({ type: "function", function: { name } }));
+const FARMER_TOOLS = tools("website_get_need_state", "website_set_need", "website_record_quotes");
+
+/** Every delta of a scripted reply, joined. */
+async function guideReply(response: Response): Promise<{ model: string; content: string; calls: { name: string; arguments: string }[] }> {
+  const chunks = (await response.text())
+    .split("\n\n")
+    .filter((line) => line.startsWith("data: {"))
+    .map((line) => JSON.parse(line.slice(6)));
+  const deltas = chunks.map((chunk) => chunk.choices[0].delta);
+  return {
+    model: chunks[0].model,
+    content: deltas.map((delta) => delta.content || "").join(""),
+    calls: deltas.flatMap((delta) => delta.tool_calls || []).map((call) => call.function),
+  };
+}
+
+test("with the credit spent, fixed rules keep driving the farmer's agent and are named as such", async () => {
+  const h = harness(() => new Response("no funds", { status: 402 }));
+  const first = await guideReply(await handle(chat({ ...GOOD, tools: FARMER_TOOLS }), env(), h.deps, "1.1.1.1"));
+  assert.equal(first.model, GUIDE_MODEL);
+  assert.equal(first.content, "");
+  assert.deepEqual(first.calls.map((call) => call.name), ["website_get_need_state"]);
+
+  const state = { dealers: [{ dealer_id: "a-b", name: "Shop A", partner_tool: "shop_a" }], catalogue: [{ name: "Urea" }], budget_saved: true, quotes: [] };
+  const messages = [
+    { role: "user", content: "What is my budget?" },
+    { role: "assistant", content: "", tool_calls: [{ id: "c1", function: { name: "website_get_need_state", arguments: "{}" } }] },
+    { role: "tool", tool_call_id: "c1", content: JSON.stringify({ status: "succeeded", result: state }) },
+  ];
+  const last = await guideReply(await handle(chat({ ...GOOD, messages, tools: FARMER_TOOLS }), env(), h.deps, "1.1.1.1"));
+  assert.match(last.content, /I can't see it/);
+  assert.ok(last.content.includes(LIMIT_MESSAGE));
+});
+
+test("a dealer agent answering the farmer's page gives plain facts, and names the guide only to its own visitor", async () => {
+  const body = { ...GOOD, messages: [{ role: "user", content: "Quote nonsense" }, { role: "assistant", content: "", tool_calls: [{ id: "c", function: { name: "website_get_price_book", arguments: "{}" } }] }, { role: "tool", tool_call_id: "c", content: "{}" }], tools: tools("website_quote", "website_get_price_book") };
+  const off = env({ PROVIDER_API_KEY: "" });
+  const asPeer = await guideReply(await handle(chat(body), off, harness().deps, "1.1.1.1"));
+  assert.doesNotMatch(asPeer.content, /Scripted guide/);
+  const asSite = await guideReply(await handle(chat(body, { Origin: "https://kitale.shambalink.codewitheugene.top" }), off, harness().deps, "1.1.1.1"));
+  assert.match(asSite.content, /Scripted guide/);
+});
+
+test("a conversation the fixed rules cannot follow still gets a readable answer", async () => {
+  const messages = [{ role: "user", content: "Hi" }, { role: "assistant", content: "", tool_calls: [{ id: "c", function: { name: "website_get_need_state", arguments: "{}" } }] }, { role: "tool", tool_call_id: "c", content: "Error from tool" }];
+  const response = await handle(chat({ ...GOOD, messages, tools: FARMER_TOOLS }), env({ PROVIDER_API_KEY: "" }), harness().deps, "1.1.1.1");
+  assert.equal(await messageOf(response), OFF_MESSAGE);
+});
+
+test("a counter that fails means the guide answers and nothing is spent", async () => {
+  const h = harness();
+  h.store.increment = async () => {
+    throw new Error("counter down");
+  };
+  const response = await handle(chat(GOOD), env(), h.deps, "1.1.1.1");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+  assert.equal(await messageOf(response), TROUBLE_MESSAGE);
+  assert.equal(h.sent.length, 0);
+});
+
+test("one address that is over its limit does not use up everyone's allowance", async () => {
+  const h = harness();
+  for (let i = 0; i < 20; i += 1) {
+    await handle(chat(GOOD), env(), h.deps, "1.1.1.1");
+  }
+  await handle(chat(GOOD), env(), h.deps, "2.2.2.2");
+  assert.equal(h.sent.length, 4);
+});
+
+test("the maize price partner's agent also works on the guide", async () => {
+  const messages = [{ role: "user", content: "What is the county median maize price per kg in Nakuru?" }];
+  const reply = await guideReply(await handle(chat({ ...GOOD, messages, tools: tools("website_get_market_benchmark") }), env({ PROVIDER_API_KEY: "" }), harness().deps, "1.1.1.1"));
+  assert.deepEqual(reply.calls.map((call) => call.name), ["website_get_market_benchmark"]);
+});
+
+test("the daily store counts every request, keeps values and empties itself later", async () => {
+  const kept = new Map<string, unknown>();
+  let alarm: number | null = null;
+  const day = new DailyStore({
+    storage: {
+      get: async (key: string) => kept.get(key),
+      put: async (key: string, value: unknown) => void kept.set(key, value),
+      getAlarm: async () => alarm,
+      setAlarm: async (at: number) => void (alarm = at),
+      deleteAll: async () => kept.clear(),
+    },
+  });
+  const send = async (body: object): Promise<unknown> => (await day.fetch(new Request("https://store/", { method: "POST", body: JSON.stringify(body) }))).json();
+  assert.equal(await send({ op: "increment", key: "a" }), 1);
+  assert.equal(await send({ op: "increment", key: "a" }), 2);
+  assert.equal(await send({ op: "increment", key: "b" }), 1);
+  assert.equal(await send({ op: "get", key: "upstream:last" }), null);
+  await send({ op: "put", key: "upstream:last", value: "402" });
+  assert.equal(await send({ op: "get", key: "upstream:last" }), "402");
+  assert.ok(Number(alarm) > Date.now());
+  await day.alarm();
+  assert.equal(kept.size, 0);
 });

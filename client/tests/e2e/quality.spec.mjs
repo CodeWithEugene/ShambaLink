@@ -3,7 +3,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { execFile } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { decide, toSse } from "../fixtures/fake-model.mjs";
+import { decide, toSse } from "../../../server/router-proxy/src/scripted-guide.mjs";
 import { answerCard, expectReply, mark, openFarmer, quoteRound, saveBudget, send } from "./helpers.mjs";
 
 // A made up key, split so the secret scan does not read it as a real one.
@@ -125,7 +125,7 @@ test("Kiswahili switches the page's own text and stays for the visit", async ({ 
   await openFarmer(page);
   await page.getByRole("button", { name: "Kiswahili" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "sw");
-  await expect(page.locator("#hero-heading")).toHaveText("Linganisha bei halisi za wauzaji. Usionyeshe bajeti yako kamwe.");
+  await expect(page.locator("#hero-heading")).toHaveText("Linganisha bei za wauzaji. Usionyeshe bajeti yako kamwe.");
   await expect(page.locator("label[for='qty-fert-can-50kg']")).toHaveText("Mbolea ya kukuzia CAN, mfuko wa kilo 50");
   await expect(page.getByRole("button", { name: "Kiswahili" })).toHaveAttribute("aria-pressed", "true");
   await saveBudget(page, "18000");
@@ -393,4 +393,17 @@ test("every page fits every screen from a small phone to a wide monitor, with no
     }
   }
   expect(problems).toEqual([]);
+});
+
+test("when the AI credit is spent, the scripted guide answers and is never called an AI model", async ({ page }) => {
+  await page.route("http://127.0.0.1:8787/v1/chat/completions", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "Content-Type": "text/event-stream", "Access-Control-Allow-Origin": "http://127.0.0.1:8080" },
+      body: toSse(decide(JSON.parse(route.request().postData() || "{}")), "shambalink-scripted-guide"),
+    }),
+  );
+  await openFarmer(page);
+  await quoteRound(page);
+  await expect(page.locator("#agent-app .ns-llmbadge")).toHaveText("Scripted guide, no AI model");
 });

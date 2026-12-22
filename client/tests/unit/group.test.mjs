@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { SKUS } from "../../shared/catalogue.js";
+import { MAX_LINK, cleanName, decodeMessage, encodeMessage, memberId, orderTag, poolItems, shareOf } from "../../shared/group.js";
+import { computeQuote } from "../../shared/quote.js";
+import { NEED, TODAY, priceBook } from "../fixtures/data.mjs";
+
+const GROUP = "0123456789abcdef";
+const SECRET = "00112233445566778899aabbccddeeff";
+const INVITE = { v: 1, kind: "invite", group: GROUP, from: "Eugene", delivery_by: "2026-12-23" };
+const ORDER = { v: 1, kind: "order", group: GROUP, secret: SECRET, name: "Achieng", items: NEED.items };
+const PLAN = {
+  v: 1,
+  kind: "plan",
+  group: GROUP,
+  dealer_id: "eldoret-farm",
+  quote_ref: "q-0123456789ab",
+  revision: 3,
+  delivery_by: "2026-12-23",
+  items: NEED.items,
+  households: 2,
+  tags: ["0123456789abcdef"],
+};
+const ANSWER = { v: 1, kind: "answer", group: GROUP, secret: SECRET, quote_ref: "q-0123456789ab", revision: 3, yes: true };
+
+test("every message survives a round trip, as a code and as a whole link", () => {
+  for (const message of [INVITE, ORDER, PLAN, ANSWER]) {
+    const code = encodeMessage(message);
+    assert.match(code, /^[A-Za-z0-9_-]+$/);
+    assert.deepEqual(decodeMessage(code), { ok: true, message });
+    assert.deepEqual(decodeMessage(` Hi! https://shambalink.example/#group=${code} \n`), { ok: true, message });
+  }
+});
+
+test("names keep letters of any language and lose everything else", () => {
+  assert.equal(cleanName("  Wanjikũ   Kamau "), "Wanjikũ Kamau");
+  assert.equal(cleanName("<img src=x onerror=alert(1)>"), "img srcx onerroralert1");
+  assert.equal(cleanName("a".repeat(80)).length, 24);
+  assert.equal(cleanName(42), "");
+});
+
+test("broken, changed and hostile messages are refused", () => {
+  const bad = [
+    "",
+    "hello",
+    "#group=%%%",
+    encodeMessage(INVITE).slice(0, -9),
+    "A".repeat(MAX_LINK + 1),
+    encodeMessage(/** @type {any} */ ([1])),
+    encodeMessage(/** @type {any} */ ({ ...INVITE, v: 2 })),
+    encodeMessage(/** @type {any} */ ({ ...INVITE, kind: "pay" })),
+    encodeMessage(/** @type {any} */ ({ ...INVITE, kind: "constructor" })),
+    encodeMessage(/** @type {any} */ ({ ...INVITE, budget: 18000 })),
+    encodeMessage(/** @type {any} */ ({ ...INVITE, group: "../../x" })),
+    encodeMessage(/** @type {any} */ ({ ...INVITE, delivery_by: "2026-02-31" })),
+    encodeMessage(/** @type {any} */ ({ ...INVITE, from: "<b>" })),
+    encodeMessage(/** @type {any} */ ({ ...ORDER, items: [] })),
+    encodeMessage(/** @type {any} */ ({ ...ORDER, items: [{ sku: "gold", quantity: 1 }] })),
+    encodeMessage(/** @type {any} */ ({ ...ORDER, items: [{ sku: SKUS[0], quantity: -1 }] })),
+    encodeMessage(/** @type {any} */ ({ ...ORDER, items: [{ sku: SKUS[0], quantity: 1, price: 1 }] })),
+    encodeMessage(/** @type {any} */ ({ ...ORDER, items: [NEED.items[0], NEED.items[0]] })),
+    encodeMessage(/** @type {any} */ ({ ...PLAN, households: 1 })),
+    encodeMessage(/** @type {any} */ ({ ...PLAN, households: 9 })),
+    encodeMessage(/** @type {any} */ ({ ...PLAN, tags: [] })),
+    encodeMessage(/** @type {any} */ ({ ...PLAN, tags: ["x"] })),
+    encodeMessage(/** @type {any} */ ({ ...ANSWER, yes: "yes" })),
+    encodeMessage(/** @type {any} */ ({ ...ANSWER, reason: "too dear" })),
+  ];
+  for (const text of bad) {
+    const read = decodeMessage(text);
+    assert.equal(read.ok, false, text.slice(0, 60));
+    assert.ok(read.reason);
+  }
+  assert.equal(decodeMessage(null).ok, false);
+});
+
+test("orders add up by product, in catalogue order", () => {
+  assert.deepEqual(
+    poolItems([
+      [{ sku: "fert-can-50kg", quantity: 2 }],
+      [
+        { sku: "fert-can-50kg", quantity: 1 },
+        { sku: "maize-seed-h614-10kg", quantity: 1 },
+      ],
+    ]),
+    [
+      { sku: "maize-seed-h614-10kg", quantity: 1 },
+      { sku: "fert-can-50kg", quantity: 3 },
+    ],
+  );
+});
+
+test("a share is the household's own goods and its part of one delivery fee", async () => {
+  const quote = await computeQuote(priceBook("eldoret-farm"), { ...NEED, items: [{ sku: "fert-can-50kg", quantity: 7 }] }, TODAY);
+  const own = [{ sku: "fert-can-50kg", quantity: 2 }];
+  assert.deepEqual(shareOf(quote, own, 7, false), {
+    goods_ksh: 9800,
+    delivery_ksh: 128,
+    total_ksh: 9928,
+    alone_ksh: 10_700,
+    saved_ksh: 772,
+  });
+  // 900 = 6 x 128 + 132, and the organiser pays the remainder.
+  assert.equal(shareOf(quote, own, 7, true).delivery_ksh, 132);
+});
+
+test("an id and an order tag come from the secret, and a changed order changes the tag", async () => {
+  assert.match(await memberId(SECRET), /^[0-9a-f]{16}$/);
+  assert.notEqual(await memberId(SECRET), await memberId(SECRET.replace("0", "1")));
+  const tag = await orderTag(SECRET, NEED.items);
+  assert.match(tag, /^[0-9a-f]{16}$/);
+  assert.equal(await orderTag(SECRET, [...NEED.items].reverse()), tag);
+  assert.notEqual(await orderTag(SECRET, [{ sku: "fert-can-50kg", quantity: 1 }]), tag);
+});

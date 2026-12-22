@@ -13,6 +13,8 @@ import { addDays, readableDate, todayIso } from "../lib/dates.js";
 import { canonicalJson, sha256Hex } from "../lib/hash.js";
 import { nextMandate, readMandate } from "../lib/mandate.js";
 import { formatKsh } from "../lib/money.js";
+import { GroupOrder } from "./group-order.js";
+import { bagsOfMaize, checkMaizePrice, ORACLE, readMaizePrice } from "./maize.js";
 import { computeQuote, quoteRequestText, reservationId, validatePriceBook, validateQuoteRequest } from "../lib/quote.js";
 
 /** @typedef {import("../lib/quote.js").Quote} Quote */
@@ -109,6 +111,11 @@ export class FarmerPage {
     this.proposal = this.load("proposal", (value) => /** @type {Proposal | null} */ (value && typeof value === "object" ? value : null));
     /** @type {Receipt | null} */
     this.receipt = this.load("receipt", (value) => /** @type {Receipt | null} */ (value && typeof value === "object" ? value : null));
+    this.group = new GroupOrder(this);
+    /** The checked price of maize, to show quotes in bags. */
+    this.maize = this.load("maize", (value) => checkMaizePrice(value, this.today()));
+    /** The farmer's answer on the maize price partner's card. @type {ConsentState} */
+    this.maizeConsent = "not_asked";
     /** Consent answers in this page load, by dealer id. The runtime forgets "Always allow" on reload, and so does this. @type {Record<string, ConsentState>} */
     this.consent = {};
     /** Problems with the last quote round, by dealer id. @type {Record<string, {code: string, reason: string}>} */
@@ -128,7 +135,7 @@ export class FarmerPage {
       .map((dealer) => this.quotes[dealer.dealer_id])
       .filter((entry) => entry !== undefined)
       .map((entry) => ({ quote: entry.quote, stale: !this.need || entry.need_version !== this.need.version }));
-    return award(recorded, this.mandate ? this.mandate.budget_ksh : null);
+    return award(recorded, this.mandate ? this.mandate.budget_ksh : null, (quote) => this.group.payable(quote));
   }
 
   /**
@@ -187,6 +194,29 @@ export class FarmerPage {
           }
         : null,
       receipt: this.receipt,
+      group: this.group.modelView(),
+      maize: this.maizeView(),
+    };
+  }
+
+  /**
+   * The price of maize and what each complete, current quote costs in bags. In a group it
+   * counts the farmer's own share.
+   */
+  maizeView() {
+    const price = this.maize;
+    if (!price) {
+      return null;
+    }
+    const quotes = this.currentAward().ranked.filter((ranked) => ranked.standing !== "stale" && ranked.standing !== "incomplete");
+    return {
+      ...price,
+      source: ORACLE.name,
+      quotes: quotes.map((ranked) => ({
+        dealer_id: ranked.dealer_id,
+        dealer_name: ranked.dealer_name,
+        bags_90kg: bagsOfMaize(this.group.payable(/** @type {RecordedQuote} */ (this.quotes[ranked.dealer_id]).quote), price.ksh_per_kg),
+      })),
     };
   }
 
@@ -194,8 +224,11 @@ export class FarmerPage {
    * Everything the page shows, budget included. Never give this to the assistant.
    */
   pageView() {
+    const items = this.need?.items || [];
     return {
       model: this.modelView(),
+      need_items: items,
+      own_items: this.group.open?.neighbours.length ? this.group.open.own : items,
       award: this.currentAward(),
       budget_ksh: this.mandate ? this.mandate.budget_ksh : null,
       quotes: this.quotes,
@@ -215,7 +248,8 @@ export class FarmerPage {
   // ----- The need -----
 
   /**
-   * Set what the farmer needs. A change makes earlier quotes out of date and withdraws an
+   * Set what the farmer needs. In a group this is the organiser's own part, and the need
+   * becomes the combined order. A change makes earlier quotes out of date and withdraws an
    * approved reservation.
    *
    * @param {unknown} args Items and delivery_by.
@@ -226,22 +260,38 @@ export class FarmerPage {
     if (!checked.ok) {
       return { ok: false, code: "NEED_INVALID", reason: checked.reason, field: checked.field };
     }
+    const combined = this.group.combine(checked.request);
+    if (!combined.ok) {
+      return { ok: false, code: "NEED_INVALID", reason: combined.reason, field: combined.field };
+    }
+    this.group.setOwn(checked.request.items);
+    const changed = this.applyNeed(combined.request);
+    return { ok: true, need: this.modelView().need, changed };
+  }
+
+  /**
+   * Save a checked need, combined or not.
+   *
+   * @param {import("../lib/quote.js").QuoteRequest} request The need.
+   * @returns {boolean} True when it changed.
+   */
+  applyNeed(request) {
     const same =
       this.need !== null &&
-      canonicalJson(FarmerPage.sortedItems(this.need.items)) === canonicalJson(FarmerPage.sortedItems(checked.request.items)) &&
-      this.need.delivery_by === checked.request.delivery_by;
+      canonicalJson(FarmerPage.sortedItems(this.need.items)) === canonicalJson(FarmerPage.sortedItems(request.items)) &&
+      this.need.delivery_by === request.delivery_by;
     if (!same) {
       this.need = {
-        items: checked.request.items,
-        delivery_by: checked.request.delivery_by,
+        items: request.items,
+        delivery_by: request.delivery_by,
         version: (this.need ? this.need.version : 0) + 1,
       };
       this.problems = {};
       this.withdrawProposal();
       this.save("need", this.need);
-      this.changed();
     }
-    return { ok: true, need: this.modelView().need, changed: !same };
+    this.changed();
+    return !same;
   }
 
   // ----- The private budget, page only -----
@@ -266,13 +316,15 @@ export class FarmerPage {
 
   /** Forget everything this tab holds: need, budget, quotes, approval and receipt. */
   clearSession() {
+    this.group.forget();
     this.need = null;
     this.mandate = null;
     this.quotes = {};
     this.proposal = null;
     this.receipt = null;
+    this.maize = null;
     this.problems = {};
-    for (const key of ["need", "mandate", "quotes", "proposal", "receipt"]) {
+    for (const key of ["need", "mandate", "quotes", "proposal", "receipt", "maize"]) {
       this.storage?.removeItem(PREFIX + key);
     }
     this.changed();
@@ -287,6 +339,10 @@ export class FarmerPage {
    * @param {string} decision "allow", "always" or "decline".
    */
   noteConsent(peerHost, decision) {
+    if (peerHost === new URL(ORACLE.origin).host) {
+      this.maizeConsent = decision === "decline" ? "declined" : "allowed";
+      return;
+    }
     const dealer = this.dealers.find((item) => new URL(item.origin).host === peerHost);
     if (!dealer) {
       return;
@@ -388,6 +444,42 @@ export class FarmerPage {
   }
 
   /**
+   * Keep the maize price the partner's agent gave, once it matches the file that site
+   * publishes. The published figure is the one kept, so a misread digit never shows.
+   *
+   * @param {{county: string, ksh_per_kg: number}} args The county and the price.
+   * @returns {Promise<{ok: true, maize: ReturnType<FarmerPage["maizeView"]>} | Refusal>} The price and the bags, or why not.
+   */
+  async recordMaizePrice(args) {
+    if (this.maizeConsent !== "allowed") {
+      return this.maizeConsent === "declined"
+        ? { ok: false, code: "CONSENT_DECLINED", reason: `The farmer declined to contact ${ORACLE.name}.` }
+        : { ok: false, code: "CONSENT_MISSING", reason: `Ask ${ORACLE.name} with its partner tool first.` };
+    }
+    let published = null;
+    try {
+      const response = await this.fetch(ORACLE.data);
+      published = response.ok ? readMaizePrice(await response.json(), args.county, this.today()) : null;
+    } catch {
+      // Told below, the same as a file that cannot be used.
+    }
+    if (!published) {
+      return { ok: false, code: "PEER_UNAVAILABLE", reason: `${ORACLE.name} has no usable maize price for ${args.county} right now.` };
+    }
+    if (Math.abs(published.ksh_per_kg - args.ksh_per_kg) > 0.5) {
+      return {
+        ok: false,
+        code: "PRICE_MISMATCH",
+        reason: `${ORACLE.name} publishes a county median of KSh ${published.ksh_per_kg} per kg for ${args.county}, not ${args.ksh_per_kg}. Use the county median.`,
+      };
+    }
+    this.maize = published;
+    this.save("maize", published);
+    this.changed();
+    return { ok: true, maize: this.maizeView() };
+  }
+
+  /**
    * Fetch and check a dealer's public price book.
    *
    * @param {Dealer} dealer The dealer.
@@ -454,6 +546,10 @@ export class FarmerPage {
         reason: reasons[/** @type {keyof typeof reasons} */ (standing)] || "This quote does not fit.",
       };
     }
+    const waiting = this.group.disagreement(entry.quote.quote_ref);
+    if (waiting) {
+      return { ok: false, code: "GROUP_NOT_AGREED", reason: waiting };
+    }
     return { ok: true, dealer, quote: entry.quote };
   }
 
@@ -512,11 +608,13 @@ export class FarmerPage {
       return { refusal: check.reason };
     }
     const quote = check.quote;
+    const share = this.group.ownShare(quote);
     return {
       Dealer: `${check.dealer.name}, ${check.dealer.town}`,
       Items: quote.lines.map((line) => `${line.quantity} × ${line.name}, ${formatKsh(line.line_total_ksh)}`).join("; "),
       Delivery: `${formatKsh(quote.delivery_ksh)}, ${quote.delivery_window}, by ${readableDate(quote.delivery_by)}`,
       Total: formatKsh(quote.total_ksh),
+      ...(share ? { "Your share": `${formatKsh(share.total_ksh)}. Your neighbours agreed to pay the rest on delivery.` } : {}),
       "Your budget": "This fits your private budget. The dealer never sees it.",
       "What happens next": `${check.dealer.name} opens its own window, where you type your name and phone and confirm. You pay on delivery.`,
     };
@@ -564,6 +662,9 @@ export class FarmerPage {
       recorded_at: this.clock().toISOString(),
     };
     this.save("receipt", this.receipt);
+    if (quote) {
+      this.group.settle(quote);
+    }
     this.changed();
     return { ok: true, receipt: this.receipt };
   }

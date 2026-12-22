@@ -25,6 +25,7 @@ const CLIENT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * @property {string} farmer The farmer origin.
  * @property {string} router The funded router origin.
  * @property {Record<string, string>} dealers Dealer origins by id.
+ * @property {Record<string, string>} partners Other teams' origins by id.
  */
 
 /**
@@ -52,6 +53,7 @@ export function originsFor(sites, env) {
     farmer: sites.farmer[env],
     router: sites.router[env],
     dealers: Object.fromEntries(sites.dealers.map((/** @type {any} */ dealer) => [dealer.id, dealer[env]])),
+    partners: Object.fromEntries(sites.partners.map((/** @type {any} */ partner) => [partner.id, partner[env]])),
   };
 }
 
@@ -167,9 +169,9 @@ export async function checkFarmerSources(dealers, production) {
   }
   const manifest = JSON.parse(await readFile(join(CLIENT, "farmer/agent-manifest.json"), "utf8"));
   const peers = [...manifest.allowed_peers].sort();
-  const origins = expected.map((dealer) => dealer.origin).sort();
+  const origins = [...expected.map((dealer) => dealer.origin), ...Object.values(production.partners)].sort();
   if (JSON.stringify(peers) !== JSON.stringify(origins)) {
-    problems.push("farmer/agent-manifest.json allowed_peers does not list exactly the dealer origins.");
+    problems.push("farmer/agent-manifest.json allowed_peers does not list exactly the dealer and partner origins.");
   }
   if (manifest.llm_router.base_url !== `${production.router}/v1`) {
     problems.push("farmer/agent-manifest.json llm_router.base_url is not the router in sites.json.");
@@ -211,6 +213,9 @@ export async function buildAll(env, outRoot = join(CLIENT, "dist", env)) {
         /** @type {[string, string]} */ ([/** @type {string} */ (production.dealers[id]), /** @type {string} */ (target.dealers[id])]),
     ),
   ];
+  for (const [id, origin] of Object.entries(production.partners)) {
+    pairs.push([origin, /** @type {string} */ (target.partners[id])]);
+  }
   /** @type {Record<string, string>} */
   const built = {};
   const notes = [];
@@ -226,7 +231,7 @@ export async function buildAll(env, outRoot = join(CLIENT, "dist", env)) {
     headersFile({
       network: sites.farmer.network,
       publicJson: ["dealers.json"],
-      frameOrigins: Object.values(production.dealers),
+      frameOrigins: [...Object.values(production.dealers), ...Object.values(production.partners)],
       local: false,
     }),
   );
@@ -237,7 +242,7 @@ export async function buildAll(env, outRoot = join(CLIENT, "dist", env)) {
       headersFile({
         network: sites.farmer.network,
         publicJson: ["dealers.json"],
-        frameOrigins: Object.values(target.dealers),
+        frameOrigins: [...Object.values(target.dealers), ...Object.values(target.partners)],
         local: true,
       }),
     );
@@ -258,6 +263,22 @@ export async function buildAll(env, outRoot = join(CLIENT, "dist", env)) {
     });
     notes.push(result.buildOutput);
     built[dealer.id] = siteDir;
+  }
+
+  if (local) {
+    // Another team runs the real one. Local work and tests use a stand-in with the same
+    // tool names and file shapes, so they never touch the internet.
+    for (const partner of sites.partners) {
+      const siteDir = join(outRoot, partner.id);
+      await cp(join(CLIENT, "tests/fixtures/partners", partner.id), siteDir, { recursive: true });
+      await cp(join(skillDir, "runtime"), join(siteDir, "runtime"), { recursive: true, dereference: true });
+      await writeFile(
+        join(siteDir, "_headers"),
+        headersFile({ network: partner.network, publicJson: ["data/*"], frameOrigins: [], local: true }),
+      );
+      notes.push(buildNetwork(skillDir, siteDir, partner.network));
+      built[partner.id] = siteDir;
+    }
   }
 
   const issues = [];

@@ -10,7 +10,7 @@ Stable codes, `NEED_INVALID`, `NEED_EMPTY`, `MANDATE_INVALID`, `MANDATE_MISSING`
 | --- | --- | --- | --- | --- |
 | `get_need_state` | read | both | `{}` | Today, the catalogue, dealers with partner tool names and consent answers, the need with `dealer_request`, `budget_saved` (never the amount), ranked quotes with standings, `best_quote_ref`, any approved reservation with `dealer_request`, the receipt |
 | `set_need` | write | `shamba_agent` | `items` of catalogue `sku` enums with whole `quantity`, `delivery_by` date | The need and `dealer_request`, or `NEED_INVALID` |
-| `record_quotes` | write | `shamba_agent` | `quotes` of `{dealer_id, quote_ref}` or `{dealer_id, problem}` | `recorded`, `refused` with codes, and the model safe comparison |
+| `record_quotes` | write | `shamba_agent` | `quotes` of `{dealer_id, quote_ref}` or `{dealer_id, no_answer}` | `recorded`, `refused` with codes, and the model safe comparison |
 | `confirm_reservation` | irreversible | `reservation_desk` | `{dealer_id, quote_ref}` | `approved` with `idempotency_key` and the exact `dealer_request`, and `next_step` naming the dealer's tool |
 | `record_receipt` | write | `reservation_desk` | `{dealer_id, reservation_id}` | The receipt, or `RECEIPT_MISMATCH` |
 

@@ -90,12 +90,12 @@ client/
 |   |-- index.html, styles.css, site.js, site-actions.js, favicon.svg
 |   |-- shambalink.hocon    the agent network source
 |   |-- agent-manifest.json, links.json
-|   |-- js/                 the page object, the view, the dealer directory, the two languages
+|   |-- js/                 the page object, the view, neighbour groups, maize prices, the dealer directory, the two languages
 |   |-- bridge/             what the site shares with other sites
 |   |-- lib -> ../shared, runtime -> the vendored runtime, both symbolic links
 |-- dealerkit/              DealerKit, the reusable dealer template, its build and its licence
 |-- dealers/<id>/           one seeded dealer's dealer.json and price-book.json
-|-- scripts/                build, serve, deploy, gates, screenshots, secret scan
+|-- scripts/                build, serve, deploy, gates, measure, screenshots, secret scan
 |-- tests/                  unit, property, contracts, integration, security, privacy, e2e, fixtures
 `-- dist/                   built sites, never committed
 ```
@@ -107,6 +107,7 @@ server/
 |-- README.md
 `-- router-proxy/           the publisher funded router, a Cloudflare Worker in TypeScript
     |-- src/proxy.ts        all logic, pure and tested
+    |-- src/scripted-guide.mjs  fixed rules that answer when no AI model can
     |-- src/worker.ts       the Worker entry
     |-- test/               node --test suites
     `-- wrangler.jsonc      routes, KV binding and limits, never the key

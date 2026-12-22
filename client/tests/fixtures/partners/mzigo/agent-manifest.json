@@ -1,0 +1,64 @@
+{
+  "brand": "Mzigo stand-in",
+  "networks": [
+    {
+      "name": "mzigo_oracle",
+      "front_man": "mzigo_oracle_front",
+      "hocon": "./mzigo_oracle.network.json",
+      "description": "A local stand-in for Mzigo Price Oracle, for tests.",
+      "tags": ["agentified-website"],
+      "sample_queries": ["What is the county median maize price per kg in Uasin Gishu?"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "http://127.0.0.1:8787/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "mzigo_oracle",
+    "front_man": "mzigo_oracle_front",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d5c3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "mzigo_oracle",
+        "front_man": "mzigo_oracle_front",
+        "aliases": ["mzigo_oracle", "mzigo_oracle_front"],
+        "url": "mzigo_oracle"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "bridge": "./bridge/action-bridge.html",
+    "module": "./site-actions.js",
+    "agentTools": ["get_market_benchmark"]
+  }
+}

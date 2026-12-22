@@ -102,7 +102,7 @@ test("the farmer network has a front agent and a reservation desk that alone hol
   assert.ok(!front.tools.includes("website_confirm_reservation"));
 });
 
-test("the farmer network is valid, keeps the template's rules and calls only the three dealers", async () => {
+test("the farmer network is valid, keeps the template's rules and calls only the three dealers and the maize price partner", async () => {
   const loaded = await load();
   assert.deepEqual(validateNetwork(loaded.network).errors, []);
   const front = loaded.network.getAgentSpec("shamba_agent");
@@ -111,8 +111,14 @@ test("the farmer network is valid, keeps the template's rules and calls only the
     "http://localhost:8081/kitale_agro",
     "http://localhost:8082/eldoret_farm_inputs",
     "http://localhost:8083/molo_seed_feed",
+    "http://localhost:8084/mzigo_oracle",
   ]);
-  assert.deepEqual([...loaded.manifest.allowed_peers].sort(), ["http://localhost:8081", "http://localhost:8082", "http://localhost:8083"]);
+  assert.deepEqual([...loaded.manifest.allowed_peers].sort(), [
+    "http://localhost:8081",
+    "http://localhost:8082",
+    "http://localhost:8083",
+    "http://localhost:8084",
+  ]);
   assert.equal(loaded.manifest.peer_policy.mode, "closed");
   assert.equal(loaded.manifest.llm_router.publisher_funded, true);
   assert.notEqual(loaded.manifest.llm_router.base_url, loaded.manifest.llm_router.byok_router);

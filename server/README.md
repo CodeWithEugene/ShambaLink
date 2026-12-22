@@ -4,14 +4,15 @@ Nothing here is needed to run the agent network, which runs in the visitor's bro
 
 ## router-proxy, the publisher funded router
 
-`router-proxy/` is a Cloudflare Worker at [router.shambalink.codewitheugene.top](https://router.shambalink.codewitheugene.top/health). The farmer site and the dealer sites name it as `llm_router.base_url` with `publisher_funded: true`, so a judge without a key can use ShambaLink. A visitor who adds their own key moves to Otari, and their key never reaches this router.
+`router-proxy/` is a Cloudflare Worker at [router.shambalink.codewitheugene.top](https://router.shambalink.codewitheugene.top/health). The farmer site and the dealer sites name it as `llm_router.base_url` with `publisher_funded: true`, so a judge without a key can use ShambaLink. A visitor who adds their own key moves to Otari, and their key never reaches this router. The provider is Anthropic, through its OpenAI compatible address. `PROVIDER_MODEL` in `wrangler.jsonc` is the model that answers, and the networks keep the name they publish.
 
 What it does, in `src/proxy.ts`.
 
 - Accepts `POST /v1/chat/completions` in the OpenAI format from ShambaLink's own origins only, and answers the CORS preflight.
 - Refuses any request that carries an `Authorization` header, so no visitor key passes through.
-- Allows only the model the networks name, sets its own `max_tokens`, caps the request size, the message count and the tool count.
-- Counts requests per hashed address and per site per day in Workers KV, and answers 429 with a plain message the chat shows as written when a limit is reached.
+- Allows only the model name the networks publish, sets its own `max_tokens`, caps the request size, the message count and the tool count.
+- Counts requests per hashed address and per site per day in a Durable Object, which empties itself after two days. An address over its own limit does not use up the site's.
+- Answers with the scripted guide in `src/scripted-guide.mjs` when a limit is reached, no key is set or the provider fails. The guide is fixed rules, says so in its reply, and can drive every flow to a receipt. Decision record [0008](../docs/decisions/0008-provider-and-scripted-guide.md) explains why.
 - Adds the provider key from a Worker secret and streams the provider's reply back unchanged.
 - Logs one line per request with a hashed address, the path, the status, the model and the time taken. Never a message, a key or an address.
 
@@ -35,7 +36,9 @@ cd server/router-proxy && pnpm dlx wrangler@4 secret put PROVIDER_API_KEY
 cd server/router-proxy && pnpm run deploy
 ```
 
-The limits and the provider live in `wrangler.jsonc` under `vars`. The key is only ever a secret. Set a spending cap on the provider key itself too, because KV counters are approximate under bursts.
+Deploy before changing the key when the provider changes, so a new key is never sent to the old provider.
+
+The limits and the provider live in `wrangler.jsonc` under `vars`. The key is only ever a secret. Set a spending cap on the provider key itself too, as a hard stop that does not depend on our code.
 
 ## Rust
 
