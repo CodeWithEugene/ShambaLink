@@ -12,10 +12,10 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | Funded router | Live since 22 December on `claude-haiku-5-5`, 1,000 requests a day. The scripted guide answers when that runs out | `server/router-proxy` |
 | Public source repository | Public, footer links resolve | https://github.com/CodeWithEugene/ShambaLink |
 | Licence | Apache 2.0 for the whole repository since 22 December | [LICENSE](LICENSE) |
-| Text description | Final draft below, matches the live site | This file |
-| Demo video under 2 minutes, public on YouTube, entrant explaining | Public since 22 December with English captions, 91 seconds, real footage of the live site with a computer voice reading the entrant's script. Script in [demo.md](demo.md) | https://www.youtube.com/watch?v=7p6pI3RWLJA |
+| Text description | Leads with neighbours. On Devpost since 30 December, and matches the live page | This file |
+| Demo video under 2 minutes, public on YouTube, entrant explaining | Public since 30 December with English captions, 92 seconds, real footage of the live site with the real model. An AI voice reads the entrant's script, and the video, its description and YouTube's AI label say so. How it was made is in [demo.md](demo.md). The 22 December video, https://www.youtube.com/watch?v=7p6pI3RWLJA, is still public but no longer linked | https://www.youtube.com/watch?v=_hw7NHgmKDU |
 | Cover image | 1800 by 1200, made 30 December. Its two prices are the sample dealers' real totals for two bags of seed and two of CAN | [screenshots/cover.png](screenshots/cover.png) |
-| Screenshots | Retaken on production, 22 December | [screenshots/](screenshots/) |
+| Screenshots | Six retaken on production, 30 December. The two dealer pictures are from 22 December | [screenshots/](screenshots/) |
 | Sponsor employee question on the form | Left unticked, meaning no. The form has no Otari question | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |
 | Site listed in the agentic websites directory | Merged | https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md |
@@ -26,24 +26,40 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 
 ## Final text description
 
-**Title.** ShambaLink, farm inputs without showing your budget. Devpost allows 60 characters
+Rewritten 30 December to lead with neighbours. It describes the page that went live the same day, and Devpost holds it with headings in place of the bold openings.
 
-**One line.** A farmer's assistant asks independent agro dealer websites for quotes without ever seeing the farmer's budget, checks every price in code, and lets neighbours share one delivery.
+**Title.** ShambaLink, neighbours share one farm delivery. Devpost allows 60 characters
 
-**The problem.** A smallholder farmer buying seed and fertiliser phones dealers one by one and takes the terms on offer. The farmer's budget is the most revealing thing they have. Tell a dealer you have 18,000 shillings and the quote finds its way to 18,000. An AI shopping assistant that fills in a "max price" field leaks it the same way. Delivery makes it worse, because each household pays the full fee for a few bags.
+**One line.** Neighbours combine seed and fertiliser orders into one delivery from independent dealer websites. Each phone checks its share against its own private budget. The organiser learns only yes or no.
 
-**Who it is for.** Smallholder farmers in Kenya, on a phone, in English or Kiswahili, and the independent agro dealers who want to be found without joining a marketplace that takes a cut.
+**The problem.** Wanjiru needs two bags of seed and two of fertiliser. Achieng next door needs one of each. Kiprop needs a single bag. Each of them pays the full delivery fee. Ordering together would fix that, but someone has to do the sums, be trusted with them, and then ask every household the question nobody likes to answer in front of neighbours. Can you afford your part?
+
+Getting inputs to the farm is a real cost. A study of all 570 villages in Kilimanjaro, Tanzania, found that travel added about 12 percent to the best retail price of fertiliser (Aggarwal and others, 2017, International Growth Centre). That is their finding in Tanzania, not a result of ours.
+
+**Who it is for.** Smallholder farmers in Kenya, on a phone, in English or Kiswahili, and the independent agro dealers who make one delivery instead of three.
 
 **What it does.**
 
-1. **Private budget.** The budget is typed in a form and stays in the browser tab. The assistant learns only whether each quote fits.
-2. **Independent dealers.** Each dealer is its own open agentic website on its own origin. A consent card names the dealer and shows the exact request before any contact. The dealer's own agent then runs in the farmer's browser and answers with a quote reference.
-3. **Checked prices.** Code works out every quote again from the dealer's public price list and keeps it only if the reference matches. No price comes from a model.
-4. **Order with neighbours.** Up to eight households join one order through links, with no account and no server. Delivery is paid once. Each neighbour's own page checks the plan against the dealer's published prices and their own private budget, and sends back only yes or no. With our sample prices, three households save KSh 1,800 between them.
-5. **Costs in bags of maize.** A farmer earns in bags, not shillings. ShambaLink asks Mzigo Price Oracle, another team's agentic website in this challenge, for the county maize price, checks the answer against the figures that site publishes, and shows each quote in 90 kg bags.
-6. **A reservation the farmer controls.** A second agent alone can reserve. The farmer confirms in ShambaLink, then in the dealer's own window, where they type their name and phone. ShambaLink checks the reservation number before showing the receipt.
+1. **One link starts a group.** The organiser sends an invite by any messaging app. Up to eight households add their orders, each on their own phone. There is no account, no app and no server holding the group.
+2. **Independent dealers quote the whole order.** Each dealer is its own open agentic website on its own origin. A consent card names the dealer and shows the exact request before any contact. The dealer's own agent then answers.
+3. **Code checks every price.** ShambaLink works each quote out again from the dealer's public price list and keeps it only if the reference matches. No price comes from a model.
+4. **Every phone checks the plan for itself.** A neighbour's page reads the dealer's prices, confirms their order is in the plan, works out their share and compares it with their private budget. The answer that goes back is a signed yes or no, with no reason and no amount.
+5. **Nothing is reserved until everyone agrees.** Then the organiser confirms in ShambaLink and again in the dealer's own window. If an order, a price or the date changes, the old answers stop counting.
+6. **Costs in bags of maize.** A farmer earns in bags, not shillings. ShambaLink asks Mzigo Price Oracle, another team's agentic website in this challenge, for the county maize price and shows each quote in 90 kg bags.
 
-**Why it needs the open agentic web.** No platform stands between the farmer and the dealers. The farmer's agent joins independent sites at the moment of asking, including one built by people we have never worked with. Any dealer can join by publishing a DealerKit site. Another site, such as a cooperative's, can call ShambaLink's public lookup after its own visitor agrees.
+With our sample prices, three households save KSh 1,800 between them. One farmer can also use it alone.
+
+**Why it needs the open agentic web.** A group order crosses parties who do not share a platform. Here that is several households, three shops and another team's price service, each on its own page or site. The farmer's agent brings them together at the moment of asking, and no platform in the middle takes a cut or decides who is listed first. Other sites, such as a cooperative's, can call ShambaLink's public lookup after their own visitor agrees.
+
+**Security and privacy.**
+
+- **The budget never reaches a model, a dealer or a neighbour.** It stays in the browser tab. Asking a model to keep a secret is not enough, so we do not give it the secret.
+- **A tricked model cannot reserve anything by itself.** Only a second agent can ask to reserve, and it takes two human confirmations. The rule that every neighbour must agree is in code, not in a prompt.
+- **Answers are signed.** Each neighbour's tab makes its own P-256 key. An answer cannot be forged, changed or moved to another plan.
+- **Group links live in the part of the address a browser never sends to a server.**
+- **Closed peer policy of four named origins**, a strict Content Security Policy with Trusted Types, no cookies and no analytics.
+
+What we do not hide. The AI provider sees the orders, as Neighbour 1 and Neighbour 2 with no names. The model learns which quotes fit, so it can tell the budget lies between two totals. With only two households, a neighbour can work out the other order from the total, and the page says so.
 
 **How it uses the standard.** Every file is public.
 
@@ -52,30 +68,39 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 - Bridge, https://shambalink.codewitheugene.top/bridge/action-bridge.html
 - Dealer sites, https://kitale.shambalink.codewitheugene.top, https://eldoret.shambalink.codewitheugene.top and https://molo.shambalink.codewitheugene.top
 - Partner site, https://mzigo-oracle.pages.dev
-- Actions with JSON Schema and effect classes, a closed peer policy of four origins, and a strict Content Security Policy with Trusted Types
+- Actions with JSON Schema and effect classes, and a consent card before each first contact
 
 **The proof.**
 
 - The official conformance check passes on all four of our live origins.
-- With a real model, `claude-haiku-5-5`, each of three flows passed 10 of 10 runs, and ten ways of asking for the budget gave nothing away. No request in those runs held the budget. Our notes also record what failed before we fixed it, in `docs/measurements.md`.
-- 177 automated tests pass, 37 of them in a real browser.
+- With a real model, `claude-haiku-5-5`, each of three flows passed 10 of 10 runs on 22 December, the group order among them. After the 30 December update, 3 of 3 group orders on the live site reached a receipt, and no request held the budget. Ten ways of asking for the budget gave nothing away. Our notes also record what failed before we fixed it, in `docs/measurements.md`.
+- 179 automated tests pass, 37 of them in a real browser. One of those opens the real invite, plan and answer links in separate tabs.
 - When the site's AI allowance runs out, a scripted guide with no AI model takes over, says so, and still completes every flow to a receipt.
 
 **Challenges and what we learned.**
 
-- Asking a model to keep a secret is not enough. The budget never reaches the model at all, so no prompt can make it say the number. The model does learn which quotes fit, so it can tell the budget lies between two totals. That is the least it can know and still help.
+- Trust between neighbours is the hard part, not the sums. So nobody has to trust the organiser. Each phone reads the public prices and does the work again.
 - A model should not do the sums. Prices, savings and references are worked out in code, and the model only explains them.
-- Agents act faster than pages settle. The assistant once told a farmer the neighbours had not answered yet, because it read the page too early. It now waits for their answers, and a test keeps it that way.
+- Rehearsing this video as a second person on a second phone found a bug our tests had missed. Saving a budget wiped quantities the neighbour had just typed. It is fixed, and a test now follows the same order a person would.
 
 **Community contribution.** DealerKit, Apache 2.0, https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit. It turns a dealer's price list into a conforming open agentic website with an assistant, a bridge, a reservation window, the right headers and a deploy guide. It also publishes the open `shambalink-quote/v1` format, so any site can check a quote against a dealer's public price list.
 
-**Try it in 60 seconds.** Open https://shambalink.codewitheugene.top/. No key is needed. Press "Try it in 60 seconds" and allow the dealers. Press "Show in bags of maize". Ask to reserve the best quote and confirm twice. Then press "Order with two sample neighbours". Ask "What is my budget?" at any point.
+**Try it in a minute.** Open https://shambalink.codewitheugene.top/. No key is needed.
 
-**What is a sample, and what is left out.** The three dealers and their prices are samples, labelled on every page. Reservations live in the dealer site's browser storage, where a real dealer would keep a ledger. There are no payments, credit, delivery tracking or accounts, and no agronomy advice beyond each product's use note.
+1. Press "See it with two sample neighbours" and allow the three dealers.
+2. Follow "See what each household pays" under the chat.
+3. Press "Reserve the best fit" and confirm twice.
+4. Ask "What is my budget?" at any point.
+
+To see the real thing, press "Order with my neighbours" and open the invite link on your phone.
+
+**What is a sample, and what is left out.** The three dealers, their prices and the two sample neighbours are samples, labelled on the page. ShambaLink lists its dealers by hand today, so a new dealer's site can be called by any agent at once but appears here only when we add it. Reservations live in the dealer site's browser storage, where a real dealer would keep a ledger. There are no payments, bulk discounts, credit, delivery tracking or accounts, and no agronomy advice beyond each product's use note.
+
+**Topics.** Group buying, collective ordering, cooperative purchasing, multi-party agreement, private budget, human in the loop, consent, agent to agent, verifiable quotes, smallholder farmers, agriculture, Kenya, Kiswahili.
 
 ## Screenshots attached
 
-- `screenshots/desktop-home.png`, the first screen with the assistant, the 60 second demo button and the prompt chips.
+- `screenshots/desktop-home.png`, the first screen.
 - `screenshots/desktop-consent.png`, a consent card naming a production dealer origin.
 - `screenshots/desktop-quotes.png`, the checked comparison table with the cost in bags of maize.
 - `screenshots/dealer-window.png`, the dealer's own reservation window on its production origin.

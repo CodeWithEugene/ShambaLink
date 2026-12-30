@@ -2,11 +2,11 @@
 
 ## The problem
 
-A smallholder farmer in Trans Nzoia buying seed and fertiliser for the season phones dealers, or walks between them, and takes whatever terms the person on the other end gives. Prices move with supply. The farmer's budget is the most revealing thing they have. Tell a dealer you have 18,000 shillings and the quote finds its way to 18,000. A shopping agent that fills a `max_price` field leaks it the same way.
+A household in Trans Nzoia that needs a few bags of seed and fertiliser pays a whole delivery fee alone. Neighbours could share one. The hard parts are trust and tact. Someone has to collect the orders, do the sums, and ask each household in front of the others whether it can afford its part. A shopping agent that fills a `max_price` field makes it worse, because it hands that private number to a model and a seller.
 
 ## Who it is for
 
-- **The farmer**, on a phone, in English or Kiswahili, who wants the best delivered price for a need and a date without giving their budget away.
+- **Neighbouring farmers**, on their own phones, in English or Kiswahili, who want one delivery between them without telling each other what they can afford. A farmer alone can use it too.
 - **The independent agro dealer**, who wants to be found and to sell without joining a marketplace that takes a cut and decides who is visible.
 - **Other agentic sites**, such as a cooperative's or a county extension office's, that want to know which dealers and products ShambaLink covers.
 
@@ -23,7 +23,7 @@ A smallholder farmer in Trans Nzoia buying seed and fertiliser for the season ph
 
 ## The moment the open agentic web changes the outcome
 
-The farmer's assistant reaches three independent shops, each on its own website, runs each shop's own agent in the farmer's browser, and compares them with a number none of them ever sees. No platform stands between the farmer and the dealers. The maize price comes from a site built by another team, called and checked the same way. Any dealer can join by publishing a DealerKit site, and the quote format is open, so prices are public and checkable.
+The farmer's assistant reaches three independent shops, each on its own website, runs each shop's own agent in the farmer's browser, and compares them with a number none of them ever sees. No platform stands between the farmer and the dealers. The maize price comes from a site built by another team, called and checked the same way. Any dealer can publish a DealerKit site that other agents can call, and the quote format is open, so prices are public and checkable. ShambaLink's own list of dealers is kept by hand.
 
 ## What it refuses to do
 

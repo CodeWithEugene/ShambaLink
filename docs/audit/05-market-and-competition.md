@@ -69,7 +69,7 @@ What would raise the impact score fastest.
 
 ## 3. The competitive landscape, refreshed to 179 entries
 
-The directory at `docs/agentic_websites.md` on main had 179 URL rows today. 13 new rows since 16 December. ShambaLink is not among them. No agriculture entry is among them.
+The directory at `docs/agentic_websites.md` on main had 179 URL rows today. 13 new rows since 16 December. ShambaLink is not among them. No agriculture entry is among them. This was true on the day of the audit only. By 30 December the directory had agriculture entries, and ShambaLink was listed.
 
 ### The clusters today
 

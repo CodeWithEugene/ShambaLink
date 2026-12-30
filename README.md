@@ -2,14 +2,15 @@
 
 ShambaLink is an open agentic marketplace for farm inputs, our entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 
-A farmer states a need and a private budget in a form. The farmer's agent asks independent agro dealer sites, each on its own origin, for quotes that never see the budget. Deterministic code compares the offers against the private mandate and awards. The farmer approves, the dealer confirms a reservation in its own window, and a receipt closes the loop. A reusable DealerKit template ships as the community contribution.
+Neighbours put their seed and fertiliser orders into one delivery. The organiser sends a link, each household adds an order on its own phone, and the organiser's agent asks independent agro dealer sites, each on its own origin, to quote the whole order. Each phone then checks its own share against its own private budget and sends back only a signed yes or no. When everyone agrees, the organiser approves, the dealer confirms a reservation in its own window, and a receipt closes the loop. One farmer can also use it alone. A reusable DealerKit template ships as the community contribution.
 
 **Live.** [shambalink.codewitheugene.top](https://shambalink.codewitheugene.top), with three sample dealers, each its own open agentic website, at [kitale.shambalink.codewitheugene.top](https://kitale.shambalink.codewitheugene.top), [eldoret.shambalink.codewitheugene.top](https://eldoret.shambalink.codewitheugene.top) and [molo.shambalink.codewitheugene.top](https://molo.shambalink.codewitheugene.top).
 
-**Status.** Built and tested. 177 automated tests pass, 37 of them in a real browser. With a real model each main flow passed 10 of 10 runs, recorded with the earlier failures in [docs/measurements.md](docs/measurements.md). When the site's AI allowance runs out, a scripted guide completes every flow and says that no AI model answered. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
+**Status.** Built and tested. 179 automated tests pass, 37 of them in a real browser. With a real model each main flow passed 10 of 10 runs, recorded with the earlier failures in [docs/measurements.md](docs/measurements.md). When the site's AI allowance runs out, a scripted guide completes every flow and says that no AI model answered. See [docs/conformance.md](docs/conformance.md) and [docs/submission.md](docs/submission.md).
 
 ## How it works
 
+- **Order with neighbours.** Up to eight households join one order through links, with no server. Delivery is paid once. Each neighbour's own page checks the plan against published prices and their own private budget, and answers only yes or no.
 - **A private budget, not a prompt.** The budget is typed in a form and stays in the browser tab. No AI model and no dealer ever sees it. The assistant only learns whether each quote fits.
 - **Independent dealer sites.** Each agro dealer publishes its own open agentic website on its own origin, with its own manifest, network, price book and site actions. The farmer's agent composes them at the moment of asking, on the farmer's own model and key. No central marketplace takes a cut or decides visibility.
 - **Consent on screen.** Before the first contact with a dealer origin the runtime shows a consent card that names the origin, the purpose and the request. The farmer allows or declines.
@@ -17,13 +18,12 @@ A farmer states a need and a private budget in a form. The farmer's agent asks i
 - **Two agents.** `shamba_agent` talks to the farmer. `reservation_desk` alone can approve and reserve, so the agent that chats cannot run an irreversible action by mistake.
 - **Reservation and receipt.** ShambaLink's dialog asks first, then the dealer's own window opens on the dealer's site, where the buyer types their name and phone. The reservation number is derived from an idempotency key, so ShambaLink can check it and a repeat returns the same one.
 - **Keyless judge mode beside BYOK.** A visitor can bring any OpenAI compatible key through the runtime settings. A judge without a key uses a rate limited publisher funded router on a separate origin. The two paths never share a key.
-- **Order with neighbours.** Up to eight households join one order through links, with no server. Delivery is paid once. Each neighbour's own page checks the plan against published prices and their own private budget, and answers only yes or no.
 - **Costs in bags of maize.** The assistant asks another team's agentic website, Mzigo Price Oracle, for the county maize price and checks it against that site's published figures.
 - **DealerKit.** A template that turns a price book into a conforming agentic shop with actions, a bridge, CORS headers, tests and a deploy guide.
 
 ## Why the open agentic web
 
-Smallholder farmers and small agro dealers have no easy way to compare real prices, stock and delivery terms across independent dealers. Prices are opaque, supply moves, and the farmer's budget is the most private and most revealing thing they have. A naive agent asked to fill a `max_price` field will leak it. ShambaLink moves the binding decisions into deterministic code and keeps the budget in the browser.
+A household that needs a few bags pays a whole delivery alone. Sharing one means trusting somebody with the sums and telling neighbours what you can afford. A group order also crosses parties who share no platform, several households and several shops. The budget is the most private thing each of them has. A naive agent asked to fill a `max_price` field will leak it. ShambaLink moves the binding decisions into deterministic code and keeps the budget in the browser.
 
 The open web matters here. Each dealer owns its site and its published network. Any runtime can load it. The farmer's agent composes independent origins without a central intermediary, and other sites can call our public lookups after consent. That is the World Wide Agentic Web working as designed.
 

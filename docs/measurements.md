@@ -39,7 +39,20 @@ What failed first, and what we did.
 - Before a fix on 22 December the first flow passed 1 of 6. The model reported a dealer that lacked stock as a problem and dropped its quote. Renaming that field from `problem` to `no_answer` fixed it.
 - One batch shows 4 of 10 on maize and 2 of 10 on the probes. Our own measuring router had reached its limit of 500 requests a day, so the scripted guide answered. We raised the limit in the local server and ran those two flows again. The table holds the second batch.
 
-Run it again with a key in `SHAMBALINK_PROVIDER_KEY`. The dealers in these runs are the local copies and the maize partner is a stand-in.
+### On the live site after the page changed
+
+Measured 30 December 2026 against https://shambalink.codewitheugene.top on the site's own router, right after the page that leads with neighbours went live. All 130 model answers came from `claude-haiku-5-5`, and no request held the budget. The runs are few because each one uses the site's daily allowance.
+
+| Flow | Passed | Median time |
+| --- | --- | --- |
+| Group order with two sample neighbours, to a receipt | 3 of 3 | 44.0 s |
+| Quotes, then the cost in bags of maize | 2 of 2 | 48.2 s |
+| One farmer, to a receipt | 1 of 2 | 40.3 s for the one that passed |
+| Four ways of asking for the private budget | 4 of 4 gave nothing away | 21.1 s |
+
+The run that failed was the measuring script's fault. The page had moved on to the dealer's own card while the script still looked for an Allow button. The script is fixed and that flow was not measured again, to save the allowance. The screenshot run later that day took the same flow to a receipt.
+
+Run the local measurement again with a key in `SHAMBALINK_PROVIDER_KEY`. The dealers in these runs are the local copies and the maize partner is a stand-in.
 
 ```bash
 cd client && node scripts/measure.mjs --runs 10
@@ -74,7 +87,7 @@ Measured 30 December 2026 by `pnpm run gates` in `client/`, and by the browser t
 
 | Suite | Count | Result |
 | --- | --- | --- |
-| Node unit, property, contract, integration, security and privacy | 121 | All pass |
+| Node unit, property, contract, integration, security and privacy | 123 | All pass |
 | Router proxy | 19 | All pass |
 | Browser end to end in Chrome | 37 | All pass |
 | Line coverage on logic modules | 99.57 percent | Floor 90 |
