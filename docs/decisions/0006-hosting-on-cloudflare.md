@@ -20,3 +20,4 @@ Each static origin is a Cloudflare Worker with static assets and a custom domain
 
 - Deploys run from `client/scripts/deploy.mjs` with Wrangler through `pnpm dlx`, and only with a human go ahead.
 - The provider key is set with `wrangler secret put` and is never in a file.
+- On a machine signed in to another Cloudflare account, make a named profile with `pnpm dlx wrangler@4 auth create shambalink`, then run `pnpm dlx wrangler@4 auth activate shambalink` in `client/`. The pinned account id refuses a deploy to any other account.

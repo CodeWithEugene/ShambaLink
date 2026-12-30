@@ -6,19 +6,20 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 
 | Item | Status | Where |
 | --- | --- | --- |
-| Devpost entry | Submitted 22 December with the entrant's go ahead. It can be edited until the deadline | https://devpost.com/software/shambalink-farm-inputs-without-showing-your-budget |
+| Devpost entry | Submitted 22 December with the entrant's go ahead. Text and cover updated 30 December. It can be edited until the deadline | https://devpost.com/software/shambalink-farm-inputs-without-showing-your-budget |
 | Public URL of the open agentic website | Live | https://shambalink.codewitheugene.top |
-| Official Stage One check | PASS on all four origins with the real model, last run 22 December on the version live now | [conformance.md](conformance.md) |
+| Official Stage One check | PASS on all four origins with the real model, last run 30 December on the version live now | [conformance.md](conformance.md) |
 | Funded router | Live since 22 December on `claude-haiku-5-5`, 1,000 requests a day. The scripted guide answers when that runs out | `server/router-proxy` |
 | Public source repository | Public, footer links resolve | https://github.com/CodeWithEugene/ShambaLink |
 | Licence | Apache 2.0 for the whole repository since 22 December | [LICENSE](LICENSE) |
 | Text description | Final draft below, matches the live site | This file |
 | Demo video under 2 minutes, public on YouTube, entrant explaining | Public since 22 December with English captions, 91 seconds, real footage of the live site with a computer voice reading the entrant's script. Script in [demo.md](demo.md) | https://www.youtube.com/watch?v=7p6pI3RWLJA |
+| Cover image | 1800 by 1200, made 30 December. Its two prices are the sample dealers' real totals for two bags of seed and two of CAN | [screenshots/cover.png](screenshots/cover.png) |
 | Screenshots | Retaken on production, 22 December | [screenshots/](screenshots/) |
 | Sponsor employee question on the form | Left unticked, meaning no. The form has no Otari question | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |
 | Site listed in the agentic websites directory | Merged | https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md |
-| Show and tell in GitHub Discussions | Posted. Mandate Desk tested our ranking and group order code, 22 December. What they found is fixed in the code and not yet deployed, 30 December. Their guard was run on our quotes, see [measurements.md](measurements.md). The reply with our cases for them is not posted yet | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
+| Show and tell in GitHub Discussions | Posted. Mandate Desk tested our ranking and group order code, 22 December. What they found is fixed and live since 30 December. Their guard was run on our quotes, see [measurements.md](measurements.md). We [replied](https://github.com/cognizant-ai-labs/agentic-web/discussions/277#discussioncomment-20894553) with the results and our cases for them on 30 December | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
 | Site live through 18 January 2027 at 17:00 Pacific | Cloudflare Workers | [decisions/0006-hosting-on-cloudflare.md](decisions/0006-hosting-on-cloudflare.md) |
 | NANDA Index and community directories | Not done | Optional |
 | Real model evaluation (AC-30) | Done on two Claude models, 10 of 10 each. No open weight model yet | [measurements.md](measurements.md) |
