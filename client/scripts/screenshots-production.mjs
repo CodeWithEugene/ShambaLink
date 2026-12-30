@@ -2,7 +2,7 @@
 // Captures the submission screenshots from the live production sites, with nothing
 // replaced. Whatever answers live, a model or the scripted guide, is what the pictures show.
 //
-//   node scripts/screenshots-production.mjs
+//   node scripts/screenshots-production.mjs   # CHROME=1 uses the installed Chrome
 
 import { mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -14,7 +14,7 @@ const FARMER = "https://shambalink.codewitheugene.top/";
 const ELDORET = "https://eldoret.shambalink.codewitheugene.top/";
 
 await mkdir(OUT, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { channel: "chrome" } : {});
 
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -36,7 +36,8 @@ try {
     await waiting.waitFor({ timeout: 30_000 });
     await waiting.getByRole("button", { name: answer, exact: true }).click();
   }
-  await page.locator("#ns-msgs .ns-msg.bot", { hasText: "checked quotes" }).waitFor({ timeout: 30_000 });
+  await page.locator("#quote-rows tr").nth(1).waitFor({ timeout: 60_000 });
+  await page.locator('[data-turn-active="false"]').waitFor({ timeout: 60_000 });
   await page.locator("#ask-maize").click();
   const maizeCard = page.locator("#ns-msgs .ns-consent:has(.ns-consent-actions button)").last();
   await maizeCard.waitFor({ timeout: 30_000 });

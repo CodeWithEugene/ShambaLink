@@ -38,12 +38,16 @@ test("one tab: two sample neighbours share a delivery, agree and the order is re
   await expectReply(page, /group panel shows what each household pays/);
   const rows = page.locator("#group-rows tr");
   await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText("You");
   await expect(rows.nth(0)).toContainText("KSh 16,000, saves KSh 600");
   await expect(rows.nth(1)).toContainText("Achieng, sample neighbour");
   await expect(rows.nth(1)).toContainText("KSh 8,150");
   await expect(rows.nth(1)).toContainText("Agreed");
   await expect(rows.nth(2)).toContainText("Agreed");
   await expect(page.locator("#group-status")).toContainText("Everyone agreed. One delivery saves the group KSh 1,800");
+  const next = page.locator("#assistant-next");
+  await expect(next).toContainText("Everyone agreed. One delivery saves the group KSh 1,800");
+  await expect(next.getByRole("link", { name: "See what each household pays" })).toHaveAttribute("href", "#group");
   await expect(page.locator("#need-summary")).toContainText("3 × CAN top dressing");
   await expect(page.locator("#qty-fert-can-50kg")).toHaveValue("2");
   await expectAccessible(page);
@@ -106,7 +110,7 @@ test("real links: a neighbour joins, checks the plan on their own page and answe
   await fillNeed(page, { "maize-seed-h614-10kg": 2, "fert-can-50kg": 2 });
   await page.getByRole("button", { name: "Save my need" }).click();
   await page.locator("#group-name").fill("Eugene");
-  await page.getByRole("button", { name: "Start a group" }).click();
+  await page.getByRole("button", { name: "Create a group" }).click();
   await expect(page.locator("#group-status")).toContainText("Send the invite link");
 
   const phone = await context.newPage();
@@ -115,8 +119,10 @@ test("real links: a neighbour joins, checks the plan on their own page and answe
   await expect(phone.locator("#group-heading")).toBeFocused();
   expect(phone.url()).not.toContain("#group=");
   await expectAccessible(phone);
-  await saveBudget(phone, "8000");
+  // In the order the page asks for. Saving the budget must not wipe quantities not saved yet.
   await fillNeed(phone, { "maize-seed-h614-10kg": 1, "fert-can-50kg": 1 });
+  await saveBudget(phone, "8000");
+  await expect(phone.locator("#qty-fert-can-50kg")).toHaveValue("1");
   await phone.locator("#group-member-name").fill("Achieng");
   await phone.getByRole("button", { name: "Make my reply" }).click();
   await page.locator("#group-reply-input").fill(`Here you go ${await linkOf(phone, "group-order-link")}`);

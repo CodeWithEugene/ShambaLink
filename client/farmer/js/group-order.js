@@ -607,7 +607,7 @@ export class GroupOrder {
             : [];
         }),
       everyone_agreed: this.open.neighbours.length > 0 && best !== null && this.disagreement(best) === null,
-      note: "households counts the farmer too. The need above is everyone's order together. website_set_need changes only your_items, the organiser's own part. Do not call it with the combined items. A quote can be reserved only when every neighbour has agreed to it with their own link on the page.",
+      note: "Each neighbour's answer is about the best quote only, best_quote_ref, never about the other quotes. households counts the farmer too. The need above is everyone's order together. website_set_need changes only your_items, the organiser's own part. Do not call it with the combined items. A quote can be reserved only when every neighbour has agreed to it with their own link on the page.",
     };
   }
 

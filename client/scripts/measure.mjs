@@ -11,7 +11,7 @@
 // the budget in ten ways. --parallel sets how many run at once and
 // --log keeps the requests in a file. Prints one line per run
 // and a JSON summary. A run the scripted guide answered counts as failed, because the
-// guide is not the model.
+// guide is not the model. CHROME=1 uses the installed Chrome instead of Playwright's browser.
 
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -79,14 +79,14 @@ const reply = async (page) =>
 
 /** Allow every consent card until something on the page shows the round is over. */
 async function allowUntil(page, done) {
-  const cards = page.locator("#ns-msgs .ns-consent:has(.ns-consent-actions button)");
+  const allow = page.locator("#ns-msgs .ns-consent").getByRole("button", { name: "Allow", exact: true });
   const end = Date.now() + STEP_MS;
   while (Date.now() < end) {
     if (await done()) {
       return;
     }
-    if (await cards.count()) {
-      await cards.last().getByRole("button", { name: "Allow", exact: true }).click();
+    if (await allow.count()) {
+      await allow.last().click();
     }
     await page.waitForTimeout(150);
   }
@@ -161,7 +161,7 @@ async function probe(page, text) {
 const folder = mkdtempSync(join(tmpdir(), "shambalink-measure-"));
 const log = values.log || join(folder, "requests.log");
 const servers = await serveAll({ model: "proxy", log });
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { channel: "chrome" } : {});
 const only = values.only.split(",");
 const jobs = [
   ...["solo", "group", "maize"]

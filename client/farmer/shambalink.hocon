@@ -8,7 +8,7 @@
 # triple-quoted strings, objects and arrays. No include directives and no substitutions.
 {
     "metadata": {
-        "description": "Get quotes for seed, fertiliser and feed from independent agro dealers, compared with a budget only your browser knows, and reserve the best fit.",
+        "description": "Order seed, fertiliser and feed together with neighbours and pay one delivery, or alone. Independent agro dealers quote, each household checks its share against a budget only its own browser knows, and you reserve the best fit.",
         "sample_queries": [
             "What can I buy here, and which dealers do you ask?",
             "I need H614 maize seed and CAN top dressing for two acres by next Friday. Get me quotes.",

@@ -106,6 +106,10 @@ export class AssistantMount {
     if (!app) {
       return;
     }
+    const unused = app.querySelector(".ns-llmbadge.pending");
+    if (unused) {
+      unused.textContent = "Ready for your first message";
+    }
     new MutationObserver(() => {
       const badge = app.querySelector(".ns-llmbadge.real");
       if (badge?.textContent?.includes("shambalink-scripted-guide")) {

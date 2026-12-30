@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { SKUS } from "../../shared/catalogue.js";
 import {
@@ -150,4 +151,44 @@ test("a signature holds for one answer from one key, and a bad key proves nothin
   }
   assert.equal(await verifyAnswer(signed, (await newMemberKeys()).key), false);
   assert.equal(await verifyAnswer(signed, `B${"A".repeat(86)}`), false);
+});
+
+test("the worked example on the first screen matches the sample dealer's price list", async () => {
+  const read = (/** @type {string} */ path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const book = JSON.parse(read("../../dealers/eldoret-farm/price-book.json"));
+  const orders = [
+    [
+      { sku: "maize-seed-h614-10kg", quantity: 2 },
+      { sku: "fert-can-50kg", quantity: 2 },
+    ],
+    [
+      { sku: "maize-seed-h614-10kg", quantity: 1 },
+      { sku: "fert-can-50kg", quantity: 1 },
+    ],
+    [{ sku: "fert-dap-50kg", quantity: 1 }],
+  ];
+  const quote = await computeQuote(book, { ...NEED, items: poolItems(orders) }, TODAY);
+  const sums = orders.flatMap((items, index) => {
+    const share = shareOf(quote, items, orders.length, index === 0);
+    return [share.alone_ksh, share.total_ksh];
+  });
+  const table = /<table class="example">[\s\S]*?<\/table>/.exec(read("../../farmer/index.html"))?.[0] || "";
+  const shown = [...table.matchAll(/<td>([\d,]+)<\/td>/g)].map((cell) => Number(cell[1]?.replace(",", "")));
+  assert.deepEqual(shown, sums);
+  assert.equal(quote.delivery_ksh, 900);
+  assert.equal(quote.delivery_ksh * 2, 1800);
+});
+
+test("no visible button reads like a start button to the official check, which presses one before the chat has loaded", () => {
+  const read = (/** @type {string} */ path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  // The words are START_WORDS and LAUNCHER_WORDS in upstream conformance/driver_scripts.mjs.
+  const words = /\b(run|start|ask|generate|analy[sz]e|audit|plan|try|check|go|begin|search|chat|assistant|help|talk|support)\b/i;
+  const always = [...read("../../farmer/index.html").matchAll(/<(button|a)\b[^>]*data-i18n="(\w+)"[^>]*>([^<]*)</g)].filter(
+    ([, , key]) => !["groupPlanOpen", "groupSayNo"].includes(key),
+  ); // Hidden until a neighbour opens a link.
+  assert.ok(always.length > 12);
+  assert.deepEqual(
+    always.filter(([, , , text]) => words.test(text)).map(([, , , text]) => text),
+    [],
+  );
 });

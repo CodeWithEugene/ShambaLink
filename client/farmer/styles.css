@@ -42,6 +42,58 @@
   padding: 28px 0 8px;
 }
 
+@media (min-width: 960px) {
+  .hero {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 0 40px;
+    align-items: center;
+  }
+
+  .hero .how {
+    grid-column: 1 / -1;
+  }
+}
+
+/* What the page is for, as one worked example. A test checks its sums against the price list. */
+.example {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--sun);
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.example caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 0 0 8px;
+}
+
+.example :is(th, td) {
+  padding: 9px 8px;
+  white-space: normal;
+}
+
+.example :is(tbody td, thead th:not(:first-child)) {
+  text-align: right;
+}
+
+.example tbody td:nth-child(3) {
+  font-weight: 700;
+}
+
+.example tbody td:last-child {
+  color: var(--good);
+  font-weight: 700;
+}
+
+.example tfoot td {
+  text-align: left;
+  background: var(--sun-soft);
+  border: 0;
+}
+
 .lead {
   font-size: 1.12rem;
   max-width: 75ch;
@@ -361,6 +413,26 @@
 }
 
 @media (max-width: 520px) {
+  #agent-app .ns-msg.bot {
+    max-width: 100%;
+  }
+
+  #agent-app .ns-table-scroll :is(th, td) {
+    padding: 4px;
+    font-size: 0.82rem;
+    white-space: normal;
+  }
+
+  .example :is(th, td) {
+    padding: 8px 4px;
+    font-size: 0.9rem;
+  }
+
+  .example thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+
   body {
     font-size: 16px;
   }
@@ -377,6 +449,37 @@
   gap: 12px;
   align-items: center;
   margin: 14px 0 6px;
+}
+
+button.plain {
+  padding-inline: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--leaf);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+button.plain:hover {
+  background: transparent;
+  color: var(--soil);
+}
+
+/* The result stays in sight while the chat is, since the tables are further down. */
+.next {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 12px calc(-1 * var(--space)) calc(-1 * var(--space));
+  padding: 12px var(--space);
+  background: var(--sun-soft);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius) var(--radius);
+  font-weight: 600;
+}
+
+html:has(#assistant-next:not([hidden])) {
+  scroll-padding-bottom: 7rem;
 }
 
 .demo-hint {

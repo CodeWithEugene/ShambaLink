@@ -5,7 +5,7 @@
       "name": "shambalink",
       "front_man": "shamba_agent",
       "hocon": "./shambalink.network.json",
-      "description": "Get quotes for seed, fertiliser and feed from independent agro dealers, compared with a budget only your browser knows, and reserve the best fit.",
+      "description": "Order seed, fertiliser and feed together with neighbours and pay one delivery, or alone. Independent agro dealers quote, each household checks its share against a budget only its own browser knows, and you reserve the best fit.",
       "tags": ["agentified-website", "agriculture", "marketplace", "privacy", "kenya"],
       "sample_queries": [
         "What can I buy here, and which dealers do you ask?",

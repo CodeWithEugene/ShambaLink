@@ -6,7 +6,7 @@ import { App } from "./js/app.js";
 
 export const mount = new AssistantMount({
   greeting:
-    "Habari! I can turn what you need into a request, ask local agro dealers for quotes after you approve each one, compare them with the budget you saved privately on this page, and reserve the best fit after you confirm. What do you need, and by when? Unaweza kuandika kwa Kiswahili.",
+    "Habari! I can get one price for your order and your neighbours' orders together, or for yours alone. I ask local agro dealers after you approve each one, this page checks the quotes against your private budget, and I reserve after you confirm. What do you need, and by when? Unaweza kuandika kwa Kiswahili.",
   dialogs: {
     confirm_reservation: {
       title: "Reserve this quote?",

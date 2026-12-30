@@ -85,7 +85,21 @@ export class ReserveWindow {
     }
     /** @type {WindowState} */
     const state = { store, request: args, quote: check.quote, caller: ReserveWindow.hostOf(context?.callerOrigin), done: false };
+    await ReserveWindow.styled();
     return new Promise((resolve) => ReserveWindow.show(state, resolve));
+  }
+
+  /** Load the site's styles first, so the buyer never sees a bare page. A slow or failed file holds nothing up. */
+  static async styled() {
+    const sheet = document.createElement("link");
+    sheet.rel = "stylesheet";
+    sheet.href = new URL("../styles.css", import.meta.url).href;
+    await new Promise((resolve) => {
+      sheet.addEventListener("load", resolve);
+      sheet.addEventListener("error", resolve);
+      setTimeout(resolve, 3000);
+      document.head.append(sheet);
+    });
   }
 
   /**
@@ -95,10 +109,6 @@ export class ReserveWindow {
   static show(state, resolve) {
     state.resolve = resolve;
     document.title = `Reserve with ${DEALER.name}`;
-    const sheet = document.createElement("link");
-    sheet.rel = "stylesheet";
-    sheet.href = new URL("../styles.css", import.meta.url).href;
-    document.head.append(sheet);
     const header = document.createElement("header");
     header.className = "site-header";
     header.append(ReserveWindow.element("p", DEALER.name, "brand"));

@@ -367,7 +367,7 @@ export class GroupView {
         const row = document.createElement("tr");
         const who = document.createElement("th");
         who.scope = "row";
-        who.textContent = neighbour?.sample ? this.t("groupSampleName", { name }) : name;
+        who.textContent = !neighbour ? this.t("groupYou") : neighbour.sample ? this.t("groupSampleName", { name }) : name;
         const share = shares?.[index]?.share;
         const cells = [
           ["groupColOrder", items.map((item) => `${item.quantity} × ${this.app.itemName(item.sku)}`).join(", ")],

@@ -22,12 +22,16 @@ export class App {
   /** True while the labelled dealer view is open. */
   static dealerViewOpen = false;
 
+  /** The saved need the form last showed, so a redraw leaves quantities being typed alone. */
+  static shownNeed = "";
+
   /** @type {[StringKey, StringKey][]} Label and request for each suggested prompt chip. */
   static CHIP_KEYS = [
     ["chip1Label", "chip1"],
     ["chip2Label", "chip2"],
     ["chip3Label", "chip3"],
     ["chip4Label", "chip4"],
+    ["chip5Label", "chip5"],
   ];
 
   /** @type {FarmerPage | null} */
@@ -174,6 +178,7 @@ export class App {
       }
     });
     document.querySelector("#clear-session")?.addEventListener("click", () => {
+      App.shownNeed = "";
       page.clearSession();
       App.fieldError("#budget-error", "");
       App.announce("#budget-saved", t(App.lang, "cleared"));
@@ -230,7 +235,7 @@ export class App {
   }
 
   /**
-   * The 60 second demo: a sample need, an 18,000 KSh private budget and one request in the chat.
+   * The demonstration: a sample need, an 18,000 KSh private budget and one request in the chat.
    *
    * @param {boolean} [together] True to order with two sample neighbours.
    */
@@ -379,6 +384,7 @@ export class App {
     App.renderReceipt(view);
     App.renderMap(view);
     App.group?.render();
+    App.renderNext(view);
     App.renderPrompts();
     App.renderDealerView();
     document.querySelector("#view-dealer")?.setAttribute("aria-pressed", String(App.dealerViewOpen));
@@ -389,14 +395,17 @@ export class App {
   static renderNeed(view) {
     const need = view.model.need;
     const own = view.own_items;
+    const shown = JSON.stringify([need?.version, own]);
+    const changed = shown !== App.shownNeed;
+    App.shownNeed = shown;
     for (const item of CATALOGUE) {
       const input = /** @type {HTMLInputElement | null} */ (document.querySelector(`#qty-${item.sku}`));
-      if (input && document.activeElement !== input) {
+      if (input && changed && document.activeElement !== input) {
         input.value = String(own.find((line) => line.sku === item.sku)?.quantity || 0);
       }
     }
     const date = /** @type {HTMLInputElement | null} */ (document.querySelector("#need-date"));
-    if (date && need && document.activeElement !== date) {
+    if (date && need && changed && document.activeElement !== date) {
       date.value = need.delivery_by;
     }
     App.announce(
@@ -487,6 +496,24 @@ export class App {
     }
     App.announce("#quotes-status", status);
     App.renderMaize(view);
+  }
+
+  /**
+   * Repeat the result under the chat, with a link to the part of the page that holds it.
+   *
+   * @param {ReturnType<FarmerPage["pageView"]>} view The page view.
+   */
+  static renderNext(view) {
+    const line = /** @type {HTMLElement | null} */ (document.querySelector("#assistant-next"));
+    const link = line?.querySelector("a");
+    if (!line || !link) {
+      return;
+    }
+    const together = App.page !== null && App.page.group.households() > 1;
+    line.hidden = !view.award.ranked.length;
+    App.announce("#assistant-next span", document.querySelector(together ? "#group-status" : "#quotes-status")?.textContent || "");
+    link.href = together ? "#group" : "#quotes";
+    link.textContent = t(App.lang, together ? "nextGroup" : "nextQuotes");
   }
 
   /** @param {ReturnType<FarmerPage["pageView"]>} view The page view. */

@@ -125,7 +125,7 @@ test("Kiswahili switches the page's own text and stays for the visit", async ({ 
   await openFarmer(page);
   await page.getByRole("button", { name: "Kiswahili" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "sw");
-  await expect(page.locator("#hero-heading")).toHaveText("Linganisha bei za wauzaji. Usionyeshe bajeti yako kamwe.");
+  await expect(page.locator("#hero-heading")).toHaveText("Agizeni na majirani. Lipeni usafiri mmoja. Bajeti yako ni siri.");
   await expect(page.locator("label[for='qty-fert-can-50kg']")).toHaveText("Mbolea ya kukuzia CAN, mfuko wa kilo 50");
   await expect(page.getByRole("button", { name: "Kiswahili" })).toHaveAttribute("aria-pressed", "true");
   await saveBudget(page, "18000");

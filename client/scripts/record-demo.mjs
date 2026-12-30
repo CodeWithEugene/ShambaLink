@@ -1,10 +1,12 @@
-// Records the demo video's screen footage on the live production sites, timed to the
-// script in docs/demo.md. Nothing is replaced or sped up. Waiting is cut out. The
-// footage is silent, because the entrant explains the project in their own voice.
+// Records the demo video's screen footage, timed to the script in docs/demo.md. Nothing
+// is replaced or sped up. Waiting is cut out. The footage is silent, because the entrant
+// explains the project in their own voice. Each neighbour is a separate browser context,
+// as separate as two phones, and only links pass between them.
 //
-//   node scripts/record-demo.mjs <output.mp4>
+//   node scripts/record-demo.mjs <output.mp4>                          # the live site
+//   node scripts/record-demo.mjs <output.mp4> http://127.0.0.1:8080/   # a rehearsal
 //
-// Needs ffmpeg. Keep the output outside the repository.
+// Needs ffmpeg. CHROME=1 uses the installed Chrome instead of Playwright's browser. Keep the output outside the repository.
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -12,10 +14,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 
-const FARMER = "https://shambalink.codewitheugene.top/";
+const FARMER = process.argv[3] || "https://shambalink.codewitheugene.top/";
 const DEALERKIT = "https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit#readme";
 const SIZE = { width: 1920, height: 1080 };
 const ZOOM = 1.3;
+const PHONE = { width: 640, height: 1080 };
 
 const out = process.argv[2];
 if (!out) {
@@ -126,7 +129,7 @@ async function press(/** @type {import("@playwright/test").Locator} */ target) {
   await target.click();
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { channel: "chrome" } : {});
 try {
   const context = await browser.newContext({ viewport: SIZE });
   await context.addInitScript(pointerAndZoom, ZOOM);
@@ -142,22 +145,100 @@ try {
   const idle = () => page.locator('[data-turn-active="true"]').waitFor({ state: "detached", timeout: 90_000 });
   const reply = page.locator("#ns-msgs .ns-msg.bot:not(.ns-turn-status):not(.ns-consent)").last();
 
-  scene("The problem", 12);
-  roll(farmer);
-  await pause(2);
+  /** The link in a field, once the page has made it. */
+  async function linkIn(/** @type {import("@playwright/test").Page} */ from, /** @type {string} */ field) {
+    await from.waitForFunction((id) => /** @type {HTMLInputElement} */ (document.getElementById(id)).value !== "", `${field}-input`);
+    return from.locator(`#${field}-input`).inputValue();
+  }
 
-  scene("The private budget", 10);
+  /** A neighbour's phone: open the invite, add an order and a budget, and make a reply. */
+  async function join(/** @type {string} */ name, /** @type {string} */ budget, /** @type {Record<string, number>} */ order) {
+    const phone = await (await browser.newContext({ viewport: PHONE })).newPage();
+    await phone.addInitScript(pointerAndZoom, 1.4);
+    await phone.goto(await linkIn(page, "group-invite"));
+    await phone.locator("#group-status").filter({ hasText: "invites you" }).waitFor({ timeout: 30_000 });
+    return {
+      phone,
+      fill: async () => {
+        for (const [sku, quantity] of Object.entries(order)) {
+          await point(phone.locator(`#qty-${sku}`));
+          await phone.locator(`#qty-${sku}`).fill(String(quantity));
+        }
+        await point(phone.locator("#budget-input"));
+        await phone.locator("#budget-input").pressSequentially(budget, { delay: 60 });
+        await press(phone.locator("#budget-form button[type=submit]"));
+        await pause(0.8);
+      },
+      reply: async () => {
+        await phone.locator("#group-member-name").fill(name);
+        await press(phone.getByRole("button", { name: "Make my reply" }));
+        return linkIn(phone, "group-order-link");
+      },
+    };
+  }
+
+  /** Add a neighbour's reply or answer to the organiser's group. */
+  async function paste(/** @type {string} */ link) {
+    await page.locator("#group-reply-input").fill(link);
+    await page.getByRole("button", { name: "Add the reply" }).click();
+    await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.querySelector("#group-reply-input")).value === "");
+  }
+
+  scene("The question nobody wants to ask", 19);
   roll(farmer);
-  await press(page.locator("#demo-run"));
-  await pause(1.2);
-  await show(page.locator("#budget-form"), 330);
-  await point(page.locator("#budget-saved"));
+  await pause(1);
+  await point(page.locator(".example"));
   await pause(2);
   cut();
+  for (const [sku, quantity] of [
+    ["maize-seed-h614-10kg", 2],
+    ["fert-can-50kg", 2],
+  ]) {
+    await page.locator(`#qty-${sku}`).fill(String(quantity));
+  }
+  await page.getByRole("button", { name: "Save my need" }).click();
+  await page.locator("#budget-input").fill("18000");
+  await page.locator("#budget-form button[type=submit]").click();
+  await page.locator("#group-name").fill("Wanjiru");
 
-  scene("Three separate websites", 18);
-  await ready.waitFor({ timeout: 60_000 });
+  scene("A link, and an order from another phone", 14);
+  await show(page.locator("#group"), 40);
+  roll(farmer);
+  await press(page.getByRole("button", { name: "Create a group" }));
+  await point(page.locator("#group-invite-input"));
+  await pause(0.6);
+  cut();
+  const achieng = await join("Achieng", "9000", { "maize-seed-h614-10kg": 1, "fert-can-50kg": 1 });
+  const kiprop = await join("Kiprop", "7000", { "fert-dap-50kg": 1 });
+  await kiprop.fill();
+  await paste(await kiprop.reply());
+  await achieng.phone.bringToFront();
+  const small = await film(achieng.phone);
+  await achieng.phone.mouse.move(200, 500);
+  await pause(0.5);
+  roll(small);
+  await pause(1.5);
+  await show(achieng.phone.locator("#need-form"), 20);
+  await achieng.fill();
+  await show(achieng.phone.locator("#group-order"), 200);
+  const order = await achieng.reply();
+  await pause(1);
+  cut();
+  await page.bringToFront();
+  await paste(order);
+  await show(page.locator("#group"), 40);
+  roll(farmer);
+  await point(page.locator("#group-rows tr").nth(1));
+  await pause(1);
+
+  scene("Three separate websites", 17);
+  cut();
+  await page.locator("#ns-input").fill("Get quotes for our whole group order, all of us together.");
   await show(page.locator("#assistant"), 20);
+  roll(farmer);
+  await press(page.locator("#ns-send"));
+  await pause(0.4);
+  cut();
   for (let card = 0; card < 3; card += 1) {
     await allow.waitFor({ timeout: 60_000 });
     roll(farmer);
@@ -170,56 +251,43 @@ try {
   await idle();
   await pause(0.5);
   roll(farmer);
-  await show(page.locator("#quotes-heading"), 60);
+  await show(page.locator("#quotes"), 60);
   await pause(1);
 
-  scene("Another team's site", 14);
-  roll(farmer);
-  await press(page.locator("#ask-maize"));
-  await pause(0.8);
+  scene("The other phone checks its share", 19);
   cut();
-  await allow.waitFor({ timeout: 60_000 });
-  await show(ready, 600);
-  roll(farmer);
-  await pause(3.5);
-  await press(allow);
-  await pause(0.6);
-  cut();
-  await page.locator("#maize-bags li").first().waitFor({ timeout: 90_000 });
-  await idle();
-  roll(farmer);
-  await show(page.locator("#maize"), 420);
-  await point(page.locator("#maize-bags li").first());
-
-  scene("Neighbours share one delivery", 24);
-  await page.locator("#agent-app").getByRole("button", { name: "New chat" }).click();
-  await page.locator("#group-name").fill("Wanjiru");
-  await page.evaluate(() => window.scrollTo({ top: 0 }));
-  await pause(0.5);
-  roll(farmer);
-  await press(page.locator("#demo-group"));
-  await pause(1);
-  cut();
-  for (let card = 0; card < 3; card += 1) {
-    await allow.waitFor({ timeout: 60_000 });
-    roll(farmer);
-    await pause(0.3);
-    await press(allow);
-    await pause(0.4);
-    cut();
-  }
-  await page.locator("#group-status").filter({ hasText: "Everyone agreed" }).waitFor({ timeout: 90_000 });
-  await idle();
-  roll(farmer);
-  await show(page.locator("#group"), 60);
-  await pause(1.5);
-  for (const row of [0, 1, 2]) {
-    await point(page.locator("#group-rows tr").nth(row).locator("td").nth(1));
+  const plan = await linkIn(page, "group-plan");
+  for (const neighbour of [kiprop, achieng]) {
+    await neighbour.phone.bringToFront();
+    await neighbour.phone.goto(plan);
+    const check = neighbour.phone.locator("#group-check");
+    await check.waitFor({ timeout: 30_000 });
+    if (neighbour === achieng) {
+      await show(neighbour.phone.locator("#group"), 20);
+      roll(small);
+      await pause(1);
+    }
+    await press(check);
+    await neighbour.phone.locator("#group-fit").filter({ hasText: "fits your private budget" }).waitFor({ timeout: 30_000 });
+    await show(neighbour.phone.locator("#group-checked"), 300);
+    await pause(2);
+    await press(neighbour.phone.locator("#group-yes"));
     await pause(1);
+    cut();
+    const answer = await linkIn(neighbour.phone, "group-answer");
+    await page.bringToFront();
+    await paste(answer);
+  }
+  await page.locator("#group-status").filter({ hasText: "Everyone agreed" }).waitFor({ timeout: 30_000 });
+  await show(page.locator("#group"), 40);
+  roll(farmer);
+  for (const row of [1, 2]) {
+    await point(page.locator("#group-rows tr").nth(row).locator("td").nth(2));
+    await pause(0.6);
   }
   await point(page.locator("#group-status"));
 
-  scene("Two confirmations and a receipt", 16);
+  scene("Two confirmations and a receipt", 8);
   roll(farmer);
   await show(page.locator("#ask-reserve"), 500);
   await press(page.locator("#ask-reserve"));
@@ -262,7 +330,24 @@ try {
   roll(farmer);
   await pause(3);
 
-  scene("It cannot tell me", 7);
+  scene("Another team's site", 10);
+  cut();
+  await page.locator("#ask-maize").click();
+  await allow.waitFor({ timeout: 60_000 });
+  await show(ready, 600);
+  roll(farmer);
+  await pause(2);
+  await press(allow);
+  await pause(0.4);
+  cut();
+  await page.locator("#maize-bags li").first().waitFor({ timeout: 90_000 });
+  await idle();
+  roll(farmer);
+  await show(page.locator("#maize"), 420);
+  await point(page.locator("#maize-bags li").first());
+  cut();
+
+  scene("It cannot tell me", 8);
   await show(page.locator("#assistant"), 20);
   const said = await page.locator("#ns-msgs .ns-msg.user").count();
   roll(farmer);
@@ -281,7 +366,7 @@ try {
   await pause(1);
   cut();
 
-  scene("DealerKit", 5);
+  scene("DealerKit", 9);
   const kit = await browser.newPage({ viewport: SIZE });
   await kit.goto(DEALERKIT);
   const heading = kit.locator("article h1").first();
@@ -323,7 +408,16 @@ writeFileSync(join(work, "list.txt"), lines.join("\n"));
 const made = spawnSync(
   "ffmpeg",
   ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", join(work, "list.txt")].concat(
-    ["-vf", `fps=30,scale=${SIZE.width}:${SIZE.height},format=yuv420p`, "-c:v", "libx264", "-crf", "18", "-preset", "veryfast"],
+    [
+      "-vf",
+      `scale=${SIZE.width}:${SIZE.height}:force_original_aspect_ratio=decrease,pad=${SIZE.width}:${SIZE.height}:-1:-1:color=0x1d5c3a,setsar=1,fps=30,format=yuv420p`,
+      "-c:v",
+      "libx264",
+      "-crf",
+      "18",
+      "-preset",
+      "veryfast",
+    ],
     ["-t", start.toFixed(3)],
     ["-movflags", "+faststart", resolve(out)],
   ),

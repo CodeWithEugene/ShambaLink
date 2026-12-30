@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ShambaLink, compare farm input prices without showing your budget</title>
+    <title>ShambaLink, order farm inputs with neighbours and pay one delivery</title>
     <meta
       name="description"
-      content="ShambaLink asks independent agro dealer sites for quotes on seed and fertiliser, compares them against a budget only your browser knows, and reserves stock after you confirm. An open agentic website."
+      content="Neighbours put their seed and fertiliser orders into one delivery. ShambaLink asks independent agro dealer sites for quotes, and each phone checks its share against a budget nobody else sees. An open agentic website."
     />
     <meta name="theme-color" content="#1d5c3a" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -20,7 +20,7 @@
     <a class="skip" href="#main" data-i18n="skip">Skip to the main content</a>
     <header class="site-header">
       <p class="brand"><span aria-hidden="true">🌱</span> ShambaLink</p>
-      <p class="tagline" data-i18n="tagline">Fair prices for farm inputs. Your budget stays yours.</p>
+      <p class="tagline" data-i18n="tagline">Farm inputs, ordered together.</p>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" class="lang-button" data-lang="en" aria-pressed="true">English</button>
         <button type="button" class="lang-button" data-lang="sw" aria-pressed="false">Kiswahili</button>
@@ -29,38 +29,82 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-heading">
-        <h1 id="hero-heading" data-i18n="heroTitle">Compare dealer prices. Never show your budget.</h1>
-        <p class="lead" data-i18n="heroLead">
-          Tell the assistant what you need. It asks independent agro dealers, each on its own website, for quotes. Your browser compares
-          them with a budget only you can see, and you reserve the best one.
-        </p>
-        <div class="hero-actions">
-          <a class="button" href="#assistant" data-i18n="startChat">Start with the assistant</a>
-          <button type="button" id="demo-run" class="secondary" data-i18n="demoStart">Try it in 60 seconds</button>
-          <button type="button" id="demo-group" class="secondary" data-i18n="demoGroup">Order with two sample neighbours</button>
+        <div class="hero-words">
+          <h1 id="hero-heading" data-i18n="heroTitle">Order with neighbours. Pay one delivery. Nobody learns your budget.</h1>
+          <p class="lead" data-i18n="heroLead">
+            Send your neighbours a link. The assistant asks independent agro dealers to price everyone's order together. Each phone checks
+            its own share against its own private budget, and you only learn yes or no.
+          </p>
+          <div class="hero-actions">
+            <button type="button" id="demo-group" data-i18n="demoGroup">See it with two sample neighbours</button>
+            <a class="button secondary" href="#group" data-i18n="ownGroup">Order with my neighbours</a>
+            <button type="button" id="demo-run" class="plain" data-i18n="demoStart">Or compare prices on your own</button>
+          </div>
+          <p class="demo-hint" data-i18n="demoHint">
+            The first button fills in a sample order and an 18,000 KSh private budget, adds two sample neighbours and asks the dealers. You
+            allow or decline each one.
+          </p>
         </div>
-        <p class="demo-hint" data-i18n="demoHint">
-          Both set a sample need and an 18,000 KSh private budget, then ask the dealers. Allow or decline each one. With neighbours, three
-          households share one delivery.
-        </p>
+        <table class="example">
+          <caption data-i18n="exampleCaption">
+            One shared order, sample prices in KSh
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="groupColWho">Household</th>
+              <th scope="col" data-i18n="exampleAlone">Alone</th>
+              <th scope="col" data-i18n="exampleTogether">Together</th>
+              <th scope="col" data-i18n="exampleLearn">You learn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" data-i18n="groupYou">You</th>
+              <td>16,600</td>
+              <td>16,000</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th scope="row">Achieng</th>
+              <td>8,750</td>
+              <td>8,150</td>
+              <td data-i18n="exampleYes">✓ Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">Kiprop</th>
+              <td>7,150</td>
+              <td>6,550</td>
+              <td data-i18n="exampleYes">✓ Yes</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" data-i18n="exampleNote">
+                One 900 delivery split three ways saves 1,800 in all. You never see a neighbour's budget.
+              </td>
+            </tr>
+          </tfoot>
+        </table>
         <details class="how">
           <summary data-i18n="howTitle">How it works</summary>
           <ol class="steps">
             <li>
               <strong data-i18n="step1Title">Say what you need.</strong>
-              <span data-i18n="step1">Seed, fertiliser or feed, and a delivery date.</span>
+              <span data-i18n="step1">Save your budget too. It stays in this tab. No AI model, dealer or neighbour ever sees it.</span>
             </li>
             <li>
-              <strong data-i18n="step2Title">Save your budget privately.</strong>
-              <span data-i18n="step2">It stays in this tab. No AI model and no dealer ever sees it.</span>
+              <strong data-i18n="step2Title">Send neighbours a link.</strong>
+              <span data-i18n="step2">Each adds an order on their own phone. Up to eight households, no accounts.</span>
             </li>
             <li>
               <strong data-i18n="step3Title">Approve each dealer.</strong>
-              <span data-i18n="step3">A card asks before any dealer site is contacted.</span>
+              <span data-i18n="step3">A card asks before any dealer site is contacted. Code checks every price.</span>
             </li>
             <li>
-              <strong data-i18n="step4Title">Reserve the best fit.</strong>
-              <span data-i18n="step4">You confirm here, then on the dealer's own site. Pay on delivery.</span>
+              <strong data-i18n="step4Title">Reserve when everyone says yes.</strong>
+              <span data-i18n="step4"
+                >Each phone checks its own share first. You confirm here, then on the dealer's site. Pay on delivery.</span
+              >
             </li>
           </ol>
         </details>
@@ -94,6 +138,7 @@
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+        <p id="assistant-next" class="next" hidden><span></span> <a href="#group"></a></p>
       </section>
 
       <section id="dealer-view" class="panel dealer-view" aria-labelledby="dealer-view-heading" hidden>
@@ -104,23 +149,6 @@
         </p>
         <ul id="dealer-view-list" class="dealer-view-list"></ul>
         <p><button type="button" id="dealer-view-back" class="secondary" data-i18n="dealerViewBack">Back to the farmer view</button></p>
-      </section>
-
-      <section class="panel" aria-labelledby="network-heading">
-        <h2 id="network-heading" data-i18n="networkTitle">Who talks to whom</h2>
-        <p data-i18n="networkLead">
-          Every dealer is a separate website with its own agent network. Your browser runs each dealer's agent after you approve it, and
-          reads the dealer's public price list to check its quote.
-        </p>
-        <ul id="network-map" class="network-map"></ul>
-        <details>
-          <summary data-i18n="connectedJson">Connected networks, as published JSON</summary>
-          <p>
-            <a href="dealers.json">dealers.json</a>, <a href="agent-manifest.json">agent-manifest.json</a>,
-            <a href="shambalink.network.json">shambalink.network.json</a>, <a href="links.json">links.json</a>
-          </p>
-          <pre id="connected-json" class="json"></pre>
-        </details>
       </section>
 
       <div class="columns">
@@ -171,7 +199,7 @@
       </div>
 
       <section id="group" class="panel group" aria-labelledby="group-heading">
-        <h2 id="group-heading" tabindex="-1" data-i18n="groupTitle">Order with neighbours, pay one delivery</h2>
+        <h2 id="group-heading" tabindex="-1" data-i18n="groupTitle">3. Order with neighbours, pay one delivery</h2>
         <p data-i18n="groupLead">
           Put several households' orders into one delivery and split the fee. Everyone checks the plan on their own phone against their own
           private budget. You only learn yes or no.
@@ -183,18 +211,12 @@
           <label for="group-name" data-i18n="groupName">Your first name, for your neighbours</label>
           <input id="group-name" autocomplete="given-name" maxlength="24" aria-describedby="group-error" />
           <div class="actions">
-            <button type="submit" data-i18n="groupStart">Start a group</button>
+            <button type="submit" data-i18n="groupStart">Create a group</button>
             <button type="button" id="group-samples" class="secondary" data-i18n="groupSamples">Use two sample neighbours</button>
           </div>
         </form>
 
         <div id="group-host" hidden>
-          <div id="group-invite" class="link-field" data-label="groupInviteLabel" data-share="groupInviteText"></div>
-          <form id="group-reply" novalidate>
-            <label for="group-reply-input" data-i18n="groupReplyLabel">Paste a neighbour's reply here</label>
-            <input id="group-reply-input" autocomplete="off" aria-describedby="group-error" />
-            <div class="actions"><button type="submit" data-i18n="groupReplyAdd">Add the reply</button></div>
-          </form>
           <div class="table-wrap">
             <table id="group-table">
               <caption data-i18n="groupCaption">
@@ -211,6 +233,12 @@
               <tbody id="group-rows"></tbody>
             </table>
           </div>
+          <div id="group-invite" class="link-field" data-label="groupInviteLabel" data-share="groupInviteText"></div>
+          <form id="group-reply" novalidate>
+            <label for="group-reply-input" data-i18n="groupReplyLabel">Paste a neighbour's reply here</label>
+            <input id="group-reply-input" autocomplete="off" aria-describedby="group-error" />
+            <div class="actions"><button type="submit" data-i18n="groupReplyAdd">Add the reply</button></div>
+          </form>
           <div id="group-plan-box" hidden>
             <div id="group-plan" class="link-field" data-label="groupPlanLabel" data-share="groupPlanText"></div>
             <p id="group-pair-note" class="note" data-i18n="groupPairNote" hidden>
@@ -262,8 +290,8 @@
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="quotes-heading">
-        <h2 id="quotes-heading" data-i18n="quotesTitle">3. Quotes from dealers</h2>
+      <section id="quotes" class="panel" aria-labelledby="quotes-heading">
+        <h2 id="quotes-heading" data-i18n="quotesTitle">4. Quotes from dealers</h2>
         <p class="sample-tag" data-i18n="sampleTag">Sample dealer data</p>
         <p id="quotes-status" role="status" aria-live="polite"></p>
         <div class="table-wrap">
@@ -283,7 +311,7 @@
           </table>
         </div>
         <div class="actions">
-          <button type="button" id="ask-quotes" data-i18n="askQuotes">Ask the dealers for quotes</button>
+          <button type="button" id="ask-quotes" data-i18n="askQuotes">Get quotes from the dealers</button>
           <button type="button" id="ask-reserve" class="secondary" data-i18n="askReserve">Reserve the best fit</button>
         </div>
         <div id="maize" hidden>
@@ -303,8 +331,25 @@
       </section>
 
       <section id="receipt-panel" class="panel receipt" aria-labelledby="receipt-heading" hidden>
-        <h2 id="receipt-heading" data-i18n="receiptTitle">4. Your reservation</h2>
+        <h2 id="receipt-heading" data-i18n="receiptTitle">5. Your reservation</h2>
         <div id="receipt"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="network-heading">
+        <h2 id="network-heading" data-i18n="networkTitle">Who talks to whom</h2>
+        <p data-i18n="networkLead">
+          Every dealer is a separate website with its own agent network. Your browser runs each dealer's agent after you approve it, and
+          reads the dealer's public price list to check its quote.
+        </p>
+        <ul id="network-map" class="network-map"></ul>
+        <details>
+          <summary data-i18n="connectedJson">Connected networks, as published JSON</summary>
+          <p>
+            <a href="dealers.json">dealers.json</a>, <a href="agent-manifest.json">agent-manifest.json</a>,
+            <a href="shambalink.network.json">shambalink.network.json</a>, <a href="links.json">links.json</a>
+          </p>
+          <pre id="connected-json" class="json"></pre>
+        </details>
       </section>
     </main>
 

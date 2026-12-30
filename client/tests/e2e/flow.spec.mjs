@@ -65,6 +65,11 @@ test("happy path: quotes, approval, the dealer's own window and a checked receip
   await expect(popup.getByRole("heading", { name: "Reserve these farm inputs" })).toBeVisible();
   await expect(popup.locator("body")).toContainText("KSh 16,600");
   await expect(popup.locator("body")).not.toContainText(BUDGET_PATTERN);
+  // The styles are in before the first field shows, so nobody sees a bare page.
+  await popup.getByLabel("Your name").waitFor();
+  expect(await popup.locator("header.site-header").evaluate((header) => getComputedStyle(header).backgroundColor)).not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
   await popup.getByLabel("Your name").fill("Wanjiru Kamau");
   await popup.getByLabel("Phone number").fill("0712 345 678");
   await popup.getByLabel("Delivery town or village").fill("Kitale");
@@ -208,7 +213,7 @@ test("when the free allowance is used up, the chat says so and offers a key", as
   await expect(page.locator("#ns-msgs")).toContainText("free allowance on ShambaLink is used up", { timeout: 20_000 });
 });
 
-test("the 60 second demo button sets the budget and need and asks for quotes", async ({ page }) => {
+test("the solo demo button sets the budget and need and asks for quotes", async ({ page }) => {
   await openFarmer(page);
   await page.locator("#demo-run").click();
   await expect(page.locator("#budget-saved")).toHaveText(/KSh 18,000/);
