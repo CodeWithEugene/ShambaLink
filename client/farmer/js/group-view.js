@@ -41,7 +41,7 @@ export class GroupView {
     /** @type {Plan | null} The plan a link brought, until it is checked. */
     this.pending = null;
     /** The neighbour record the links below were made with. */
-    this.linksFor = this.group.member?.secret || "";
+    this.linksFor = this.group.member?.key || "";
     this.orderLink = "";
     this.answerLink = "";
     /** @type {FarmerPage[]} */
@@ -111,8 +111,11 @@ export class GroupView {
       }
     });
     for (const yes of [true, false]) {
-      this.on(yes ? "#group-yes" : "#group-no", () => {
-        const made = this.group.answer(yes);
+      this.on(yes ? "#group-yes" : "#group-no", async () => {
+        const made = await this.group.answer(yes);
+        if (!made.ok && made.code === "SUPERSEDED") {
+          return;
+        }
         this.answerLink = made.ok ? this.link(made.message) : "";
         this.report(made);
       });
@@ -143,7 +146,7 @@ export class GroupView {
     if (!read.ok) {
       this.report({ ok: false, reason: read.reason });
     } else if (read.message.kind === "invite") {
-      const joined = this.group.join(read.message);
+      const joined = await this.group.join(read.message);
       const date = /** @type {HTMLInputElement | null} */ (document.querySelector("#need-date"));
       if (joined.ok && date && !this.app.page.need) {
         date.value = read.message.delivery_by;
@@ -172,6 +175,9 @@ export class GroupView {
       this.answerLink = "";
       this.group.checked = null;
       this.report({ ok: true });
+    } else if (message.kind === "invite" && !this.group.open) {
+      this.answerLink = "";
+      this.report(await this.group.join(message));
     } else {
       this.report(await this.group.accept(text));
     }
@@ -274,7 +280,7 @@ export class GroupView {
     this.samples = [];
     for (const sample of SAMPLES) {
       const page = new FarmerPage({ dealers: this.app.page.dealers, storage: null, fetch: this.app.page.fetch });
-      page.group.join(invite);
+      await page.group.join(invite);
       page.saveBudget(sample.budget);
       page.setNeed({ items: sample.items, delivery_by: invite.delivery_by });
       const order = page.group.order(sample.name);
@@ -304,7 +310,7 @@ export class GroupView {
       const waiting = this.group.open?.neighbours.some((item) => item.sample && this.group.answerOf(item, asked) === "waiting");
       for (const page of waiting ? this.samples : []) {
         if ((await page.group.check(plan)).ok) {
-          const answer = page.group.answer(page.group.fit() === "fits");
+          const answer = await page.group.answer(page.group.fit() === "fits");
           if (answer.ok) {
             await this.group.accept(encodeMessage(answer.message));
           }
@@ -320,9 +326,9 @@ export class GroupView {
     const group = this.group;
     const open = group.open;
     const member = open ? null : group.member;
-    if (this.linksFor !== (group.member?.secret || "")) {
-      // The tab was cleared, or joined another group. Links hold the old secret.
-      this.linksFor = group.member?.secret || "";
+    if (this.linksFor !== (group.member?.key || "")) {
+      // The tab was cleared, or joined another group. Links hold the old key.
+      this.linksFor = group.member?.key || "";
       this.pending = null;
       this.orderLink = "";
       this.answerLink = "";

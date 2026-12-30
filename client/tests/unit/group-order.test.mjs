@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { DEALERS } from "../../farmer/js/dealers.js";
 import { FarmerPage } from "../../farmer/js/farmer-page.js";
-import { decodeMessage, encodeMessage } from "../../shared/group.js";
+import { decodeMessage, encodeMessage, memberId, newMemberKeys, signAnswer } from "../../shared/group.js";
 import { computeQuote, reservationId } from "../../shared/quote.js";
 import { MemoryStorage, NEED, NOW, TODAY, priceBook } from "../fixtures/data.mjs";
 
@@ -40,7 +40,7 @@ function organiser(budget = "18000") {
 /** A neighbour who opened the invite and sent an order. */
 async function neighbour(host, name, need, budget, options) {
   const one = phone(options);
-  assert.ok(one.group.join(read(link(host.group.invite()))).ok);
+  assert.ok((await one.group.join(read(link(host.group.invite())))).ok);
   one.page.setNeed(need);
   if (budget) {
     one.page.saveBudget(budget);
@@ -67,7 +67,7 @@ async function quoteAll(host) {
 async function agree(host, one, yes = true) {
   const checked = await one.group.check(read(link(host.group.plan())));
   assert.ok(checked.ok, checked.reason);
-  const answer = one.group.answer(yes);
+  const answer = await one.group.answer(yes);
   assert.ok(answer.ok, answer.reason);
   return host.group.accept(link(answer.message));
 }
@@ -111,7 +111,7 @@ test("a group needs a need and a name, and holds eight households", async () => 
     await neighbour(host, `N${i}`, SMALL);
   }
   const late = phone();
-  late.group.join(host.group.invite());
+  await late.group.join(host.group.invite());
   late.page.setNeed(SMALL);
   assert.equal((await host.group.accept(link(late.group.order("Late").message))).code, "GROUP_FULL");
 });
@@ -119,7 +119,7 @@ test("a group needs a need and a name, and holds eight households", async () => 
 test("an order that takes the group over the limit changes nothing", async () => {
   const host = organiser();
   const one = phone();
-  one.group.join(host.group.invite());
+  await one.group.join(host.group.invite());
   one.page.setNeed({ ...NEED, items: [{ sku: "fert-can-50kg", quantity: 499 }] });
   const refused = await host.group.accept(link(one.group.order("Big").message));
   assert.equal(refused.code, "GROUP_TOO_LARGE");
@@ -154,7 +154,7 @@ test("G-04 a neighbour's page works the plan out again and refuses a false one",
   assert.deepEqual(good.checked.share, { goods_ksh: 7850, delivery_ksh: 450, total_ksh: 8300, alone_ksh: 8750, saved_ksh: 450 });
 
   assert.equal((await one.group.check({ ...plan, quote_ref: "q-000000000000" })).code, "QUOTE_MISMATCH");
-  assert.equal(one.group.answer(true).code, "PLAN_NOT_CHECKED");
+  assert.equal((await one.group.answer(true)).code, "PLAN_NOT_CHECKED");
   const more = plan.items.map((item) => ({ ...item, quantity: item.quantity + 1 }));
   assert.equal((await one.group.check({ ...plan, items: more })).code, "QUOTE_MISMATCH");
   assert.equal((await one.group.check({ ...plan, items: EXTRA.items })).code, "ORDER_NOT_IN_PLAN");
@@ -177,7 +177,7 @@ test("a plan is expected only by the tab that sent the order, also after a reloa
   const reloaded = phone({ tab: one.tab });
   assert.equal(reloaded.group.expects(plan), true);
   assert.ok((await reloaded.group.check(plan)).ok);
-  assert.ok(reloaded.group.answer(true).ok);
+  assert.ok((await reloaded.group.answer(true)).ok);
   assert.equal(host.group.expects(plan), false);
   assert.equal(host.group.expects(one.group.order("Achieng").message), true);
 });
@@ -198,13 +198,23 @@ test("G-05 yes needs a budget the share fits, and the answer never says why", as
   const one = await neighbour(host, "Achieng", SMALL);
   await quoteAll(host);
   await one.group.check(host.group.plan());
-  assert.equal(one.group.answer(true).code, "MANDATE_MISSING");
+  assert.equal((await one.group.answer(true)).code, "MANDATE_MISSING");
   one.page.saveBudget("8299");
-  assert.equal(one.group.answer(true).code, "OVER_BUDGET");
-  const no = one.group.answer(false);
-  assert.deepEqual(Object.keys(no.message).sort(), ["group", "kind", "quote_ref", "revision", "secret", "v", "yes"]);
+  assert.equal((await one.group.answer(true)).code, "OVER_BUDGET");
+  const no = await one.group.answer(false);
+  assert.deepEqual(Object.keys(no.message).sort(), [
+    "group",
+    "households",
+    "kind",
+    "member",
+    "quote_ref",
+    "revision",
+    "signature",
+    "v",
+    "yes",
+  ]);
   one.page.saveBudget("8300");
-  assert.ok(one.group.answer(true).ok);
+  assert.ok((await one.group.answer(true)).ok);
 });
 
 test("G-07 nothing can be reserved until every neighbour said yes, then the receipt splits the cost", async () => {
@@ -242,8 +252,8 @@ test("G-08 a changed order voids every answer, and strangers cannot answer", asy
   const one = await neighbour(host, "Achieng", SMALL, "9000");
   await quoteAll(host);
   await one.group.check(host.group.plan());
-  const old = link(one.group.answer(true).message);
-  const stranger = { ...read(old), secret: "f".repeat(32) };
+  const old = link((await one.group.answer(true)).message);
+  const stranger = { ...read(old), member: "f".repeat(16) };
   assert.equal((await host.group.accept(link(stranger))).code, "NEIGHBOUR_UNKNOWN");
   assert.ok((await host.group.accept(old)).ok);
   assert.equal(host.group.disagreement(host.group.plan().quote_ref), null);
@@ -270,19 +280,19 @@ test("replies for another group, wrong kinds and an own invite are refused plain
   const host = organiser();
   const other = organiser();
   const one = phone();
-  one.group.join(other.group.invite());
+  await one.group.join(other.group.invite());
   one.page.setNeed(SMALL);
   assert.equal((await host.group.accept(link(one.group.order("Achieng").message))).code, "GROUP_UNKNOWN");
   assert.equal((await host.group.accept(link(host.group.invite()))).code, "LINK_WRONG_KIND");
   assert.equal((await host.group.accept("hello")).code, "LINK_INVALID");
-  assert.equal(host.group.join(host.group.invite()).code, "OWN_GROUP");
-  assert.equal(host.group.join(other.group.invite()).code, "GROUP_OPEN");
+  assert.equal((await host.group.join(host.group.invite())).code, "OWN_GROUP");
+  assert.equal((await host.group.join(other.group.invite())).code, "GROUP_OPEN");
   one.group.leave();
   assert.equal(one.group.member, null);
   assert.ok(one.page.need);
   assert.equal(phone().group.order("A").code, "NOT_INVITED");
   const fresh = phone();
-  fresh.group.join(host.group.invite());
+  await fresh.group.join(host.group.invite());
   assert.equal(fresh.group.order("A").code, "NEED_EMPTY");
   fresh.page.setNeed(SMALL);
   assert.equal(fresh.group.order("").code, "NAME_MISSING");
@@ -320,7 +330,7 @@ test("a neighbour who lost their tab and ordered again is not counted twice", as
   await neighbour(host, "Wanjiku", SMALL, "9000");
   const before = quantities(host.page);
   const again = phone();
-  again.group.join(read(link(host.group.invite())));
+  await again.group.join(read(link(host.group.invite())));
   again.page.setNeed(SMALL);
   const second = link(again.group.order("wanjiku").message);
   assert.equal((await host.group.accept(second)).code, "NAME_TAKEN");
@@ -343,4 +353,74 @@ test("nothing joins or leaves a group after its order is reserved", async () => 
   assert.deepEqual(quantities(host.page), before);
   host.group.end();
   assert.equal(host.group.open, null);
+});
+
+test("G-08 the order link is not enough to say yes for a neighbour", async () => {
+  const host = organiser();
+  const one = await neighbour(host, "Achieng", SMALL, "9000");
+  await quoteAll(host);
+  const plan = host.group.plan();
+  const order = one.group.order("Achieng").message;
+  assert.ok(!JSON.stringify(order).includes(one.group.member.private_key.d), "the private key never travels");
+  const { group, quote_ref, revision, households } = plan;
+  const yes = { v: 1, kind: "answer", group, member: await memberId(order.key), quote_ref, revision, households, yes: true };
+  const forged = await signAnswer(yes, (await newMemberKeys()).private_key);
+  assert.equal((await host.group.accept(link(forged))).code, "ANSWER_FORGED");
+
+  await one.group.check(plan);
+  const no = (await one.group.answer(false)).message;
+  assert.equal((await host.group.accept(link({ ...no, yes: true }))).code, "ANSWER_FORGED", "a no cannot be turned into a yes");
+  assert.match(host.group.disagreement(quote_ref), /1 of 1 neighbours have not agreed/);
+  assert.ok((await host.group.accept(link(no))).ok);
+});
+
+test("G-04 a plan that comes late or moves the date is refused, until the neighbour takes the new invite", async () => {
+  const host = organiser();
+  const one = await neighbour(host, "Achieng", SMALL, "9000");
+  await quoteAll(host);
+  const plan = host.group.plan();
+  const moved = async (/** @type {string} */ delivery_by) => {
+    const { quote_ref } = await computeQuote(priceBook(plan.dealer_id), { items: plan.items, delivery_by }, TODAY);
+    return { ...plan, delivery_by, quote_ref };
+  };
+  const later = await moved("2027-01-05");
+  assert.equal((await one.group.check(later)).code, "DATE_CHANGED");
+  const invite = { ...host.group.invite(), delivery_by: "2027-01-05" };
+  assert.equal(one.group.expects(invite), true);
+  const key = one.group.member.key;
+  assert.ok((await one.group.join(invite)).ok);
+  assert.equal(one.group.member.key, key, "the same neighbour, not a new one");
+  assert.ok((await one.group.check(later)).ok);
+
+  await one.group.join({ ...invite, delivery_by: TODAY });
+  assert.equal((await one.group.check(await moved(TODAY))).code, "PLAN_LATE");
+  assert.equal(one.group.checked, null);
+});
+
+test("G-04 households cannot be inflated to make a share look smaller", async () => {
+  const host = organiser();
+  const one = await neighbour(host, "Achieng", SMALL, "9000");
+  await quoteAll(host);
+  const plan = host.group.plan();
+  assert.equal((await one.group.check({ ...plan, households: 8, tags: Array(7).fill(plan.tags[0]) })).code, "ORDER_NOT_IN_PLAN");
+  // Invented tags look like real ones, but the yes is signed for eight households and the group has two.
+  const invented = Array.from({ length: 6 }, (_, i) => String(i).repeat(16));
+  assert.ok((await one.group.check({ ...plan, households: 8, tags: [...plan.tags, ...invented] })).ok);
+  const answer = (await one.group.answer(true)).message;
+  assert.equal((await host.group.accept(link(answer))).code, "ANSWER_OLD");
+  assert.equal((await host.group.accept(link({ ...answer, households: 2 }))).code, "ANSWER_FORGED");
+  assert.match(host.group.disagreement(plan.quote_ref), /1 of 1 neighbours have not agreed/);
+});
+
+test("an answer is dropped when the plan or the answer changes while it is signed", async () => {
+  const host = organiser();
+  const one = await neighbour(host, "Achieng", SMALL, "9000");
+  await quoteAll(host);
+  await one.group.check(host.group.plan());
+  const [first, second] = await Promise.all([one.group.answer(true), one.group.answer(false)]);
+  assert.equal(first.code, "SUPERSEDED");
+  assert.equal(second.message.yes, false);
+  const pending = one.group.answer(true);
+  one.group.leave();
+  assert.equal((await pending).code, "SUPERSEDED");
 });

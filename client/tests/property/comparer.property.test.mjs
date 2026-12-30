@@ -5,7 +5,7 @@ import { SKUS } from "../../shared/catalogue.js";
 import { award, modelSafeAward } from "../../shared/comparer.js";
 import { MAX_KSH, formatKsh, parseKsh } from "../../shared/money.js";
 import { computeQuote, validatePriceBook, validateQuoteRequest } from "../../shared/quote.js";
-import { TODAY } from "../fixtures/data.mjs";
+import { NEED, TODAY, priceBook } from "../fixtures/data.mjs";
 
 const RUNS = { numRuns: 300 };
 
@@ -191,4 +191,16 @@ test("validateQuoteRequest never throws on arbitrary input", () => {
     }),
     { numRuns: 2000 },
   );
+});
+
+test("a budget or a total that is not a finite number never fits", async () => {
+  const quote = await computeQuote(priceBook("eldoret-farm"), NEED, TODAY);
+  const recorded = [{ quote, stale: false }];
+  assert.equal(award(recorded, quote.total_ksh).best_quote_ref, quote.quote_ref);
+  for (const budget of [NaN, Infinity, -Infinity]) {
+    assert.equal(award(recorded, budget).reason_code, "NO_FEASIBLE_QUOTE", String(budget));
+  }
+  for (const total of [NaN, Infinity, -Infinity]) {
+    assert.equal(award(recorded, 1_000_000, () => total).best_quote_ref, null, String(total));
+  }
 });

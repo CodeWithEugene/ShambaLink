@@ -4,6 +4,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { addDays, todayIso } from "../../shared/dates.js";
+import { decodeMessage, orderTag } from "../../shared/group.js";
 import { answerCard, expectReply, mark, openFarmer, saveBudget, send } from "./helpers.mjs";
 
 /** @param {import("@playwright/test").Page} page The page. */
@@ -162,15 +163,53 @@ test("a broken link and a link for another tab change nothing and say what to do
       v: 1,
       kind: "answer",
       group: "0".repeat(16),
-      secret: "0".repeat(32),
+      member: "0".repeat(16),
       quote_ref: "q-000000000000",
       revision: 1,
+      households: 2,
       yes: true,
+      signature: "A".repeat(86),
     }),
   ).toString("base64url");
   await page.goto("/");
   await page.goto(`/#group=${code}`);
   await expect(page.locator("#group-error")).toContainText("paste it on the page where you started the group");
+});
+
+test("a plan with a moved date is refused until the neighbour pastes the new invite", async ({ page }) => {
+  const encode = (/** @type {object} */ message) => `#group=${Buffer.from(JSON.stringify(message)).toString("base64url")}`;
+  const invite = { v: 1, kind: "invite", group: "a".repeat(16), from: "Eugene", delivery_by: addDays(todayIso(), 7) };
+  const moved = addDays(todayIso(), 14);
+  await page.goto(`/${encode(invite)}`);
+  await fillNeed(page, { "fert-can-50kg": 1 });
+  await page.locator("#group-member-name").fill("Achieng");
+  await page.getByRole("button", { name: "Make my reply" }).click();
+  const { key, items } = decodeMessage(await linkOf(page, "group-order-link")).message;
+  const plan = {
+    v: 1,
+    kind: "plan",
+    group: invite.group,
+    dealer_id: "eldoret-farm",
+    quote_ref: "q-000000000000",
+    revision: 2,
+    delivery_by: moved,
+    items,
+    households: 2,
+    tags: [await orderTag(key, items)],
+  };
+  const paste = async (/** @type {object} */ message) => {
+    await page.locator("#group-plan-paste-input").fill(encode(message));
+    await page.getByRole("button", { name: "Open the plan" }).click();
+  };
+  const check = page.getByRole("button", { name: "Check the plan with Eldoret Farm Inputs" });
+  await paste(plan);
+  await check.click();
+  await expect(page.locator("#group-error")).toContainText("new invite link and paste it here");
+  await paste({ ...invite, delivery_by: moved });
+  await expect(page.locator("#group-error")).toBeHidden();
+  await check.click();
+  // The date is accepted now, so the check goes on to the made up quote reference.
+  await expect(page.locator("#group-error")).toContainText("does not match Eldoret Farm Inputs's published prices");
 });
 
 test("clearing the tab also forgets a neighbour's reply link", async ({ page }) => {

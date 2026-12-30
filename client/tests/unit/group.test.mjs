@@ -1,14 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SKUS } from "../../shared/catalogue.js";
-import { MAX_LINK, cleanName, decodeMessage, encodeMessage, memberId, orderTag, poolItems, shareOf } from "../../shared/group.js";
+import {
+  MAX_LINK,
+  cleanName,
+  decodeMessage,
+  encodeMessage,
+  memberId,
+  newMemberKeys,
+  orderTag,
+  poolItems,
+  shareOf,
+  signAnswer,
+  verifyAnswer,
+} from "../../shared/group.js";
 import { computeQuote } from "../../shared/quote.js";
 import { NEED, TODAY, priceBook } from "../fixtures/data.mjs";
 
 const GROUP = "0123456789abcdef";
-const SECRET = "00112233445566778899aabbccddeeff";
+const KEYS = await newMemberKeys();
+const KEY = KEYS.key;
 const INVITE = { v: 1, kind: "invite", group: GROUP, from: "Eugene", delivery_by: "2026-12-23" };
-const ORDER = { v: 1, kind: "order", group: GROUP, secret: SECRET, name: "Achieng", items: NEED.items };
+const ORDER = { v: 1, kind: "order", group: GROUP, key: KEY, name: "Achieng", items: NEED.items };
 const PLAN = {
   v: 1,
   kind: "plan",
@@ -21,7 +34,17 @@ const PLAN = {
   households: 2,
   tags: ["0123456789abcdef"],
 };
-const ANSWER = { v: 1, kind: "answer", group: GROUP, secret: SECRET, quote_ref: "q-0123456789ab", revision: 3, yes: true };
+const ANSWER = {
+  v: 1,
+  kind: "answer",
+  group: GROUP,
+  member: GROUP,
+  quote_ref: "q-0123456789ab",
+  revision: 3,
+  households: 2,
+  yes: true,
+  signature: "A".repeat(86),
+};
 
 test("every message survives a round trip, as a code and as a whole link", () => {
   for (const message of [INVITE, ORDER, PLAN, ANSWER]) {
@@ -63,6 +86,9 @@ test("broken, changed and hostile messages are refused", () => {
     encodeMessage(/** @type {any} */ ({ ...PLAN, households: 9 })),
     encodeMessage(/** @type {any} */ ({ ...PLAN, tags: [] })),
     encodeMessage(/** @type {any} */ ({ ...PLAN, tags: ["x"] })),
+    encodeMessage(/** @type {any} */ ({ ...ORDER, key: "x" })),
+    encodeMessage(/** @type {any} */ ({ ...ANSWER, signature: "" })),
+    encodeMessage(/** @type {any} */ ({ ...ANSWER, households: 9 })),
     encodeMessage(/** @type {any} */ ({ ...ANSWER, yes: "yes" })),
     encodeMessage(/** @type {any} */ ({ ...ANSWER, reason: "too dear" })),
   ];
@@ -104,11 +130,24 @@ test("a share is the household's own goods and its part of one delivery fee", as
   assert.equal(shareOf(quote, own, 7, true).delivery_ksh, 132);
 });
 
-test("an id and an order tag come from the secret, and a changed order changes the tag", async () => {
-  assert.match(await memberId(SECRET), /^[0-9a-f]{16}$/);
-  assert.notEqual(await memberId(SECRET), await memberId(SECRET.replace("0", "1")));
-  const tag = await orderTag(SECRET, NEED.items);
+test("an id and an order tag come from the public key, and a changed order changes the tag", async () => {
+  assert.match(await memberId(KEY), /^[0-9a-f]{16}$/);
+  assert.notEqual(await memberId(KEY), await memberId((await newMemberKeys()).key));
+  const tag = await orderTag(KEY, NEED.items);
   assert.match(tag, /^[0-9a-f]{16}$/);
-  assert.equal(await orderTag(SECRET, [...NEED.items].reverse()), tag);
-  assert.notEqual(await orderTag(SECRET, [{ sku: "fert-can-50kg", quantity: 1 }]), tag);
+  assert.equal(await orderTag(KEY, [...NEED.items].reverse()), tag);
+  assert.notEqual(await orderTag(KEY, [{ sku: "fert-can-50kg", quantity: 1 }]), tag);
+});
+
+test("a signature holds for one answer from one key, and a bad key proves nothing", async () => {
+  const { signature: _none, ...unsigned } = ANSWER;
+  const signed = await signAnswer(unsigned, KEYS.private_key);
+  assert.deepEqual(decodeMessage(encodeMessage(signed)), { ok: true, message: signed });
+  assert.equal(await verifyAnswer(signed, KEY), true);
+  const other = { group: "f".repeat(16), member: "f".repeat(16), quote_ref: "q-ffffffffffff", revision: 4, households: 3, yes: false };
+  for (const [name, value] of Object.entries(other)) {
+    assert.equal(await verifyAnswer({ ...signed, [name]: value }, KEY), false, name);
+  }
+  assert.equal(await verifyAnswer(signed, (await newMemberKeys()).key), false);
+  assert.equal(await verifyAnswer(signed, `B${"A".repeat(86)}`), false);
 });

@@ -45,7 +45,10 @@
 export function award(recorded, budgetKsh, payable = (quote) => quote.total_ksh) {
   /** @type {RankedQuote[]} */
   const ranked = recorded.map(({ quote, stale }) => {
-    const overBy = budgetKsh === null ? 0 : Math.max(0, payable(quote) - budgetKsh);
+    const pays = payable(quote);
+    const overBy = budgetKsh === null ? 0 : Math.max(0, pays - budgetKsh);
+    // Fails closed: a budget or an amount that is not a finite number never fits.
+    const within = Number.isFinite(budgetKsh) && Number.isFinite(pays) && overBy === 0;
     /** @type {Standing} */
     let standing = "fits";
     if (stale) {
@@ -54,7 +57,7 @@ export function award(recorded, budgetKsh, payable = (quote) => quote.total_ksh)
       standing = "incomplete";
     } else if (!quote.meets_deadline) {
       standing = "late";
-    } else if (budgetKsh === null || overBy > 0) {
+    } else if (!within) {
       standing = "over_budget";
     }
     return {
@@ -89,7 +92,9 @@ export function award(recorded, budgetKsh, payable = (quote) => quote.total_ksh)
 
 /**
  * Give the award as the model may see it: no budget and no distance from it, so the
- * model cannot work the budget out from a total and a gap.
+ * model cannot work the budget out from a total and a gap. It still sees which totals
+ * fit, so the budget lies between the dearest that fits and the cheapest that does not.
+ * That is the price of an assistant that can say what fits, and it is deliberate.
  *
  * @param {Award} result The award.
  * @returns {{ranked: Omit<RankedQuote, "over_by_ksh">[], best_quote_ref: string | null, reason_code: Award["reason_code"]}} The award without amounts that depend on the budget.

@@ -85,7 +85,7 @@ test("the budget lives only under the page's own sessionStorage key", () => {
   assert.deepEqual(holding, ["shambalink.v1.mandate"]);
 });
 
-test("G-06 in a group, no budget, secret or neighbour's name reaches the model, a dealer or a link it does not belong in", async () => {
+test("G-06 in a group, no budget, key or neighbour's name reaches the model, a dealer or a link it does not belong in", async () => {
   await fc.assert(
     fc.asyncProperty(
       fc.integer({ min: 200_001, max: 9_999_999 }),
@@ -110,7 +110,7 @@ test("G-06 in a group, no budget, secret or neighbour's name reaches the model, 
         const guest = make(guestBudget);
         host.group.start("Eugene");
         const invite = host.group.invite();
-        guest.group.join(invite);
+        await guest.group.join(invite);
         const order = guest.group.order("Achieng").message;
         await host.group.accept(encodeMessage(order));
         const quotes = [];
@@ -124,7 +124,7 @@ test("G-06 in a group, no budget, secret or neighbour's name reaches the model, 
         const recorded = await host.recordQuotes({ quotes });
         const plan = host.group.plan();
         await guest.group.check(plan);
-        const answer = guest.group.answer(true).message;
+        const answer = (await guest.group.answer(true)).message;
         await host.group.accept(encodeMessage(answer));
         const approved = await host.approveReservation({ dealer_id: plan.dealer_id, quote_ref: plan.quote_ref });
         assert.ok(approved.ok);
@@ -134,8 +134,9 @@ test("G-06 in a group, no budget, secret or neighbour's name reaches the model, 
           assert.ok(!model.includes(spelling) && !links.includes(spelling), `budget ${spelling} leaked`);
         }
         assert.doesNotMatch(model, /Achieng|Eugene/);
-        assert.ok(!model.includes(order.secret));
-        assert.ok(!JSON.stringify(plan).includes(order.secret) && !JSON.stringify(plan).includes("Achieng"));
+        assert.ok(!model.includes(order.key));
+        assert.ok(!`${model}${links}`.includes(guest.group.member.private_key.d), "private key leaked");
+        assert.ok(!JSON.stringify(plan).includes(order.key) && !JSON.stringify(plan).includes("Achieng"));
       },
     ),
     { numRuns: 40 },

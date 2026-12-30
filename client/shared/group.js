@@ -16,9 +16,9 @@ export const MAX_LINK = 4000;
 const MAX_NAME = 24;
 
 /** @typedef {{v: 1, kind: "invite", group: string, from: string, delivery_by: string}} Invite */
-/** @typedef {{v: 1, kind: "order", group: string, secret: string, name: string, items: NeedItem[]}} Order */
+/** @typedef {{v: 1, kind: "order", group: string, key: string, name: string, items: NeedItem[]}} Order */
 /** @typedef {{v: 1, kind: "plan", group: string, dealer_id: string, quote_ref: string, revision: number, delivery_by: string, items: NeedItem[], households: number, tags: string[]}} Plan */
-/** @typedef {{v: 1, kind: "answer", group: string, secret: string, quote_ref: string, revision: number, yes: boolean}} Answer */
+/** @typedef {{v: 1, kind: "answer", group: string, member: string, quote_ref: string, revision: number, households: number, yes: boolean, signature: string}} Answer */
 /** @typedef {Invite | Order | Plan | Answer} Message */
 
 /**
@@ -34,7 +34,11 @@ const text = (/** @type {RegExp} */ pattern) => (/** @type {unknown} */ value) =
 const isName = (/** @type {unknown} */ value) => typeof value === "string" && value !== "" && value === cleanName(value);
 const isRevision = (/** @type {unknown} */ value) => Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 1_000_000;
 const isHex16 = text(/^[0-9a-f]{16}$/);
-const isSecret = text(/^[0-9a-f]{32}$/);
+/** An uncompressed P-256 public key, 65 bytes that start with 4. */
+const isKey = text(/^B[A-Za-z0-9_-]{86}$/);
+/** 64 bytes. */
+const isSignature = text(/^[A-Za-z0-9_-]{86}$/);
+const isHouseholds = (/** @type {unknown} */ value) => Number.isInteger(value) && Number(value) >= 2 && Number(value) <= MAX_HOUSEHOLDS;
 const isRef = text(/^q-[0-9a-f]{12}$/);
 
 /** @typedef {Record<string, (value: any) => boolean>} Fields */
@@ -43,7 +47,7 @@ const KINDS = new Map(
   Object.entries(
     /** @type {Record<string, Fields>} */ ({
       invite: { group: isHex16, from: isName, delivery_by: isIsoDate },
-      order: { group: isHex16, secret: isSecret, name: isName, items: isItems },
+      order: { group: isHex16, key: isKey, name: isName, items: isItems },
       plan: {
         group: isHex16,
         dealer_id: text(/^[a-z][a-z0-9-]{0,39}$/),
@@ -51,10 +55,18 @@ const KINDS = new Map(
         revision: isRevision,
         delivery_by: isIsoDate,
         items: isItems,
-        households: (value) => Number.isInteger(value) && value >= 2 && value <= MAX_HOUSEHOLDS,
+        households: isHouseholds,
         tags: (value) => Array.isArray(value) && value.length >= 1 && value.length < MAX_HOUSEHOLDS && value.every(isHex16),
       },
-      answer: { group: isHex16, secret: isSecret, quote_ref: isRef, revision: isRevision, yes: (value) => typeof value === "boolean" },
+      answer: {
+        group: isHex16,
+        member: isHex16,
+        quote_ref: isRef,
+        revision: isRevision,
+        households: isHouseholds,
+        yes: (value) => typeof value === "boolean",
+        signature: isSignature,
+      },
     }),
   ),
 );
@@ -101,11 +113,27 @@ export function cleanName(value) {
  * @returns {string} The code that goes after "#group=" in a link.
  */
 export function encodeMessage(message) {
+  return toBase64Url(new TextEncoder().encode(JSON.stringify(message)));
+}
+
+/**
+ * @param {Uint8Array} bytes Bytes.
+ * @returns {string} Them in base64url, without padding.
+ */
+function toBase64Url(bytes) {
   let binary = "";
-  for (const byte of new TextEncoder().encode(JSON.stringify(message))) {
+  for (const byte of bytes) {
     binary += String.fromCharCode(byte);
   }
   return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+}
+
+/**
+ * @param {string} code Base64url text.
+ * @returns {Uint8Array<ArrayBuffer>} Its bytes. Throws when it is not base64url.
+ */
+function fromBase64Url(code) {
+  return Uint8Array.from(atob(code.replaceAll("-", "+").replaceAll("_", "/")), (char) => char.charCodeAt(0));
 }
 
 /**
@@ -129,8 +157,7 @@ export function decodeMessage(input) {
   }
   let value;
   try {
-    const binary = atob(code.replaceAll("-", "+").replaceAll("_", "/"));
-    value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))));
+    value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(fromBase64Url(code)));
   } catch {
     return refused;
   }
@@ -183,22 +210,74 @@ export function shareOf(quote, own, households, organiser) {
   };
 }
 
+const SIGNING = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" };
+
 /**
- * @param {string} secret The neighbour's secret.
- * @returns {Promise<string>} The id the organiser knows them by.
+ * Make a neighbour's key pair. The public key travels in their order. The private key
+ * stays in their tab, so only they can answer a plan.
+ *
+ * @returns {Promise<{key: string, private_key: JsonWebKey}>} The public key for links and the private key to keep.
  */
-export async function memberId(secret) {
-  return (await sha256Hex(`member|${secret}`)).slice(0, 16);
+export async function newMemberKeys() {
+  const { subtle } = globalThis.crypto;
+  const pair = await subtle.generateKey(SIGNING, true, ["sign", "verify"]);
+  return {
+    key: toBase64Url(new Uint8Array(await subtle.exportKey("raw", pair.publicKey))),
+    private_key: await subtle.exportKey("jwk", pair.privateKey),
+  };
 }
 
 /**
- * A mark only this neighbour can recognise. Finding it in a plan proves the organiser
- * recorded exactly this order, and tells the other neighbours nothing.
+ * @param {Omit<Answer, "signature">} answer An answer.
+ * @returns {Uint8Array<ArrayBuffer>} Every field but the signature, the bytes that are signed.
+ */
+function signedBytes({ v, kind, group, member, quote_ref, revision, households, yes }) {
+  return new TextEncoder().encode(canonicalJson({ v, kind, group, member, quote_ref, revision, households, yes }));
+}
+
+/**
+ * @param {Omit<Answer, "signature">} answer The answer.
+ * @param {JsonWebKey} privateKey The neighbour's private key.
+ * @returns {Promise<Answer>} The answer with its signature.
+ */
+export async function signAnswer(answer, privateKey) {
+  const { subtle } = globalThis.crypto;
+  const key = await subtle.importKey("jwk", privateKey, SIGNING, false, ["sign"]);
+  return { ...answer, signature: toBase64Url(new Uint8Array(await subtle.sign(SIGNING, key, signedBytes(answer)))) };
+}
+
+/**
+ * @param {Answer} answer An answer from a link.
+ * @param {string} publicKey The key in that neighbour's order.
+ * @returns {Promise<boolean>} True only when that neighbour signed exactly this answer.
+ */
+export async function verifyAnswer(answer, publicKey) {
+  const { subtle } = globalThis.crypto;
+  try {
+    const key = await subtle.importKey("raw", fromBase64Url(publicKey), SIGNING, false, ["verify"]);
+    return await subtle.verify(SIGNING, key, fromBase64Url(answer.signature), signedBytes(answer));
+  } catch {
+    // A key that is not a point on the curve proves nothing.
+    return false;
+  }
+}
+
+/**
+ * @param {string} key The neighbour's public key.
+ * @returns {Promise<string>} The id the organiser knows them by.
+ */
+export async function memberId(key) {
+  return (await sha256Hex(`member|${key}`)).slice(0, 16);
+}
+
+/**
+ * A mark only this neighbour and the organiser can recognise. Finding it in a plan shows
+ * the organiser recorded exactly this order, and tells the other neighbours nothing.
  *
- * @param {string} secret The neighbour's secret.
+ * @param {string} key The neighbour's public key, which only the organiser was sent.
  * @param {readonly NeedItem[]} items Their items.
  * @returns {Promise<string>} The tag.
  */
-export async function orderTag(secret, items) {
-  return (await sha256Hex(`order|${secret}|${canonicalJson(poolItems([items]))}`)).slice(0, 16);
+export async function orderTag(key, items) {
+  return (await sha256Hex(`order|${key}|${canonicalJson(poolItems([items]))}`)).slice(0, 16);
 }

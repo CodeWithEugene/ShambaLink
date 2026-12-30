@@ -8,7 +8,18 @@
 // to the assistant.
 
 import { formatKsh } from "../lib/money.js";
-import { MAX_HOUSEHOLDS, cleanName, decodeMessage, memberId, orderTag, poolItems, shareOf } from "../lib/group.js";
+import {
+  MAX_HOUSEHOLDS,
+  cleanName,
+  decodeMessage,
+  memberId,
+  newMemberKeys,
+  orderTag,
+  poolItems,
+  shareOf,
+  signAnswer,
+  verifyAnswer,
+} from "../lib/group.js";
 import { canonicalJson } from "../lib/hash.js";
 import { computeQuote, validateQuoteRequest } from "../lib/quote.js";
 
@@ -22,7 +33,8 @@ import { computeQuote, validateQuoteRequest } from "../lib/quote.js";
 
 /**
  * @typedef {object} Neighbour
- * @property {string} id A hash of the neighbour's secret.
+ * @property {string} id A hash of the neighbour's public key.
+ * @property {string} key Their public key, which their answers are checked with.
  * @property {string} name What they call themselves. Page only.
  * @property {NeedItem[]} items Their order.
  * @property {string} tag The mark they will look for in the plan.
@@ -45,7 +57,8 @@ import { computeQuote, validateQuoteRequest } from "../lib/quote.js";
  * @property {string} group The group's id.
  * @property {string} from The organiser's name.
  * @property {string} delivery_by The date in the invite.
- * @property {string} secret Known only to this browser and the organiser.
+ * @property {string} key The public key sent with the order.
+ * @property {JsonWebKey} private_key Signs the answers. Never leaves this tab.
  * @property {string} name What the neighbour calls themselves.
  * @property {NeedItem[] | null} items The order last sent, or null before the first.
  */
@@ -70,10 +83,11 @@ export class GroupOrder {
     /** @type {Open | null} */
     this.open = GroupOrder.read(page.storage, OPEN, "neighbours");
     /** @type {Member | null} */
-    this.member = GroupOrder.read(page.storage, MEMBER, "secret");
+    this.member = GroupOrder.read(page.storage, MEMBER, "private_key");
     /** @type {Checked | null} */
     this.checked = null;
     this.checks = 0;
+    this.answers = 0;
   }
 
   // ----- The organiser -----
@@ -127,8 +141,11 @@ export class GroupOrder {
     if (message.kind !== "order" && message.kind !== "answer") {
       return { ok: false, code: "LINK_WRONG_KIND", reason: "This link is for a neighbour to open. Paste the reply they send back." };
     }
-    const id = await memberId(message.secret);
-    const tag = message.kind === "order" ? await orderTag(message.secret, message.items) : "";
+    const id = message.kind === "order" ? await memberId(message.key) : message.member;
+    const tag = message.kind === "order" ? await orderTag(message.key, message.items) : "";
+    // The id is a hash of the key, so this stays true if the group changes meanwhile.
+    const key = message.kind === "order" ? message.key : this.open?.neighbours.find((item) => item.id === id)?.key;
+    const signed = message.kind === "answer" && !!key && (await verifyAnswer(message, key));
     const open = this.open;
     const need = this.page.need;
     if (!open || !need || open.id !== message.group) {
@@ -146,8 +163,15 @@ export class GroupOrder {
       if (!known) {
         return { ok: false, code: "NEIGHBOUR_UNKNOWN", reason: "This answer is from someone whose order is not in the group." };
       }
-      if (message.revision !== open.revision) {
-        return { ok: false, code: "ANSWER_OLD", reason: `${known.name} answered an earlier plan. Send the new plan link.` };
+      if (!signed) {
+        return {
+          ok: false,
+          code: "ANSWER_FORGED",
+          reason: `This answer was not made in the tab ${known.name} ordered from. Ask ${known.name} for it again. If that fails, remove their order and ask for a new one.`,
+        };
+      }
+      if (message.revision !== open.revision || message.households !== this.households()) {
+        return { ok: false, code: "ANSWER_OLD", reason: `${known.name} answered a different plan. Send the current plan link.` };
       }
       known.answer = { quote_ref: message.quote_ref, revision: message.revision, yes: message.yes };
       this.saved();
@@ -167,7 +191,7 @@ export class GroupOrder {
     if (known && known.tag === tag && known.name === message.name) {
       return { ok: true, kind: "order", neighbour: known };
     }
-    const neighbour = { id, name: message.name, items: message.items, tag, sample, answer: null };
+    const neighbour = { id, key: message.key, name: message.name, items: message.items, tag, sample, answer: null };
     const neighbours = known ? open.neighbours.map((item) => (item.id === id ? neighbour : item)) : [...open.neighbours, neighbour];
     const changed = this.change(neighbours);
     return changed.ok ? { ok: true, kind: "order", neighbour } : changed;
@@ -283,9 +307,12 @@ export class GroupOrder {
 
   /**
    * @param {Message} message A message.
-   * @returns {boolean} True when it is a reply to this tab's group, or a plan for the order this tab sent.
+   * @returns {boolean} True when it is a reply to this tab's group, a plan for the order this tab sent, or a new invite to the group it joined.
    */
   expects(message) {
+    if (message.kind === "invite" && this.member?.group === message.group) {
+      return true;
+    }
     return message.kind === "plan" ? this.member?.group === message.group && this.member.items !== null : this.open?.id === message.group;
   }
 
@@ -350,9 +377,11 @@ export class GroupOrder {
    * Open an invite.
    *
    * @param {import("../lib/group.js").Invite} invite The invite.
-   * @returns {{ok: true} | Refusal} Whether this browser joined.
+   * @returns {Promise<{ok: true} | Refusal>} Whether this browser joined.
    */
-  join(invite) {
+  async join(invite) {
+    // Made first, so nothing can change between the checks below and the record.
+    const keys = await newMemberKeys();
     if (this.open?.id === invite.group) {
       return { ok: false, code: "OWN_GROUP", reason: "This is your own invite. Send it to a neighbour to open on their phone." };
     }
@@ -364,7 +393,7 @@ export class GroupOrder {
         group: invite.group,
         from: invite.from,
         delivery_by: invite.delivery_by,
-        secret: randomHex(16),
+        ...keys,
         name: "",
         items: null,
       };
@@ -405,7 +434,7 @@ export class GroupOrder {
     member.items = need.items;
     this.checked = null;
     this.savedMember();
-    return { ok: true, message: { v: 1, kind: "order", group: member.group, secret: member.secret, name: clean, items: need.items } };
+    return { ok: true, message: { v: 1, kind: "order", group: member.group, key: member.key, name: clean, items: need.items } };
   }
 
   /**
@@ -442,7 +471,9 @@ export class GroupOrder {
     }
     // The organiser can work the tag out too, so the goods themselves must be in the plan.
     const held = member.items.every((mine) => plan.items.some((item) => item.sku === mine.sku && item.quantity >= mine.quantity));
-    if (!held || plan.tags.length !== plan.households - 1 || !plan.tags.includes(await orderTag(member.secret, member.items))) {
+    const tags = new Set(plan.tags);
+    const counted = plan.tags.length === tags.size && tags.size === plan.households - 1;
+    if (!held || !counted || !tags.has(await orderTag(member.key, member.items))) {
       return {
         ok: false,
         code: "ORDER_NOT_IN_PLAN",
@@ -458,6 +489,13 @@ export class GroupOrder {
     if (!request.ok) {
       return { ok: false, code: "NEED_INVALID", reason: request.reason };
     }
+    if (plan.delivery_by !== member.delivery_by) {
+      return {
+        ok: false,
+        code: "DATE_CHANGED",
+        reason: `This plan is for delivery by ${plan.delivery_by}, but you joined for ${member.delivery_by}. If the new date suits you, ask the organiser for a new invite link and paste it here first.`,
+      };
+    }
     const book = await this.page.priceBook(dealer);
     if (!book.ok) {
       return book;
@@ -468,6 +506,13 @@ export class GroupOrder {
         ok: false,
         code: "QUOTE_MISMATCH",
         reason: `This plan does not match ${dealer.name}'s published prices today. Do not agree to it. Ask the organiser for a new one.`,
+      };
+    }
+    if (!quote.meets_deadline) {
+      return {
+        ok: false,
+        code: "PLAN_LATE",
+        reason: `${dealer.name} cannot deliver by ${plan.delivery_by}. Do not agree to this plan. Ask the organiser for a new one.`,
       };
     }
     return {
@@ -491,14 +536,17 @@ export class GroupOrder {
   }
 
   /**
-   * Answer the checked plan. The answer holds yes or no and never why.
+   * Answer the checked plan. The answer holds yes or no and never why. It is signed for
+   * exactly this quote, these orders and this number of households, which fix the share.
    *
    * @param {boolean} yes The answer.
-   * @returns {{ok: true, message: Message} | Refusal} The answer to send back, or why not.
+   * @returns {Promise<{ok: true, message: Message} | Refusal>} The answer to send back, or why not.
    */
-  answer(yes) {
+  async answer(yes) {
+    const turn = ++this.answers;
     const member = this.member;
-    if (!member || !this.checked) {
+    const checked = this.checked;
+    if (!member || !checked) {
       return { ok: false, code: "PLAN_NOT_CHECKED", reason: "Check the plan first." };
     }
     const fit = this.fit();
@@ -512,8 +560,15 @@ export class GroupOrder {
     if (yes && fit === "over") {
       return { ok: false, code: "OVER_BUDGET", reason: "Your share is over your private budget. Raise the budget yourself or say no." };
     }
-    const { group, quote_ref, revision } = this.checked.plan;
-    return { ok: true, message: { v: 1, kind: "answer", group, secret: member.secret, quote_ref, revision, yes } };
+    const { group, quote_ref, revision, households } = checked.plan;
+    const message = await signAnswer(
+      { v: 1, kind: "answer", group, member: await memberId(member.key), quote_ref, revision, households, yes },
+      member.private_key,
+    );
+    if (turn !== this.answers || checked !== this.checked) {
+      return { ok: false, code: "SUPERSEDED", reason: "The plan or your answer changed. Answer again." };
+    }
+    return { ok: true, message };
   }
 
   // ----- Both -----
