@@ -45,18 +45,41 @@ Run it again with a key in `SHAMBALINK_PROVIDER_KEY`. The dealers in these runs 
 cd client && node scripts/measure.mjs --runs 10
 ```
 
+## Mandate Desk's guard beside our ranking
+
+Measured 30 December 2026. Mandate Desk, another entry in this challenge, asked us to run its standalone offer check on our quote scenarios and to publish the result, whatever it shows. We ran `mandate-guard.js` from commit [9b23227](https://github.com/JM-03/mandate-desk/blob/9b23227fbdf7956c680fb500f2134d43c14d5c89/mandate-guard.js), unchanged. Its own ten cases pass. Ours use the three sample dealers, two bags of maize seed and two of CAN, and a fixed day.
+
+| Case | ShambaLink | mandate-guard alone | mandate-guard after our filter |
+| --- | --- | --- | --- |
+| Budget covers every quote | eldoret-farm | **molo-seed** | eldoret-farm |
+| Budget equals the cheapest complete total | eldoret-farm | **molo-seed** | eldoret-farm |
+| Budget one shilling under it | none | **molo-seed** | none |
+| No dealer can deliver in time | none | none | none |
+| Group order, budget covers only the share | eldoret-farm | **molo-seed** | eldoret-farm |
+| No dealer has the stock | none | **eldoret-farm** | none |
+| Every quote is for an earlier need | none | **molo-seed** | none |
+| No budget saved | none | none, it throws | none, it throws |
+
+- **What fits.** The budget stays in a local function. Once incomplete and out of date quotes are dropped, it picks the same dealer as our ranking, or none, in all eight cases, a share of a group order included.
+- **What does not.** It has no field for an incomplete or an out of date quote. Molo has one bag of CAN in stock, so its total leaves out the CAN, looks cheapest and wins. An offer without `deadlineOk` also passes, and an offer without a currency counts as US dollars.
+- **What we do.** We keep our own ranking, which already checks these. Eight cases on sample data show how the two compare here and nothing wider.
+
+```bash
+cd client && node scripts/guard-trial.mjs <path to mandate-guard.js>
+```
+
 ## Tests and coverage
 
-Measured 22 December 2026 by `pnpm run gates` and `pnpm exec playwright test` in `client/`.
+Measured 30 December 2026 by `pnpm run gates` in `client/`, and by the browser tests in an installed Chrome.
 
 | Suite | Count | Result |
 | --- | --- | --- |
-| Node unit, property, contract, integration, security and privacy | 115 | All pass |
+| Node unit, property, contract, integration, security and privacy | 121 | All pass |
 | Router proxy | 19 | All pass |
-| Browser end to end in Chromium | 36 | All pass |
-| Line coverage on logic modules | 99.55 percent | Floor 90 |
-| Branch coverage on logic modules | 96.76 percent | Floor 85 |
-| Functions on logic modules | 97.91 percent | Floor 85 |
+| Browser end to end in Chrome | 37 | All pass |
+| Line coverage on logic modules | 99.57 percent | Floor 90 |
+| Branch coverage on logic modules | 97.04 percent | Floor 85 |
+| Functions on logic modules | 97.98 percent | Floor 85 |
 
 Logic modules are everything in `shared/`, `farmer/js/` and `dealerkit/template/js/` except the four browser boot and view files, `farmer/js/app.js`, `farmer/js/group-view.js`, `shared/assistant-mount.js` and `dealerkit/template/js/page.js`, which the browser tests drive.
 

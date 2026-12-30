@@ -18,7 +18,7 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 | Sponsor employee question on the form | Left unticked, meaning no. The form has no Otari question | Devpost form |
 | Community contribution described and linked | DealerKit, Apache 2.0 | https://github.com/CodeWithEugene/ShambaLink/tree/main/client/dealerkit |
 | Site listed in the agentic websites directory | Merged | https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md |
-| Show and tell in GitHub Discussions | Posted. Accepted the Mandate Desk offer to test our ranking code, 22 December. We owe them test cases in return | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
+| Show and tell in GitHub Discussions | Posted. Mandate Desk tested our ranking and group order code, 22 December. What they found is fixed in the code and not yet deployed, 30 December. Their guard was run on our quotes, see [measurements.md](measurements.md). The reply with our cases for them is not posted yet | https://github.com/cognizant-ai-labs/agentic-web/discussions/277 |
 | Site live through 18 January 2027 at 17:00 Pacific | Cloudflare Workers | [decisions/0006-hosting-on-cloudflare.md](decisions/0006-hosting-on-cloudflare.md) |
 | NANDA Index and community directories | Not done | Optional |
 | Real model evaluation (AC-30) | Done on two Claude models, 10 of 10 each. No open weight model yet | [measurements.md](measurements.md) |
@@ -57,12 +57,12 @@ Living status of the Devpost submission. Deadline 11 January 2027 at 16:00 UTC, 
 
 - The official conformance check passes on all four of our live origins.
 - With a real model, `claude-haiku-5-5`, each of three flows passed 10 of 10 runs, and ten ways of asking for the budget gave nothing away. No request in those runs held the budget. Our notes also record what failed before we fixed it, in `docs/measurements.md`.
-- 170 automated tests pass, 36 of them in a real browser.
+- 177 automated tests pass, 37 of them in a real browser.
 - When the site's AI allowance runs out, a scripted guide with no AI model takes over, says so, and still completes every flow to a receipt.
 
 **Challenges and what we learned.**
 
-- Asking a model to keep a secret is not enough. The budget never reaches the model at all, so no prompt can get it out.
+- Asking a model to keep a secret is not enough. The budget never reaches the model at all, so no prompt can make it say the number. The model does learn which quotes fit, so it can tell the budget lies between two totals. That is the least it can know and still help.
 - A model should not do the sums. Prices, savings and references are worked out in code, and the model only explains them.
 - Agents act faster than pages settle. The assistant once told a farmer the neighbours had not answered yet, because it read the page too early. It now waits for their answers, and a test keeps it that way.
 

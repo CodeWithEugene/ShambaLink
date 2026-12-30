@@ -24,7 +24,7 @@ client/
 |   |-- lib -> ../shared and runtime -> the vendored runtime, as links
 |-- dealerkit/            DealerKit, the reusable dealer template and its build
 |-- dealers/<id>/         each seeded dealer's dealer.json and price-book.json, nothing else
-|-- scripts/              build, serve, deploy, gates, measure, secret scan
+|-- scripts/              build, serve, deploy, gates, measure, guard trial, secret scan
 |-- tests/                unit, property, contracts, integration, security, privacy, e2e, fixtures
 `-- dist/                 built sites, never committed
 ```
