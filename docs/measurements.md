@@ -74,8 +74,23 @@ Measured 30 December 2026. Mandate Desk, another entry in this challenge, asked 
 | No budget saved | none | none, it throws | none, it throws |
 
 - **What fits.** The budget stays in a local function. Once incomplete and out of date quotes are dropped, it picks the same dealer as our ranking, or none, in all eight cases, a share of a group order included.
-- **What does not.** It has no field for an incomplete or an out of date quote. Molo has one bag of CAN in stock, so its total leaves out the CAN, looks cheapest and wins. An offer without `deadlineOk` also passes, and an offer without a currency counts as US dollars.
+- **What did not.** At that commit it has no field for an incomplete or an out of date quote. Molo has one bag of CAN in stock, so its total leaves out the CAN, looks cheapest and wins. An offer without `deadlineOk` also passes, and an offer without a currency counts as US dollars.
 - **What we do.** We keep our own ranking, which already checks these. Eight cases on sample data show how the two compare here and nothing wider.
+
+**Run again on 31 December 2026.** Mandate Desk changed the module after our report, so we ran commit [8f06b5a](https://github.com/JM-03/mandate-desk/blob/8f06b5a55b6a1a472a6cc735417827e7d5b55714/mandate-guard.js), unchanged. Its own 15 cases pass, our five among them. An offer must now say that it is complete, fresh and on time, and name its currency. Our script passes `complete` and `fresh` from our quotes. The older commit ignores both, so the same script gives both tables.
+
+| Case | ShambaLink | mandate-guard alone | mandate-guard after our filter |
+| --- | --- | --- | --- |
+| Budget covers every quote | eldoret-farm | eldoret-farm | eldoret-farm |
+| Budget equals the cheapest complete total | eldoret-farm | eldoret-farm | eldoret-farm |
+| Budget one shilling under it | none | none | none |
+| No dealer can deliver in time | none | none | none |
+| Group order, budget covers only the share | eldoret-farm | eldoret-farm | eldoret-farm |
+| No dealer has the stock | none | none | none |
+| Every quote is for an earlier need | none | none | none |
+| No budget saved | none | none, it throws | none, it throws |
+
+Alone, it now picks the same dealer as our ranking, or none, in all eight cases. It was two of eight before. With no budget saved it still throws where ours returns none, so a caller has to handle that. We still keep our own ranking.
 
 ```bash
 cd client && node scripts/guard-trial.mjs <path to mandate-guard.js>

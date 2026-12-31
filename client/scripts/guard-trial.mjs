@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Runs Mandate Desk's mandate-guard.js beside our own ranking on our sample dealers and
 // prints who each one picks, in bold where they differ. "After our filter" first drops
-// incomplete and out of date quotes, two things the module has no field for. The result
-// is in docs/measurements.md. The module is not copied here. Read it, then pass the path
-// of your copy:
+// incomplete and out of date quotes. The module reads `complete` and `fresh` since commit
+// 8f06b5a and ignores them before it. The results are in docs/measurements.md. The module
+// is not copied here. Read it, then pass the path of your copy:
 //
 //   node scripts/guard-trial.mjs <path to mandate-guard.js>
 
@@ -66,7 +66,15 @@ for (const { name, quotes: offered, budget, stale = false, pays = (quote) => quo
         sellers: DEALERS,
         offers: list.map((quote) => {
           const fees = pays === share ? 0 : quote.delivery_ksh;
-          return { seller: quote.dealer_id, price: pays(quote) - fees, fees, currency: "KES", deadlineOk: quote.meets_deadline };
+          return {
+            seller: quote.dealer_id,
+            price: pays(quote) - fees,
+            fees,
+            currency: "KES",
+            deadlineOk: quote.meets_deadline,
+            complete: quote.complete,
+            fresh: !stale,
+          };
         }),
       });
       return won?.seller ?? "none";
